@@ -193,7 +193,11 @@ def settings(args: Dict[str, str], read: Read) -> List[dict]:
         system = p.get("system")
         if on and system in ("denied", "ask"):
             sub = ("系统未允许读取" if system == "denied" else "尚未允许读取") + ("；文件夹里的图片照常能搜" if key == "photos" else "")
-            go = kit.button("打开系统设置" if system == "denied" else "允许", "search_open_system_settings", {"pane": key})
+            # 照片图库在螺壳名下：系统给了螺壳、螺壳这边没放行给搜索时，搜索也报「没允许」，去系统设置里看是已允许的，
+            # 两处说法相反（agent-private#165）。按钮带上权限，窗口交给螺壳本体（docs/界面接口.md §6）：没问过系统就问系统，
+            # 系统给了就确认放行给搜索，拒过才去系统设置
+            go = kit.button("打开系统设置" if system == "denied" else "允许", "search_open_system_settings",
+                            {"pane": key, "permission": key} if key == "photos" else {"pane": key})
             off = kit.button("关闭", SET, {key: False}, variant="borderless")
             rows.append(kit.item(title, sub, [off, go]))
             continue

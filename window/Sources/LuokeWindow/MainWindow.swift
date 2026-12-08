@@ -368,8 +368,8 @@ struct LKDialog<Content: View, Footer: View>: View {
                         }
                         .buttonStyle(.plainPointer)
                         .keyboardShortcut(.cancelAction)
-                        .help("返回上一级（Esc）")
-                        .accessibilityLabel("返回上一级")
+                        .help(T("返回上一级（Esc）"))
+                        .accessibilityLabel(T("返回上一级"))
                     }
                     Text(title).font(LKFont.ui(LKType.lead, .semibold)).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: LKSpace.x4)
@@ -380,15 +380,15 @@ struct LKDialog<Content: View, Footer: View>: View {
                         }
                         .buttonStyle(.plainPointer)
                         .keyboardShortcut(.cancelAction)
-                        .help("关闭（Esc）")
-                        .accessibilityLabel("关闭")
+                        .help(T("关闭（Esc）"))
+                        .accessibilityLabel(T("关闭"))
                     } else {
                         Button(action: close) {
                             LKIcon("x").foregroundStyle(p.mutedFg).frame(width: 28, height: 28).contentShape(Rectangle())
                         }
                         .buttonStyle(.plainPointer)
-                        .help("关闭")
-                        .accessibilityLabel("关闭")
+                        .help(T("关闭"))
+                        .accessibilityLabel(T("关闭"))
                     }
                 }
                 .padding(.bottom, LKSpace.x3)
@@ -504,7 +504,7 @@ struct LoadingNote: View {
     var body: some View {
         HStack(spacing: LKSpace.x2) {
             PanelSpinner().frame(width: 14, height: 14)
-            Text("正在加载").font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
+            Text(T("正在加载")).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
         }
         .accessibilityElement(children: .combine)
     }
@@ -530,8 +530,8 @@ struct HostCardView: View {
                     }
                     .buttonStyle(.plainPointer)
                     .keyboardShortcut(.cancelAction)
-                    .help("关闭（Esc）")
-                    .accessibilityLabel("关闭")
+                    .help(T("关闭（Esc）"))
+                    .accessibilityLabel(T("关闭"))
                 }
                 .padding(.bottom, LKSpace.x4)
                 // 放得下就照内容的高；窗口太矮放不下时标题不动、内容滚（卡片最高是窗口减四周的边）
@@ -645,8 +645,8 @@ struct SidebarToggle: View {
         .buttonStyle(.plainPointer)
         .focusable(false)        // 窗口一打开不抢键盘焦点（不然带着一圈蓝框，按空格就收起侧栏）；⌃⌘S 照样能收
         .focusEffectDisabled()
-        .help(model.sidebarMini ? "展开侧栏（⌃⌘S）" : "收起侧栏（⌃⌘S）")
-        .accessibilityLabel(model.sidebarMini ? "展开侧栏" : "收起侧栏")
+        .help(model.sidebarMini ? T("展开侧栏（⌃⌘S）") : T("收起侧栏（⌃⌘S）"))
+        .accessibilityLabel(model.sidebarMini ? T("展开侧栏") : T("收起侧栏"))
     }
 }
 
@@ -663,7 +663,7 @@ struct Sidebar: View {
         let mini = model.sidebarMini
         VStack(alignment: .leading, spacing: 2) {
 
-            NavRow(model: model, title: "今天", symbol: "inbox", page: .today, count: model.todayCount, urgent: model.hasUrgent, ns: ns)
+            NavRow(model: model, title: T("今天"), symbol: "inbox", page: .today, count: model.todayCount, urgent: model.hasUrgent, ns: ns)
             // 「活动」并进右边栏的「历史」（原型 11-12 定稿）：侧栏不再单列
             AppsRow(model: model, ns: ns)
             if model.appsExpanded {
@@ -674,16 +674,16 @@ struct Sidebar: View {
                                stopped: model.coreReachable && model.agentApp(for: a.id)?.running == false)
                     }
                     // 「应用」那一行是四格，这一行换成包裹：收成一列图标时两个不重复（负责人 11-13）
-                    NavRow(model: model, title: "应用管理", symbol: "package", page: .apps, sub: true, ns: ns)
+                    NavRow(model: model, title: T("应用管理"), symbol: "package", page: .apps, sub: true, ns: ns)
                 }
                 .padding(.leading, mini ? 0 : LKSpace.x4)
             }
             // 记忆不算应用，单独一个一级入口，在应用下面、设置上面（负责人 11-14）
             if model.apps.contains(where: { $0.id == .mem }) {
-                NavRow(model: model, title: "记忆", symbol: "brain", page: .mem, ns: ns,   // 一级入口都用线条图标（负责人 11-15）
+                NavRow(model: model, title: T("记忆"), symbol: "brain", page: .mem, ns: ns,   // 一级入口都用线条图标（负责人 11-15）
                        stopped: model.coreReachable && model.agentApp(for: .mem)?.running == false)
             }
-            NavRow(model: model, title: "设置", symbol: "settings", page: .prefs, ns: ns)
+            NavRow(model: model, title: T("设置"), symbol: "settings", page: .prefs, ns: ns)
             Spacer(minLength: 0)
             // 左下角一行：左边是带字的 logo（高 20），右边是状态（平时没有；有新版本、已暂停、连不上螺壳这类才出现）。
             // 收成图标时是粉底方块，有事时右上角一个小灯
@@ -762,7 +762,7 @@ struct NavRow: View {
 
     /// 读屏念的、收成图标时悬停看到的：几件要你决定、有没有急事
     private var countText: String {
-        [count.flatMap { $0 > 0 ? "\($0) 件待确认" : nil }, urgent ? "有急事" : nil].compactMap { $0 }.joined(separator: "，")
+        [count.flatMap { $0 > 0 ? T("\($0) 件待确认") : nil }, urgent ? T("有急事") : nil].compactMap { $0 }.joined(separator: "，")
     }
 
     private var urgentDot: some View {
@@ -781,7 +781,7 @@ struct NavRow: View {
                     }
                 }
                 .overlay(alignment: .bottomTrailing) {
-                    if mini && stopped { LKLight(state: .off, label: "未运行").background(Circle().fill(p.sidebar).padding(-2)).offset(x: 5, y: 4) }
+                    if mini && stopped { LKLight(state: .off, label: T("未运行")).background(Circle().fill(p.sidebar).padding(-2)).offset(x: 5, y: 4) }
                 }
                 .overlay(alignment: .topTrailing) {
                     // 收成图标时红点、数字都在图标右上角，同一个位置（展开时在行尾）
@@ -800,7 +800,7 @@ struct NavRow: View {
                     Spacer(minLength: 0)
                     if mark == .urgent { urgentDot }
                     else if case .count(let count) = mark { LKCount(value: count, delay: Motion.counterAt).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg) }
-                    if stopped { LKLight(state: .off, label: "未运行") }
+                    if stopped { LKLight(state: .off, label: T("未运行")) }
                 }
             }
             .padding(.horizontal, mini ? 0 : LKSpace.x2)
@@ -809,9 +809,9 @@ struct NavRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(NavButtonStyle(selected: on))
-        .help(stopped ? "\(title)未运行" : mini ? (countText.isEmpty ? title : "\(title)：\(countText)") : (urgent ? countText : ""))
+        .help(stopped ? T("\(title)未运行") : mini ? (countText.isEmpty ? title : T("\(title)：\(countText)")) : (urgent ? countText : ""))
         .accessibilityLabel(title)
-        .accessibilityValue(stopped ? "未运行" : countText)
+        .accessibilityValue(stopped ? T("未运行") : countText)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -829,7 +829,7 @@ struct AppsRow: View {
             HStack(spacing: LKSpace.x3) {
                 LKIcon("layout-grid", size: 16).foregroundStyle(lit ? p.fg : p.mutedFg).frame(width: 18)
                 if !mini {
-                    Text("应用").font(LKFont.ui(LKType.body, lit ? .medium : .regular)).lineLimit(1)
+                    Text(T("应用")).font(LKFont.ui(LKType.body, lit ? .medium : .regular)).lineLimit(1)
                     Spacer(minLength: 0)
                     if !model.appsExpanded {
                         let edge = p.sidebar
@@ -853,9 +853,9 @@ struct AppsRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(NavButtonStyle(selected: lit))
-        .help(mini ? "应用" : model.appsNowName.map { "正在看\($0)" } ?? "")
-        .accessibilityLabel("应用")
-        .accessibilityValue(model.appsExpanded ? "已展开" : model.appsNowName.map { "已收起，正在看\($0)" } ?? "已收起")   // 状态不是动作：念「收起」像要去收起它
+        .help(mini ? T("应用") : model.appsNowName.map { T("正在看\($0)") } ?? "")
+        .accessibilityLabel(T("应用"))
+        .accessibilityValue(model.appsExpanded ? T("已展开") : model.appsNowName.map { T("已收起，正在看\($0)") } ?? T("已收起"))   // 状态不是动作：念「收起」像要去收起它
     }
 }
 
@@ -965,7 +965,7 @@ struct ToastView: View {
         HStack(spacing: 14) {
             Text(toast.text)
             if toast.canUndo {
-                Button { model.undoLast() } label: { Text("撤销").underline().font(LKFont.ui(LKType.small, .medium)) }
+                Button { model.undoLast() } label: { Text(T("撤销")).underline().font(LKFont.ui(LKType.small, .medium)) }
                     .buttonStyle(.plainPointer)
             }
         }
@@ -1001,11 +1001,11 @@ struct PermissionSheetView: View {
                 HStack(spacing: LKSpace.x2) {
                     if sheet.waiting {
                         ProgressView().controlSize(.small)
-                        Text("等系统的授权框…").font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
+                        Text(T("等系统的授权框…")).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                     }
                     Spacer()
-                    Button("暂不") { model.closeSheet() }.buttonStyle(LKButtonStyle(kind: .text))
-                    Button("继续") { model.continueSheet() }.buttonStyle(LKButtonStyle(kind: .primary))
+                    Button(T("暂不")) { model.closeSheet() }.buttonStyle(LKButtonStyle(kind: .text))
+                    Button(T("继续")) { model.continueSheet() }.buttonStyle(LKButtonStyle(kind: .primary))
                 }
                 .padding(.top, LKSpace.x4)
             }

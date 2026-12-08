@@ -122,13 +122,13 @@
                 {
                   "component": "Text",
                   "id": "r98260-h12",
-                  "text": "6 项等你处理",
+                  "text": "4 项等你处理",
                   "variant": "h4"
                 },
                 {
                   "component": "Text",
                   "id": "r98260-t13",
-                  "text": "另外 6 项在「螺壳扫描」里等你看。",
+                  "text": "另外 4 项在「螺壳扫描」里等你看。",
                   "variant": "caption"
                 }
               ],
@@ -208,13 +208,12 @@
               "freed": 0,
               "offerAuto": false,
               "plan": null,
-              "rest": 6,
+              "rest": 4,
               "skipped": {
                 "fda": 0,
-                "other": 0,
-                "virusDb": 0
+                "other": 0
               },
-              "toLook": 6,
+              "toLook": 4,
               "trash": 0
             },
             "failed": [],

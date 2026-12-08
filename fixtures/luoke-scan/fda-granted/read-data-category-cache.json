@@ -33,9 +33,10 @@
                   "cache": "pip",
                   "tool": "pip"
                 },
-                "finding": "cache.rebuildable.pip/000000000016",
+                "finding": "cache.rebuildable.pip/000000000009",
                 "group": "tool-cache",
-                "key": "i4",
+                "key": "i2",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -47,7 +48,7 @@
                   "~/Library/Caches/pip"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000011",
+                "plan": "p-000000000005",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,

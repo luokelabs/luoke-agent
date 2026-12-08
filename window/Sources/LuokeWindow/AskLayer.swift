@@ -38,7 +38,7 @@ struct Pill: View {
                     Text(chip).font(LKFont.ui(LKType.caption)).padding(.horizontal, 8).frame(height: 26)
                         .background(RoundedRectangle(cornerRadius: p.controlRadius, style: .continuous).fill(p.muted))
                 }
-                Text(model.askOpen ? (model.answer?.question ?? "") : (model.page == .chat ? "接着问…" : "搜索，或者问螺壳"))
+                Text(model.askOpen ? (model.answer?.question ?? "") : (model.page == .chat ? T("接着问…") : T("搜索，或者问螺壳")))
                     .foregroundStyle(model.askOpen ? p.fg : p.mutedFg)
                     .lineLimit(1)
                 Spacer(minLength: 8)
@@ -55,7 +55,7 @@ struct Pill: View {
         }
         .buttonStyle(.plainPointer)
         .keyboardShortcut("k", modifiers: .command)
-        .accessibilityLabel("搜索，或者问螺壳")
+        .accessibilityLabel(T("搜索，或者问螺壳"))
     }
 
     /// 上下文标签：你在哪一页
@@ -90,7 +90,7 @@ struct AnswerPanel: View {
                             Text(r.title).font(LKFont.ui(LKType.small))
                             Spacer()
                             if !r.action.isEmpty {
-                                Button(r.action) { model.show(r.action == "打开" ? "用它的默认程序打开（只在你点了以后）" : "这里会打开\(r.tool.name)自己的窗口") }
+                                Button(r.action) { model.show(r.action.isWord("打开") ? T("用它的默认程序打开（只在你点了以后）") : T("这里会打开\(r.tool.name)自己的窗口")) }
                                     .buttonStyle(LKButtonStyle())
                             }
                         }
@@ -99,7 +99,7 @@ struct AnswerPanel: View {
                     }
                     if let primary = answer.primary {
                         HStack(spacing: 8) {
-                            Button(primary) { model.closeAsk(); model.show("交给应用去做（只在你点了以后）") }
+                            Button(primary) { model.closeAsk(); model.show(T("交给应用去做（只在你点了以后）")) }
                                 .buttonStyle(LKButtonStyle(kind: .primary))
                         }
                         .padding(.top, 10)
@@ -110,10 +110,10 @@ struct AnswerPanel: View {
             HStack(spacing: 6) {
                 Spacer()
                 if model.page == .today || !answer.rows.isEmpty {
-                    Button { model.go(.search) } label: { IconText("搜索结果", symbol: "search") }.buttonStyle(LKButtonStyle(kind: .text))
+                    Button { model.go(.search) } label: { IconText(T("搜索结果"), symbol: "search") }.buttonStyle(LKButtonStyle(kind: .text))
                 }
-                Button { model.pinAnswer() } label: { IconText("钉到今天", symbol: "pin") }.buttonStyle(LKButtonStyle(kind: .text))
-                Button { model.expandAnswer() } label: { IconText("展开", symbol: "maximize-2") }.buttonStyle(LKButtonStyle(kind: .text))
+                Button { model.pinAnswer() } label: { IconText(T("钉到今天"), symbol: "pin") }.buttonStyle(LKButtonStyle(kind: .text))
+                Button { model.expandAnswer() } label: { IconText(T("展开"), symbol: "maximize-2") }.buttonStyle(LKButtonStyle(kind: .text))
             }
         }
         .padding(14)

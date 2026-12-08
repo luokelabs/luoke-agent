@@ -40,7 +40,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler
 from typing import Any, Callable, Optional
 
-from . import a2ui, apps
+from . import a2ui, apps, i18n
 from .agent import SEARCH_LIMIT, Agent, parse_time
 from .mcp import LISTEN_BACKLOG, _prepare_socket
 
@@ -182,9 +182,14 @@ class _Handler(BaseHTTPRequestHandler):
             self.rfile.read(n)
         self._json(403, {"error": NOT_LAUNCHER})
 
+    def _language(self) -> None:
+        """窗口说的界面语言（Accept-Language），核心之后出的字照它（i18n）"""
+        i18n.set_from_header(self.headers.get("Accept-Language"))
+
     def do_GET(self) -> None:
         if self.refused:
             return self._refuse()
+        self._language()
         if self.path == "/feed":
             return self._feed()
         if self.path == "/status":
@@ -226,6 +231,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         if self.refused:
             return self._refuse()
+        self._language()
         body = self._body()
         if body is None:
             return
@@ -319,7 +325,7 @@ class _Handler(BaseHTTPRequestHandler):
         return data
 
     def _json(self, status: int, data: Any) -> None:
-        self._bytes(status, json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json")
+        self._bytes(status, json.dumps(i18n.outgoing(data), ensure_ascii=False).encode("utf-8"), "application/json")
 
     def _bytes(self, status: int, body: bytes, content_type: str) -> None:
         self.send_response(status)
@@ -346,7 +352,7 @@ class _Handler(BaseHTTPRequestHandler):
                     self.wfile.write(b": ping\n\n")
                     self.wfile.flush()
                     continue
-                payload = json.dumps(data, ensure_ascii=False)
+                payload = json.dumps(i18n.outgoing(data), ensure_ascii=False)
                 self.wfile.write(f"event: {event}\ndata: {payload}\n\n".encode("utf-8"))
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, OSError):

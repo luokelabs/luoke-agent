@@ -8,7 +8,7 @@
           "mimeType": "application/json",
           "text": {
             "auto": "cache",
-            "bytes": 176164864,
+            "bytes": 176160768,
             "count": 3,
             "facts": {
               "apps": [],
@@ -30,14 +30,15 @@
             "id": "cache",
             "items": [
               {
-                "bytes": 62918656,
+                "bytes": 62914560,
                 "facts": {
                   "cache": "pip",
                   "tool": "pip"
                 },
-                "finding": "cache.rebuildable.pip/000000000022",
+                "finding": "cache.rebuildable.pip/000000000006",
                 "group": "tool-cache",
-                "key": "i13",
+                "key": "i2",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -49,7 +50,7 @@
                   "~/Library/Caches/pip"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -64,9 +65,10 @@
                   "cache": "xcode-deriveddata",
                   "tool": "Xcode"
                 },
-                "finding": "cache.rebuildable.xcode-deriveddata/000000000023",
+                "finding": "cache.rebuildable.xcode-deriveddata/000000000007",
                 "group": "tool-cache",
-                "key": "i14",
+                "key": "i3",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -78,7 +80,7 @@
                   "~/Library/Developer/Xcode/DerivedData"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -93,9 +95,10 @@
                   "cache": "gradle-caches",
                   "tool": "Gradle"
                 },
-                "finding": "cache.rebuildable.gradle-caches/000000000024",
+                "finding": "cache.rebuildable.gradle-caches/000000000008",
                 "group": "tool-cache",
-                "key": "i15",
+                "key": "i4",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -107,7 +110,7 @@
                   "~/.gradle/caches"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -125,7 +128,7 @@
             },
             "schema": 1,
             "suggested": 3,
-            "suggestedBytes": 176164864
+            "suggestedBytes": 176160768
           },
           "uri": "data/category?id=cache"
         }

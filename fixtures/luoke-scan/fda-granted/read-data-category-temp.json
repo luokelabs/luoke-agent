@@ -33,9 +33,10 @@
                   "last": "2026-10-18",
                   "prefix": "wings"
                 },
-                "finding": "leak.temp-prefix/000000000017",
+                "finding": "leak.temp-prefix/000000000010",
                 "group": "temp",
-                "key": "i3",
+                "key": "i1",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -66,7 +67,7 @@
                   "$TMPDIR/wings-A00019"
                 ],
                 "pathsMore": 5,
-                "plan": "p-000000000011",
+                "plan": "p-000000000005",
                 "reason": "left-behind",
                 "rebuilds": false,
                 "restorable": true,

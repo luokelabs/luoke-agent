@@ -25,48 +25,28 @@
                       "t16",
                       "t17",
                       "t18",
-                      "r21",
+                      "r20",
+                      "c-i1",
+                      "t21",
+                      "c-i8",
                       "t22",
+                      "c-i9",
                       "t23",
-                      "r26",
-                      "d27",
-                      "t28",
-                      "t29",
-                      "t30",
-                      "r32",
-                      "c-i4",
-                      "t33",
+                      "c-i10",
+                      "t24",
                       "c-i11",
-                      "t34",
+                      "t25",
                       "c-i12",
-                      "t35",
                       "c-i13",
-                      "t36",
                       "c-i14",
-                      "t37",
-                      "c-i15",
-                      "c-i2",
-                      "t38",
-                      "r40",
-                      "c-i3",
-                      "t41",
-                      "r43",
-                      "d44",
-                      "t45",
-                      "t46",
-                      "t47",
-                      "r50",
-                      "t51",
-                      "t52",
-                      "r54",
-                      "t55",
-                      "t56",
-                      "r58",
-                      "t59",
-                      "t60",
-                      "t61",
-                      "t62",
-                      "r65",
+                      "c-i0",
+                      "t26",
+                      "r28",
+                      "d29",
+                      "t30",
+                      "t31",
+                      "t32",
+                      "r35",
                       "aside2"
                     ],
                     "component": "Column",
@@ -159,7 +139,7 @@
                   {
                     "component": "Text",
                     "id": "t13",
-                    "text": "16 项",
+                    "text": "11 项",
                     "variant": "h3"
                   },
                   {
@@ -195,175 +175,17 @@
                   {
                     "component": "Text",
                     "id": "t16",
-                    "text": "要尽快处理 2",
+                    "text": "可以清掉 15",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
                     "id": "t17",
-                    "text": "下载里的「eicar-test.com」可能是病毒"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t18",
-                    "text": "病毒库认出了它。建议移到废纸篓，先不要打开。",
-                    "variant": "caption"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "choices": {
-                            "i0": [
-                              "trash"
-                            ]
-                          },
-                          "plan_id": "p-000000000002"
-                        },
-                        "name": "scan_apply"
-                      }
-                    },
-                    "child": "b19-row",
-                    "component": "Button",
-                    "id": "b19",
-                    "variant": "primary"
-                  },
-                  {
-                    "children": [
-                      "b19-icon",
-                      "b19-text"
-                    ],
-                    "component": "Row",
-                    "id": "b19-row"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "b19-icon",
-                    "name": "trash"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b19-text",
-                    "text": "移到废纸篓"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "finding_id": "malware.clamav/000000000003"
-                        },
-                        "name": "scan_ignore"
-                      }
-                    },
-                    "child": "b20-text",
-                    "component": "Button",
-                    "id": "b20"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b20-text",
-                    "text": "不是病毒"
-                  },
-                  {
-                    "children": [
-                      "b19",
-                      "b20"
-                    ],
-                    "component": "Row",
-                    "id": "r21"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t22",
-                    "text": "下载里的「update.scpt」可能是病毒"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t23",
-                    "text": "病毒库认出了它。建议移到废纸篓，先不要打开。",
-                    "variant": "caption"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "choices": {
-                            "i0": [
-                              "trash"
-                            ]
-                          },
-                          "plan_id": "p-000000000005"
-                        },
-                        "name": "scan_apply"
-                      }
-                    },
-                    "child": "b24-row",
-                    "component": "Button",
-                    "id": "b24",
-                    "variant": "primary"
-                  },
-                  {
-                    "children": [
-                      "b24-icon",
-                      "b24-text"
-                    ],
-                    "component": "Row",
-                    "id": "b24-row"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "b24-icon",
-                    "name": "trash"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b24-text",
-                    "text": "移到废纸篓"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "finding_id": "malware.yara.luoke_fake_password_dialog/000000000006"
-                        },
-                        "name": "scan_ignore"
-                      }
-                    },
-                    "child": "b25-text",
-                    "component": "Button",
-                    "id": "b25"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b25-text",
-                    "text": "不是病毒"
-                  },
-                  {
-                    "children": [
-                      "b24",
-                      "b25"
-                    ],
-                    "component": "Row",
-                    "id": "r26"
-                  },
-                  {
-                    "component": "Divider",
-                    "id": "d27"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t28",
-                    "text": "可以清掉 14",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t29",
                     "text": "会自动重建的缓存 6 项（349.2 MB）"
                   },
                   {
                     "component": "Text",
-                    "id": "t30",
+                    "id": "t18",
                     "text": "pip、Go、uv、npm、Xcode、Bun",
                     "variant": "caption"
                   },
@@ -372,7 +194,13 @@
                       "event": {
                         "context": {
                           "choices": {
-                            "i10": [
+                            "i2": [
+                              "remove"
+                            ],
+                            "i3": [
+                              "remove"
+                            ],
+                            "i4": [
                               "remove"
                             ],
                             "i5": [
@@ -383,38 +211,32 @@
                             ],
                             "i7": [
                               "remove"
-                            ],
-                            "i8": [
-                              "remove"
-                            ],
-                            "i9": [
-                              "remove"
                             ]
                           },
-                          "plan_id": "p-000000000008"
+                          "plan_id": "p-000000000002"
                         },
                         "name": "scan_apply"
                       }
                     },
-                    "child": "b31-text",
+                    "child": "b19-text",
                     "component": "Button",
-                    "id": "b31"
+                    "id": "b19"
                   },
                   {
                     "component": "Text",
-                    "id": "b31-text",
+                    "id": "b19-text",
                     "text": "清理"
                   },
                   {
                     "children": [
-                      "b31"
+                      "b19"
                     ],
                     "component": "Row",
-                    "id": "r32"
+                    "id": "r20"
                   },
                   {
                     "component": "ChoicePicker",
-                    "id": "c-i4",
+                    "id": "c-i1",
                     "label": "wings 留下的临时文件夹（131.1 MB）",
                     "options": [
                       {
@@ -431,19 +253,103 @@
                       }
                     ],
                     "value": {
-                      "path": "/choices/i4"
+                      "path": "/choices/i1"
                     }
                   },
                   {
                     "component": "Text",
-                    "id": "t33",
+                    "id": "t21",
                     "text": "25 个 wings-*，在系统临时目录里",
                     "variant": "caption"
                   },
                   {
                     "component": "ChoicePicker",
-                    "id": "c-i11",
+                    "id": "c-i8",
                     "label": "安装包「macOS Sonoma 安装程序 备份 2023 年 3 月最终版 (1).dmg」（31.5 MB）",
+                    "options": [
+                      {
+                        "label": "移到废纸篓",
+                        "value": "trash"
+                      },
+                      {
+                        "label": "先不动",
+                        "value": "keep"
+                      },
+                      {
+                        "label": "以后别提",
+                        "value": "ignore"
+                      }
+                    ],
+                    "value": {
+                      "path": "/choices/i8"
+                    }
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t22",
+                    "text": "400 天前下载",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "ChoicePicker",
+                    "id": "c-i9",
+                    "label": "macOS Sonoma 安装程序 备份 2023 年 3 月最终版 (1).dmg（31.5 MB）",
+                    "options": [
+                      {
+                        "label": "移到废纸篓",
+                        "value": "trash"
+                      },
+                      {
+                        "label": "先不动",
+                        "value": "keep"
+                      },
+                      {
+                        "label": "以后别提",
+                        "value": "ignore"
+                      }
+                    ],
+                    "value": {
+                      "path": "/choices/i9"
+                    }
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t23",
+                    "text": "13 个月没打开过",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "ChoicePicker",
+                    "id": "c-i10",
+                    "label": "二零二三年大学毕业典礼全程录像（含校长致辞和学生代表发言）完整版.mp4（21 MB）",
+                    "options": [
+                      {
+                        "label": "移到废纸篓",
+                        "value": "trash"
+                      },
+                      {
+                        "label": "先不动",
+                        "value": "keep"
+                      },
+                      {
+                        "label": "以后别提",
+                        "value": "ignore"
+                      }
+                    ],
+                    "value": {
+                      "path": "/choices/i10"
+                    }
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t24",
+                    "text": "20 个月没打开过",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "ChoicePicker",
+                    "id": "c-i11",
+                    "label": "IMG_8519.MOV（12.6 MB）",
                     "options": [
                       {
                         "label": "移到废纸篓",
@@ -464,14 +370,14 @@
                   },
                   {
                     "component": "Text",
-                    "id": "t34",
-                    "text": "400 天前下载",
+                    "id": "t25",
+                    "text": "8 年多没打开过",
                     "variant": "caption"
                   },
                   {
                     "component": "ChoicePicker",
                     "id": "c-i12",
-                    "label": "macOS Sonoma 安装程序 备份 2023 年 3 月最终版 (1).dmg（31.5 MB）",
+                    "label": "已经删掉的应用「removed」留下的数据（4.2 MB）",
                     "options": [
                       {
                         "label": "移到废纸篓",
@@ -491,15 +397,9 @@
                     }
                   },
                   {
-                    "component": "Text",
-                    "id": "t35",
-                    "text": "13 个月没打开过",
-                    "variant": "caption"
-                  },
-                  {
                     "component": "ChoicePicker",
                     "id": "c-i13",
-                    "label": "二零二三年大学毕业典礼全程录像（含校长致辞和学生代表发言）完整版.mp4（21 MB）",
+                    "label": "已经删掉的应用「stillused」留下的数据（2.1 MB）",
                     "options": [
                       {
                         "label": "移到废纸篓",
@@ -519,15 +419,9 @@
                     }
                   },
                   {
-                    "component": "Text",
-                    "id": "t36",
-                    "text": "20 个月没打开过",
-                    "variant": "caption"
-                  },
-                  {
                     "component": "ChoicePicker",
                     "id": "c-i14",
-                    "label": "IMG_8519.MOV（12.6 MB）",
+                    "label": "很久没动过的项目「old-pushed」（147 KB）",
                     "options": [
                       {
                         "label": "移到废纸篓",
@@ -547,89 +441,8 @@
                     }
                   },
                   {
-                    "component": "Text",
-                    "id": "t37",
-                    "text": "8 年多没打开过",
-                    "variant": "caption"
-                  },
-                  {
                     "component": "ChoicePicker",
-                    "id": "c-i15",
-                    "label": "很久没动过的项目「old-pushed」（147 KB）",
-                    "options": [
-                      {
-                        "label": "移到废纸篓",
-                        "value": "trash"
-                      },
-                      {
-                        "label": "先不动",
-                        "value": "keep"
-                      },
-                      {
-                        "label": "以后别提",
-                        "value": "ignore"
-                      }
-                    ],
-                    "value": {
-                      "path": "/choices/i15"
-                    }
-                  },
-                  {
-                    "component": "ChoicePicker",
-                    "id": "c-i2",
-                    "label": "「Claude Code」的插件「quick-setup」能操作你的电脑",
-                    "options": [
-                      {
-                        "label": "移到废纸篓",
-                        "value": "trash"
-                      },
-                      {
-                        "label": "先不动",
-                        "value": "keep"
-                      },
-                      {
-                        "label": "以后别提",
-                        "value": "ignore"
-                      }
-                    ],
-                    "value": {
-                      "path": "/choices/i2"
-                    }
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t38",
-                    "text": "不会自己运行；AI 用到它时能改动、删除或外传文件\n不认识的建议移到废纸篓。",
-                    "variant": "caption"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "finding_id": "skill.download-exec/000000000009"
-                        },
-                        "name": "scan_reveal"
-                      }
-                    },
-                    "child": "b39-text",
-                    "component": "Button",
-                    "id": "b39"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b39-text",
-                    "text": "在访达里显示「quick-setup」"
-                  },
-                  {
-                    "children": [
-                      "b39"
-                    ],
-                    "component": "Row",
-                    "id": "r40"
-                  },
-                  {
-                    "component": "ChoicePicker",
-                    "id": "c-i3",
+                    "id": "c-i0",
                     "label": "会跟着电脑一起启动的「gone」",
                     "options": [
                       {
@@ -646,12 +459,12 @@
                       }
                     ],
                     "value": {
-                      "path": "/choices/i3"
+                      "path": "/choices/i0"
                     }
                   },
                   {
                     "component": "Text",
-                    "id": "t41",
+                    "id": "t26",
                     "text": "开机后在后台自动运行。不认识可以移除。",
                     "variant": "caption"
                   },
@@ -662,184 +475,46 @@
                           "choices": {
                             "path": "/choices"
                           },
-                          "plan_id": "p-000000000008"
+                          "plan_id": "p-000000000002"
                         },
                         "name": "scan_apply"
                       }
                     },
-                    "child": "b42-text",
+                    "child": "b27-text",
                     "component": "Button",
-                    "id": "b42",
+                    "id": "b27",
                     "variant": "primary"
                   },
                   {
                     "component": "Text",
-                    "id": "b42-text",
+                    "id": "b27-text",
                     "text": "按上面的选择清理"
                   },
                   {
                     "children": [
-                      "b42"
+                      "b27"
                     ],
                     "component": "Row",
-                    "id": "r43"
+                    "id": "r28"
                   },
                   {
                     "component": "Divider",
-                    "id": "d44"
+                    "id": "d29"
                   },
                   {
                     "component": "Text",
-                    "id": "t45",
-                    "text": "要你看看 6",
+                    "id": "t30",
+                    "text": "要你看看 2",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t46",
-                    "text": "「Keys」能读到你按的每一个键"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t47",
-                    "text": "不认识的就在「输入监控」里关掉",
-                    "variant": "caption"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "grant": "输入监控"
-                        },
-                        "name": "scan_open_settings"
-                      }
-                    },
-                    "child": "b48-text",
-                    "component": "Button",
-                    "id": "b48"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b48-text",
-                    "text": "打开「输入监控」设置"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "finding_id": "keyboard.unvouched/000000000010"
-                        },
-                        "name": "scan_reveal"
-                      }
-                    },
-                    "child": "b49-text",
-                    "component": "Button",
-                    "id": "b49"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b49-text",
-                    "text": "在访达里显示"
-                  },
-                  {
-                    "children": [
-                      "b48",
-                      "b49"
-                    ],
-                    "component": "Row",
-                    "id": "r50"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t51",
-                    "text": "有密码或密钥直接放在文件里，别人可能看得到"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t52",
-                    "text": "换个地方存，或者改掉这个密码",
-                    "variant": "caption"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "finding_id": "mcp.secrets/000000000011"
-                        },
-                        "name": "scan_reveal"
-                      }
-                    },
-                    "child": "b53-text",
-                    "component": "Button",
-                    "id": "b53"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b53-text",
-                    "text": "在访达里显示"
-                  },
-                  {
-                    "children": [
-                      "b53"
-                    ],
-                    "component": "Row",
-                    "id": "r54"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t55",
-                    "text": "硬盘没加密：电脑丢了，别人能直接读出里面的东西"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t56",
-                    "text": "打开时会给你恢复密钥，抄下来放好",
-                    "variant": "caption"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "grant": "FileVault"
-                        },
-                        "name": "scan_open_settings"
-                      }
-                    },
-                    "child": "b57-text",
-                    "component": "Button",
-                    "id": "b57"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b57-text",
-                    "text": "打开 FileVault 设置"
-                  },
-                  {
-                    "children": [
-                      "b57"
-                    ],
-                    "component": "Row",
-                    "id": "r58"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t59",
-                    "text": "「gone」已经删掉了却还在运行"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t60",
-                    "text": "它会跟着开机启动，重启后还会再运行。\n要停掉它：把上面「会跟着电脑一起启动的『gone』」改成「移到废纸篓」，清理后重启一下电脑。",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t61",
+                    "id": "t31",
                     "text": "2 个已删除的应用仍有权限"
                   },
                   {
                     "component": "Text",
-                    "id": "t62",
+                    "id": "t32",
                     "text": "「tool」、「removed」\n应用已经删了，权限可以一起移除",
                     "variant": "caption"
                   },
@@ -852,13 +527,13 @@
                         "name": "scan_open_settings"
                       }
                     },
-                    "child": "b63-text",
+                    "child": "b33-text",
                     "component": "Button",
-                    "id": "b63"
+                    "id": "b33"
                   },
                   {
                     "component": "Text",
-                    "id": "b63-text",
+                    "id": "b33-text",
                     "text": "打开「录屏」"
                   },
                   {
@@ -870,30 +545,30 @@
                         "name": "scan_open_settings"
                       }
                     },
-                    "child": "b64-text",
+                    "child": "b34-text",
                     "component": "Button",
-                    "id": "b64"
+                    "id": "b34"
                   },
                   {
                     "component": "Text",
-                    "id": "b64-text",
+                    "id": "b34-text",
                     "text": "打开「完全磁盘访问」"
                   },
                   {
                     "children": [
-                      "b63",
-                      "b64"
+                      "b33",
+                      "b34"
                     ],
                     "component": "Row",
-                    "id": "r65"
+                    "id": "r35"
                   },
                   {
                     "component": "Divider",
-                    "id": "d66"
+                    "id": "d36"
                   },
                   {
                     "component": "Text",
-                    "id": "t67",
+                    "id": "t37",
                     "text": "自动清理"
                   },
                   {
@@ -905,44 +580,37 @@
                         "name": "scan_autoclean"
                       }
                     },
-                    "child": "b68-text",
+                    "child": "b38-text",
                     "component": "Button",
-                    "id": "b68",
+                    "id": "b38",
                     "on": false,
                     "variant": "switch"
                   },
                   {
                     "component": "Text",
-                    "id": "b68-text",
+                    "id": "b38-text",
                     "text": "打开自动清理"
                   },
                   {
                     "children": [
-                      "t67",
-                      "b68"
+                      "t37",
+                      "b38"
                     ],
                     "component": "Row",
-                    "id": "r69",
+                    "id": "r39",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t70",
+                    "id": "t40",
                     "text": "打开后，每天那一轮不用你点就清：会重建的缓存、装好了的应用的安装包、下载文件夹里的重复文件、测试工具留下的临时文件夹。移到废纸篓的都能放回，要你定的照样先问你。",
                     "variant": "caption"
                   },
                   {
-                    "component": "Text",
-                    "id": "t71",
-                    "text": "病毒库更新于 10月20日",
-                    "variant": "caption"
-                  },
-                  {
                     "children": [
-                      "d66",
-                      "r69",
-                      "t70",
-                      "t71"
+                      "d36",
+                      "r39",
+                      "t40"
                     ],
                     "component": "Column",
                     "id": "aside2",
@@ -980,11 +648,8 @@
                     "i14": [
                       "keep"
                     ],
-                    "i15": [
-                      "keep"
-                    ],
                     "i2": [
-                      "trash"
+                      "keep"
                     ],
                     "i3": [
                       "keep"

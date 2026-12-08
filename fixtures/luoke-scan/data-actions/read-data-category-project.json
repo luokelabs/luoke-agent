@@ -31,9 +31,10 @@
                   "lastCommit": "2025-09-15",
                   "repos": 1
                 },
-                "finding": "stale.project/000000000011",
+                "finding": "stale.project/000000000010",
                 "group": "project",
                 "key": "i5",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",

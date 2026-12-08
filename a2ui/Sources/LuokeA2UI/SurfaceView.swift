@@ -455,7 +455,18 @@ public struct SurfaceView: View {
             let row = rowNode(id, c, allowed: allowed, depth: depth)
             // §4 rowOpen：整行可点，点了就是点 `open` 指的那个按钮（那个按钮本身不画）
             if let target = c["open"]?.string, comps[target]?["component"]?.string == "Button" {
-                let others = model.surface.subtree(id).filter { $0 != target && comps[$0]?["component"]?.string == "Button" && !hiddenTargets.contains($0) }
+                // 左右两块、右边是一排按钮的（收件箱一封一行）：按钮放在能点开的范围外面，各自的点按和悬停提示，
+                // 不被整行的「打开邮件」盖住（负责人 12-02：整行都是「打开邮件」的提示，后面的按钮没有独立出来）
+                let kids = children(c)
+                if c["justify"]?.string == "spaceBetween", kids.count == 2, let tail = comps[kids[1]],
+                   tail["component"]?.string == "Row",
+                   children(tail).allSatisfy({ comps[$0]?["component"]?.string == "Button" }),
+                   children(tail).contains(where: { $0 != target && !hiddenTargets.contains($0) }) {
+                    let lead = node(kids[0], allowed: allowed, depth: depth + 1)
+                    let trail = node(kids[1], allowed: allowed, depth: depth + 1)
+                    return AnyView(OpenRow(label: model.surface.buttonLabel(target).0, colors: drawn, inline: false, chevron: true,
+                                           trailing: trail, disabled: model.locked, run: { fire(target) }) { lead })
+                }
                 return AnyView(OpenRow(label: model.surface.buttonLabel(target).0, colors: drawn, inline: c["justify"]?.string != "spaceBetween",
                                        chevron: true,     // 行里有别的按钮也画：不画看不出整行能点开（负责人 11-16）
                                        disabled: model.locked, run: { fire(target) }) { row })
@@ -1321,6 +1332,8 @@ struct OpenRow<Content: View>: View {
     var inline = false
     /// 行尾画不画箭头：能点开的行一律画，放在最右边、按钮的右边（负责人 11-16）
     var chevron = true
+    /// 行尾的一排按钮：画在能点开的范围外面，自己接点按、自己的悬停提示（没有时整行都能点开）
+    var trailing: AnyView? = nil
     let disabled: Bool
     let run: () -> Void
     @ViewBuilder let content: () -> Content
@@ -1329,6 +1342,43 @@ struct OpenRow<Content: View>: View {
     @Environment(\.openRowEdge) private var edge
 
     var body: some View {
+        if let trailing {
+            split(trailing)
+        } else {
+            whole
+        }
+    }
+
+    /// 按钮在外面：字那一块和箭头能点开、带「打开」的提示；中间的按钮照常是按钮。停上去照旧整行一层底色
+    private func split(_ trailing: AnyView) -> some View {
+        HStack(spacing: 8) {
+            content().frame(maxWidth: .infinity, alignment: .leading)
+                .environment(\.a2uiInOpenRow, true)
+                .contentShape(Rectangle())
+                .modifier(PointerIf(on: !disabled))
+                .onTapGesture { if !disabled { run() } }
+                .help(label)
+            trailing
+            if chevron {
+                OpenChevron(inline: false, colors: colors)
+                    .contentShape(Rectangle())
+                    .modifier(PointerIf(on: !disabled))
+                    .onTapGesture { if !disabled { run() } }
+                    .help(label)
+            }
+        }
+        .padding(EdgeInsets(top: 4 + (edge?.top ?? bleed), leading: edge?.leading ?? 8,
+                            bottom: 4 + (edge?.bottom ?? bleed), trailing: edge?.trailing ?? 8))
+        .background(RoundedRectangle(cornerRadius: edge == nil ? 8 : 0, style: .continuous)
+            .fill(hover && !disabled ? (colors?.fg ?? .primary).opacity(0.05) : .clear))
+        .padding(EdgeInsets(top: -(edge?.top ?? bleed), leading: -(edge?.leading ?? 8),
+                            bottom: -(edge?.bottom ?? bleed), trailing: -(edge?.trailing ?? 8)))
+        .onHover { hover = $0 }
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: label.isEmpty ? "打开" : label) { if !disabled { run() } }
+    }
+
+    private var whole: some View {
         HStack(spacing: inline ? 3 : 8) {
             // 整行可点：行里的字不能选（能选时鼠标停在字上是 I 形、单击被选字吃掉，负责人 11-21）
             Group {

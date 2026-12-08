@@ -128,7 +128,7 @@ struct ProgressCapsule: View {
                 GeometryReader { g in Capsule().fill(p.brand).frame(width: g.size.width * f) }
             }
             .accessibilityElement()
-            .accessibilityLabel("进度 \(Int(f * 100))%")
+            .accessibilityLabel(T("进度 \(Int(f * 100))%"))
     }
 }
 
@@ -165,7 +165,7 @@ struct LKSwitch: View {
         }
         .buttonStyle(.plainPointer)
         .accessibilityLabel(label)
-        .accessibilityValue(on ? "开" : "关")
+        .accessibilityValue(on ? T("开") : T("关"))
     }
 }
 
@@ -397,11 +397,11 @@ struct ErrorNote: View {
                     HStack(alignment: .firstTextBaseline, spacing: LKSpace.x3) {
                         texts(oneLine: true)
                         Spacer(minLength: LKSpace.x3)
-                        Button("重试", action: retry).buttonStyle(LKButtonStyle())
+                        Button(T("重试"), action: retry).buttonStyle(LKButtonStyle())
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         texts(oneLine: false)
-                        Button("重试", action: retry).buttonStyle(LKButtonStyle())
+                        Button(T("重试"), action: retry).buttonStyle(LKButtonStyle())
                     }
                 }
             } else {

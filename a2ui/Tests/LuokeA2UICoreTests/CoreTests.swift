@@ -102,6 +102,29 @@ final class CoreTests: XCTestCase {
             .bare("cx")])
     }
 
+    /// 邮件卡片「查看邮件」：页从小标题开始，「删除 · 2」「归档 · 88」各一张卡片，翻页那一行在卡片外面（负责人 12-02）
+    func testGroupsThatStartWithACaptionAreSeparateCards() throws {
+        let msgs = try JSONValue.parse(Data(#"""
+        [{"version":"v0.9","createSurface":{"surfaceId":"s","catalogId":"ai.luoke/a2ui/agent/1"}},
+         {"version":"v0.9","updateComponents":{"surfaceId":"s","components":[
+           {"id":"root","component":"Column","children":["h1","l1","h2","l2","p"]},
+           {"id":"h1","component":"Text","text":"删除 · 2","variant":"caption"},
+           {"id":"l1","component":"List","children":["a"]},
+           {"id":"a","component":"Text","text":"广告"},
+           {"id":"h2","component":"Text","text":"归档 · 88","variant":"caption"},
+           {"id":"l2","component":"List","children":["b"]},
+           {"id":"b","component":"Text","text":"周报"},
+           {"id":"p","component":"Row","children":["pb"]},
+           {"id":"pb","component":"Button","child":"pt","action":{"event":{"name":"agent.open_page","context":{"page":"inbox"}}}},
+           {"id":"pt","component":"Text","text":"下一页"}]}}]
+        """#.utf8)).array!
+        let s = try Surface.build(msgs, page: true)
+        let blocks = try XCTUnwrap(s.headedBlocks())
+        XCTAssertEqual(blocks, [.group(title: SectionTitle(icon: nil, text: .string("删除 · 2"), count: nil), ids: ["l1"]),
+                                .group(title: SectionTitle(icon: nil, text: .string("归档 · 88"), count: nil), ids: ["l2"]),
+                                .bare("p")])
+    }
+
     /// 画成开关的按钮还是按钮：点了发原来的动作，`on` 只管画
     func testSwitchButtonSendsItsAction() throws {
         let msgs = try JSONValue.parse(Data("""

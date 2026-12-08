@@ -66,7 +66,7 @@ class StatusPageTest(unittest.TestCase):
         self.assertIn("311.28 GB", text)
         self.assertNotIn("以上合计约", text)
         self.assertIn("微信数据", text)
-        self.assertIn("版本 27000 · 2026年10月20日更新", text, "病毒库那一行写明两个数各是什么（#173）")
+        self.assertNotIn("病毒库", text, "扫描只做清理以后没有病毒库这一行（luoke-scan#286）")
         self.assertEqual(scan._summary({"id": "cache", "count": 3, "facts": {"tools": ["Go", "SwiftPM", "npm"]}}).split("，")[0],
                          "Go、SwiftPM、npm 缓存", "英文名字后面空一格（#173）")
         self.assertTrue(scan._summary({"id": "cache", "count": 1, "facts": {"apps": ["微信"]}}).startswith("微信缓存，"))

@@ -8,29 +8,21 @@
           "mimeType": "application/json",
           "text": {
             "attention": {
-              "count": 4,
+              "count": 2,
               "items": [
                 {
                   "category": null,
-                  "finding": "posture.filevault",
-                  "path": null,
-                  "reveal": null,
-                  "rule": "posture.filevault",
-                  "severity": "high",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "process.deleted-binary/000000000004",
-                  "path": "~/Applications/Gone.app/Contents/MacOS/gone",
-                  "reveal": "~/Applications/Gone.app/Contents/MacOS/gone",
-                  "rule": "process.deleted-binary",
-                  "severity": "medium",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "permission.stale-grant/000000000005",
+                  "facts": {
+                    "app": null,
+                    "client": "/opt/gone/tool",
+                    "clientType": "path",
+                    "grants": [
+                      "录屏"
+                    ],
+                    "loginItems": null
+                  },
+                  "finding": "permission.stale-grant/000000000004",
+                  "modelNotes": [],
                   "path": "/opt/gone/tool",
                   "reveal": "/opt/gone/tool",
                   "rule": "permission.stale-grant",
@@ -39,7 +31,17 @@
                 },
                 {
                   "category": null,
-                  "finding": "permission.stale-grant/000000000006",
+                  "facts": {
+                    "app": null,
+                    "client": "io.example.removed",
+                    "clientType": "bundle",
+                    "grants": [
+                      "完全磁盘访问"
+                    ],
+                    "loginItems": null
+                  },
+                  "finding": "permission.stale-grant/000000000005",
+                  "modelNotes": [],
                   "path": null,
                   "reveal": null,
                   "rule": "permission.stale-grant",
@@ -52,6 +54,7 @@
             "autoCleaned": [],
             "autoclean": false,
             "disk": {
+              "available": 182000000000,
               "free": 182000000000,
               "total": 494000000000
             },
@@ -156,11 +159,8 @@
             },
             "scanning": null,
             "schema": 1,
-            "skipped": [],
-            "virusDb": {
-              "date": "2026-10-20",
-              "version": "27000"
-            }
+            "settings": [],
+            "skipped": []
           },
           "uri": "data/overview"
         }

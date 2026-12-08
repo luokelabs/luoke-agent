@@ -61,7 +61,7 @@ public struct SidebarNews {
     let help: String
     /// 点了先弹出的说明（为什么、怎么办）；没有就直接 `open`
     var detail: String? = nil
-    var actionLabel: String = "去设置里改"
+    var actionLabel: String = T("去设置里改")
     let open: @MainActor () -> Void
 }
 

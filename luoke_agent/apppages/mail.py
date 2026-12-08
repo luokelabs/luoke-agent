@@ -449,7 +449,7 @@ def _row_buttons(kit: PageKit, it: dict, acct: str) -> List[str]:
     """一行两个按钮，照分拣的建议：主按钮是建议做的那件，次按钮是归档（或留在收件箱）。界面规范：一个主按钮加一个次按钮。
     都带图标：行尾只画图标，字在悬停提示里（负责人 11-16：带字的按钮占掉一大块，主题被截断）"""
     ids, kind, act = [it["id"]], it.get("kind"), it.get("action")
-    icons = {"spam": "shield-alert", "skip": "inbox", "archive": "archive", "flag": "star", "trash": "trash-2",
+    icons = {"spam": "shield-alert", "skip": "circle-minus", "archive": "archive", "flag": "star", "trash": "trash-2",
              "complete": "check"}
 
     def op(label: str, o: str, primary: bool = False) -> str:
@@ -477,10 +477,74 @@ def _row_buttons(kit: PageKit, it: dict, acct: str) -> List[str]:
     if kind == "schedule" or act == "schedule":
         return [calendar(True), op("归档", "archive")]
     if kind == "follow_up" or act == "follow_up":
+        # 已加星标的不再给「加星标」（负责人 11-27：点了提示已加星标，行上一点没变）：下一步是完成（完成并归档）
+        if it.get("flagged"):
+            return [op("完成并归档", "complete", True)]
         return [op("加星标", "flag", True), op("归档", "archive")]
     if act == "ignore":
         return [op("删除", "trash", True), op("留在收件箱", "skip")]
     return [op("归档", "archive", True), op("留在收件箱", "skip")]
+
+
+PLAN_ROWS = 15          # 卡片「查看邮件」一页的封数：删除组一行三个图标按钮加截止日，十五封在页的组件上限（400）以内
+# 卡片「按建议处理」对这封做什么（邮件助手 agent.py：整理的那块 archive 归档、其余删除），按这个分组，后果重的在前
+PLAN_GROUPS = [("trash", "删除"), ("spam", "移到垃圾邮件"), ("reply", "回复"), ("schedule", "加入日程"),
+               ("follow_up", "加星标"), ("archive", "归档")]
+
+
+def _plan_op(it: dict) -> str:
+    if it.get("suspicious") or it.get("kind") == "suspicious":
+        return "spam"
+    act = it.get("action")
+    if it.get("kind") == "direct" or act in ("archive", "ignore"):
+        return "archive" if act == "archive" else "trash"
+    return act if act in ("reply", "schedule", "follow_up") else "archive"
+
+
+def _plan_groups(kit: PageKit, items: List[dict], account: str, args: Dict[str, str]) -> List[str]:
+    """卡片「查看邮件」：卡片要动的全部邮件，按卡片会做的分组（「删除 · 2」「归档 · 88」），多的翻页。
+    每行可以留在收件箱（卡片不再动它）；要删除的还可以改成归档。负责人 12-02：只看到一部分，也分不出哪些会删除"""
+    order = {k: i for i, (k, _) in enumerate(PLAN_GROUPS)}
+    ranked = sorted(items, key=lambda it: order[_plan_op(it)])     # 稳定排序：组内照邮件助手给的次序
+    total = {k: sum(1 for it in items if _plan_op(it) == k) for k, _ in PLAN_GROUPS}
+    cursor = args.get("cursor") or ""
+    at = int(cursor) if cursor.isdigit() and int(cursor) < len(ranked) else 0
+    page = ranked[at:at + PLAN_ROWS]
+    out: List[str] = []
+    for key, word in PLAN_GROUPS:
+        mine = [it for it in page if _plan_op(it) == key]
+        if not mine:
+            continue
+        rows = []
+        for it in mine:
+            acct = it.get("account") or account
+
+            def op(label: str, o: str, icon: str, tip: str) -> str:
+                return kit.button(label, "mail_act", {"account": acct, "ids": [it["id"]], "op": o}, icon=icon,
+                                  variant="borderless", tooltip=tip)
+            # 这一组卡片会做的那件先放（删除组有「删除」），再是别的处理；「暂不处理」和卡片上的同一个图标
+            btns = []
+            if key == "trash":
+                btns += [op("删除", "trash", "trash-2", "删除此邮件"), op("改为归档", "archive", "archive", "改为归档此邮件")]
+            elif key == "archive":
+                btns.append(op("归档", "archive", "archive", "归档此邮件"))
+            btns.append(op("暂不处理", "skip", "circle-minus", "暂不处理：留在收件箱，卡片上的操作不再涉及此邮件"))
+            opened = kit.open_page("打开邮件", "mail", {"account": acct, "id": str(it["id"])})
+            rows.append(kit.mail_item(_who(it.get("from")), it.get("subject") or "（无主题）", it.get("ask_text") or None,
+                                      btns, open=opened, badge=_due_badge(it), when=_short_when(it.get("date"))))
+        out += [kit.heading(f"{word} · {total[key]}"), kit.list(rows)]
+    if at > 0 or at + PLAN_ROWS < len(ranked):
+        base = {"plan": args.get("plan"), **({"part": args["part"]} if args.get("part") else {}),
+                **({} if account == "all" else {"account": account})}
+        pager: List[str] = []
+        if at > 0:
+            prev_at = max(0, at - PLAN_ROWS)
+            pager.append(kit.open_page("上一页", "inbox", base if prev_at == 0 else {**base, "cursor": str(prev_at)},
+                                       variant="borderless"))
+        if at + PLAN_ROWS < len(ranked):
+            pager.append(kit.open_page("下一页", "inbox", {**base, "cursor": str(at + PLAN_ROWS)}, variant="borderless"))
+        out.append(kit.row(pager))
+    return out
 
 
 def inbox(args: Dict[str, str], read: Read) -> List[dict]:
@@ -516,7 +580,8 @@ def inbox(args: Dict[str, str], read: Read) -> List[dict]:
         state = (d.get("plan") or {}).get("state", "open")
         head = {"handled": "此卡片已处理", "gone": "此卡片已失效"}.get(state) or \
             (f"此卡片涉及 {n} 封" if n else "此卡片涉及的邮件已不在收件箱")
-        top: List[str] = [kit.heading(head) if state == "open" and n else kit.text(head, "caption")]
+        # 还要处理的：不写总数那一行，页从分组的小标题开始，一组一张卡片（负责人 12-02：删除的混在归档里，找半天）
+        top: List[str] = [] if state == "open" and n else [kit.text(head, "caption")]
     else:
         top = _account_switch(kit, "inbox", account, read, {"list": lst})
         note = _model_note(kit, read)
@@ -538,6 +603,9 @@ def inbox(args: Dict[str, str], read: Read) -> List[dict]:
             top.append(kit.text(f"{counts['unsorted']} 封未分析，将在同步时分析", "caption"))
     rows = []
     items = d.get("items") or []
+    if plan:
+        top += _plan_groups(kit, items, account, args)
+        return kit.messages(top)
     for it in items[:INBOX_ROWS]:
         acct = it.get("account") or account
         btns = [] if plan else _row_buttons(kit, it, acct)
@@ -548,7 +616,8 @@ def inbox(args: Dict[str, str], read: Read) -> List[dict]:
                                    variant="borderless", tooltip="在 Gmail 中打开"))
         opened = kit.open_page("打开邮件", "mail", {"account": acct, "id": str(it["id"])})
         warn = "可疑邮件，请勿点击链接或转账" if it.get("suspicious") or it.get("kind") == "suspicious" else ""
-        sub = " · ".join(x for x in (warn, it.get("ask_text")) if x)
+        # 加过星标的行首写明（星标不算处理完，信照旧留在这一组里）
+        sub = " · ".join(x for x in (warn, "已加星标" if it.get("flagged") else "", it.get("ask_text")) if x)
         # 发件人加粗、主题不加粗，截止日是小标签，后面是来信时间（负责人 11-16：发件人和主题一样粗、连在一起，不好扫读）。
         # 看一张卡片要动的那几封：只看，不放按钮（动它们回卡片上点）；点一行打开这封信
         rows.append(kit.mail_item(_who(it.get("from")), it.get("subject") or "（无主题）", sub or None, btns, open=opened,
@@ -598,6 +667,8 @@ def one_mail(args: Dict[str, str], read: Read) -> List[dict]:
                                if x), "caption")]     # 写地址：看是不是冒充的要靠它
     if d.get("suspicious"):
         top.append(kit.text("此邮件疑似诈骗：请勿点击其中的链接，也不要按其要求转账或提供密码", "strong"))
+    if d.get("flagged"):
+        top.append(kit.text("已加星标", "caption"))
     if d.get("ask_text"):
         top.append(kit.text(d["ask_text"], "strong"))
     if d.get("body_text"):
@@ -1376,7 +1447,8 @@ JOB_KIND = {"sync": "同步新邮件", "subscriptions": "检查订阅", "old_sca
 def _preview(kit: PageKit, r: dict) -> List[str]:
     """规则预演成 Gmail 过滤器的结果：这条规则过去一年会拦下几封、其中几封看着不该一起处理；放宽的写法各会拦下几封"""
     ways = [w for w in r.get("ways") or [] if isinstance(w, dict)]
-    if not ways:
+    # 一封都没命中时邮件助手没东西给模型看，`checked` 是假的；那不是模型不可用，照「不会匹配」写
+    if not ways or not any(int(w.get("count") or 0) for w in ways):
         return [kit.text("此规则在过去一年不会匹配任何邮件", "caption")]
     first = ways[0]
 
@@ -1527,6 +1599,8 @@ def activity(args: Dict[str, str], read: Read) -> List[dict]:
 
 
 SETTINGS_TABS = [("accounts", "账号"), ("rules", "规则"), ("remind", "提醒"), ("more", "更多")]
+# 邮件助手认的四种（还有它自己记的「邮件列表」）。主题包含、发件人包含 11-30 曾因提交被拒从表单去掉，
+# 邮件助手 12-01 起支持，放回
 RULE_ADD_KINDS = [("sender", "发件人是"), ("domain", "发件人域名是"), ("subject", "主题包含"), ("from", "发件人包含")]
 RULE_ACTIONS = [("archive", "归档"), ("follow_up", "加星标"), ("ignore", "删除"), ("spam", "移到垃圾邮件"), ("reply", "回复"),
                 ("schedule", "加入日程")]

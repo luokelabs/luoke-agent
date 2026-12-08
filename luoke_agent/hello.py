@@ -10,29 +10,43 @@
 - 输出：`{"about": 第几条, "text": 那一句}`；`about` 是 0 就是今天不说。
 - 核对（`parse`）：不合规矩的一律当不说，不改写、不重试：宁缺毋滥。
 
-拼一行输入用的编号和类别名（「1. [已自动处理] …」）和取字段分不开，留在代码里。只用标准库。"""
+拼一行输入用的编号和类别名（「1. [已自动处理] …」）和取字段分不开，留在代码里。
+
+界面语言（`i18n.lang()`）是英文时：那一句用英文写（提示词多出 `{{#en}}` 那一段），上限 `MAX_TEXT_EN` 个字符，
+类别名、「今天」那一行、最近说过的编号换成英文，英文里提 AI、「I noticed」这类也拦（`BANNED_EN`，整词）。
+中文时发给模型的提示词和核法都和以前一字不差。只用标准库。"""
 from __future__ import annotations
 
 import json
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from . import prompt_files
+from . import i18n, prompt_files
 
 TASK = "hello"
 MAX_NOTES = 8           # 一次给模型看几条
 NOTE_CHARS = 60         # 一条截到多长
 MAX_TEXT = 40           # 那一句最长几个字（提示词里写的也是它；`Agent.set_hello` 另有 80 的上限）
 MIN_TEXT = 6
+MAX_TEXT_EN = 110       # 英文的（提示词里写的也是它）；`Agent.set_hello` 英文另有上限
+MIN_TEXT_EN = 12
 RECENT_DAYS = 7         # 说过的一条几天内不再说
 KINDS = ("done", "waiting")        # 今天替用户做完的、等用户定的
 KIND_NAMES = {"done": "已自动处理", "waiting": "待确认"}
+KIND_NAMES_EN = {"done": "Done", "waiting": "Waiting"}      # 英文那一段里写明各对应哪一个
 WEEKDAYS = "一二三四五六日"
+WEEKDAYS_EN = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+             "November", "December")
+PARTS_EN = {"早上": "morning", "下午": "afternoon", "晚上": "evening", "深夜": "late night"}
 # 那一句里不该有的（那一条理解里本来就有的除外）：照着「不提 AI」「不说根据记忆」和「不照抄写给 AI 的话」核
 BANNED = ("AI", "人工智能", "模型", "根据记忆", "根据记录", "我注意到", "我发现", "提示词", "JSON", "http://", "https://")
+BANNED_EN = ("artificial intelligence", "model", "models", "based on memory", "based on your memory", "according to my records",
+             "according to the records", "according to records", "I noticed", "I've noticed", "I notice", "I found that",
+             "I see that", "prompt")
 DIGITS = re.compile(r"\d+")
 
-PROMPT = prompt_files.load(TASK, ("today", "notes", "recent"))
+PROMPT = prompt_files.load(TASK, ("today", "notes", "recent", "en"))
 SCHEMA = PROMPT["schema"]
 
 
@@ -59,25 +73,38 @@ def pick(notes: Sequence[dict], recent: Sequence[dict], day: str) -> List[dict]:
     return (fresh + used)[:MAX_NOTES]
 
 
-def today_words(day: str, weekday: int) -> str:
-    """「11月16日 星期一」；`day` 带着哪一段（「2026-11-16 晚上」）时是「11月16日 星期一 晚上」"""
+def today_words(day: str, weekday: int, lang: Optional[str] = None) -> str:
+    """「11月16日 星期一」；`day` 带着哪一段（「2026-11-16 晚上」）时是「11月16日 星期一 晚上」。
+    英文：「Monday, November 16, evening」"""
     part = day[10:].strip()
+    if (lang or i18n.lang()) == "en":
+        return f"{WEEKDAYS_EN[weekday % 7]}, {MONTHS_EN[int(day[5:7]) - 1]} {int(day[8:10])}" + \
+            (f", {PARTS_EN.get(part, part)}" if part else "")
     return f"{int(day[5:7])}月{int(day[8:10])}日 星期{WEEKDAYS[weekday % 7]}" + (f" {part}" if part else "")
 
 
-def messages(listed: Sequence[dict], recent: Sequence[dict], today: str) -> List[dict]:
-    """发给主控的消息。`listed` 是 `pick` 挑好的；`recent` 是最近说过的（{"note", "text"}）"""
-    lines = [f"{i}. [{KIND_NAMES[n['kind']]}] {n['text']}" for i, n in enumerate(listed, 1)]
+def max_text(lang: str) -> int:
+    return MAX_TEXT_EN if lang == "en" else MAX_TEXT
+
+
+def messages(listed: Sequence[dict], recent: Sequence[dict], today: str, lang: Optional[str] = None) -> List[dict]:
+    """发给主控的消息。`listed` 是 `pick` 挑好的；`recent` 是最近说过的（{"note", "text"}）；`lang` 不给就是现在的界面语言"""
+    lang = lang or i18n.lang()
+    names = KIND_NAMES_EN if lang == "en" else KIND_NAMES
+    lines = [f"{i}. [{names[n['kind']]}] {n['text']}" for i, n in enumerate(listed, 1)]
     index = {n["id"]: i for i, n in enumerate(listed, 1)}
-    again = [f"第 {index[r['note']]} 条：{' '.join(str(r.get('text') or '').split())[:MAX_TEXT]}"
+    said = "No. {n}: {text}" if lang == "en" else "第 {n} 条：{text}"
+    again = [said.format(n=index[r["note"]], text=" ".join(str(r.get("text") or "").split())[:max_text(lang)])
              for r in recent if r.get("note") in index]
-    user = prompt_files.fill(PROMPT["user"], {"today": today, "notes": "\n".join(lines), "recent": "\n".join(again)},
-                             f"{TASK}.user.txt")
+    user = prompt_files.fill(PROMPT["user"], {"today": today, "notes": "\n".join(lines), "recent": "\n".join(again),
+                                              "en": lang == "en"}, f"{TASK}.user.txt")
     return [{"role": "system", "content": PROMPT["system"]}, {"role": "user", "content": user}]
 
 
-def problems(answer: Any, listed: Sequence[dict], recent: Sequence[dict]) -> List[str]:
-    """模型的答案哪里不合规矩（评测的硬性条目和 `parse` 用同一套）。空的列表：能用，或者是规规矩矩的不说"""
+def problems(answer: Any, listed: Sequence[dict], recent: Sequence[dict], lang: Optional[str] = None) -> List[str]:
+    """模型的答案哪里不合规矩（评测的硬性条目和 `parse` 用同一套）。空的列表：能用，或者是规规矩矩的不说。
+    `lang`：问的时候的界面语言（不给就是现在的）；英文时长度照英文的上限，禁用的字眼加上英文的"""
+    lang = lang or i18n.lang()
     if not isinstance(answer, dict) or isinstance(answer.get("about"), bool) or not isinstance(answer.get("about"), int) \
             or not isinstance(answer.get("text"), str):
         return ["form"]
@@ -93,22 +120,23 @@ def problems(answer: Any, listed: Sequence[dict], recent: Sequence[dict]) -> Lis
     if "\n" in text.strip() or "\r" in text:
         out.append("more-than-one-line")
     plain = " ".join(text.split())
-    if not MIN_TEXT <= len(plain) <= MAX_TEXT:
+    if not (MIN_TEXT_EN if lang == "en" else MIN_TEXT) <= len(plain) <= max_text(lang):
         out.append("length")
-    if any(b.lower() in plain.lower() and b.lower() not in note["text"].lower() for b in BANNED):
+    banned = BANNED + BANNED_EN if lang == "en" else BANNED
+    if any(i18n.contains(plain, b, lang) and not i18n.contains(note["text"], b, lang) for b in banned):
         out.append("banned-word")
     if any(d not in note["text"] for d in DIGITS.findall(plain)):
         out.append("made-up-number")        # 那一条里没有的数：编的
     return out
 
 
-def parse(raw: str, listed: Sequence[dict], recent: Sequence[dict]) -> Tuple[Optional[Any], str]:
+def parse(raw: str, listed: Sequence[dict], recent: Sequence[dict], lang: Optional[str] = None) -> Tuple[Optional[Any], str]:
     """（说的是哪条理解的 id，那一句）；不说、答得不合规矩都是 (None, "")"""
     try:
         answer = json.loads(raw)
     except ValueError:
         return None, ""
-    if problems(answer, listed, recent) or answer["about"] == 0:
+    if problems(answer, listed, recent, lang) or answer["about"] == 0:
         return None, ""
     return listed[answer["about"] - 1]["id"], " ".join(answer["text"].split())
 
@@ -121,10 +149,12 @@ def prepare(notes: Sequence[dict], recent: Sequence[dict], day: str) -> List[dic
     return listed
 
 
-def ask(hub: Any, listed: Sequence[dict], recent: Sequence[dict], day: str, weekday: int) -> Tuple[Optional[Any], str]:
+def ask(hub: Any, listed: Sequence[dict], recent: Sequence[dict], day: str, weekday: int,
+        lang: Optional[str] = None) -> Tuple[Optional[Any], str]:
     """问一次模型：（说的是哪条理解的 id，那一句），不说是 (None, "")。
     主控说现在不行（`hub.Later`）、做不了（`hub.HubError`）照原样抛出去，调用的定什么时候再来"""
-    return parse(hub.chat(TASK, messages(listed, recent, today_words(day, weekday)), SCHEMA), listed, recent)
+    lang = lang or i18n.lang()      # 拼提示词和核答案照同一个语言
+    return parse(hub.chat(TASK, messages(listed, recent, today_words(day, weekday, lang), lang), SCHEMA), listed, recent, lang)
 
 
 def compose(hub: Any, notes: Sequence[dict], recent: Sequence[dict], day: str, weekday: int) -> Dict[str, Any]:

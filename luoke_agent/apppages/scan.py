@@ -13,13 +13,14 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 
 from . import clock
+from .. import i18n
 from ..a2ui import MAX_PAGE_COMPONENTS as PAGE_COMPONENTS
 from .kit import PageKit
 
 APP = "luoke-scan"
 # 清单里给界面用的固定名字（提醒的类别 `reports`、权限 `permissions`）：按代号在这里起名（负责人 11-17：用语由 agent 定）；
 # 这里没有的代号照清单写的
-KIND_NAMES = {"security": "安全问题", "space": "磁盘空间", "findings": "扫描结果", "needs-access": "权限申请",
+KIND_NAMES = {"space": "磁盘空间", "findings": "扫描结果", "needs-access": "权限申请",
               "auto-done": "自动清理结果"}
 PERMISSION_NAMES = {"fda": "完全磁盘访问", "auto": "自动清理 4 类文件", "admin": "删除系统目录中的项目（需输入 Mac 密码）"}
 PAGE_NEEDS = {
@@ -51,48 +52,22 @@ PAGES = [
 # 类 → 名字
 CAT = {"cache": "缓存", "installer": "旧安装包", "duplicate": "重复文件", "temp": "残留的临时文件夹",
        "leftover": "已删除应用的残留数据", "project": "长期未改动的项目", "large-file": "长期未打开的大文件",
-       "startup": "开机启动项", "ai-plugin": "AI 插件和模型模板", "install-scripts": "依赖安装脚本",
-       "malware": "疑似病毒文件", "other": "其他"}
+       "startup": "开机启动项", "other": "其他"}
 GROUP = {"tool-cache": "工具缓存", "app-cache": "应用缓存", "logs": "日志", "model": "模型", "ipsw": "系统固件",
          "device-support": "设备支持文件", "installer": "安装包", "app-data": "应用残留数据", "partial-download": "未完成的下载",
          "intel-homebrew": "旧版 Homebrew", "duplicate": "重复文件", "temp": "临时文件夹", "project": "项目",
-         "build-artifacts": "构建产物", "large-file": "大文件", "launch-agent": "启动项", "skill": "AI 插件",
-         "chat-template": "对话模板", "install-scripts": "自动运行的脚本", "malware": "病毒"}
+         "build-artifacts": "构建产物", "large-file": "大文件", "launch-agent": "启动项"}
 # 每一类一个图标（概览里一类一行，最左边）；没列的用「其他」的
 CAT_ICON = {"cache": "refresh-cw", "installer": "package", "duplicate": "copy", "temp": "folder", "leftover": "archive",
-            "project": "folder-open", "large-file": "file", "startup": "power", "ai-plugin": "puzzle",
-            "install-scripts": "settings", "malware": "shield-alert", "other": "hard-drive"}
-# 安全和清理是两件事，分开列，安全在上（负责人 11-16）：这几类归「安全」，别的归「清理」
-SECURITY_CATS = ("malware", "startup", "ai-plugin", "install-scripts")
+            "project": "folder-open", "large-file": "file", "startup": "power",
+            "other": "hard-drive"}
+# 扫描只做清理（luoke-scan#286）；开机启动项（程序已删除的）仍然单列在「要注意的」里，不进「清理」
+SECURITY_CATS = ("startup",)
 # 「要注意的」一项的名字：照规则代号的前缀（扫描只给代号，data-resources「不足」）
 # 要注意的项只给规则代号（扫描 data-resources「attention 只给代号」）：长的前缀在前，认不出的写「需要注意的项目」
-RULES = [("malware.stale-db", "病毒库过期"), ("malware.yara-missing", "病毒规则缺失"), ("malware.yara-failed", "病毒规则检查失败"),
-         ("malware.too-large", "文件过大，未查病毒"), ("malware.odd-name", "文件名异常"), ("malware.partial", "病毒检查未完成"),
-         ("malware.app-partial", "病毒检查未完成"), ("malware.", "疑似病毒文件"),
-         ("posture.filevault", "硬盘未加密"), ("posture.screen-lock", "锁屏等待时间过长"), ("posture.sip", "系统完整性保护已关闭"),
-         ("posture.gatekeeper", "应用来源检查已关闭"), ("posture.firewall", "防火墙未开启"), ("posture.", "系统安全设置"),
-         ("keyboard.", "可读取键盘输入的程序"),
-         ("permission.stale-grant", "已删除应用仍保留权限"), ("permission.", "应用权限"),
-         ("persistence.new", "新增的开机启动项"), ("persistence.bad-signature", "开机启动项签名无效"),
-         ("persistence.daemon-writable", "开机启动项可被改写"), ("persistence.path-risky", "开机启动项位置异常"),
-         ("persistence.unvouched", "来源不明的开机启动项"), ("persistence.", "开机启动项异常"),
-         ("apps.unsigned", "来源不明的应用"), ("apps.not-notarized", "未经 Apple 公证的应用"), ("apps.bad-signature", "签名无效的应用"),
-         ("apps.", "新安装的应用"),
-         ("pkg.install-scripts", "装依赖时运行包里的脚本"),
-         ("process.deleted-binary", "程序文件已删除的进程"), ("process.library-deleted", "加载了已删除文件的进程"),
-         ("process.library-temp", "从临时文件夹加载代码的进程"), ("process.dyld-insert", "被注入代码的进程"),
-         ("process.env", "运行环境异常的进程"), ("process.pile-up", "重复堆积的进程"), ("process.orphan", "残留的后台进程"),
-         ("process.", "异常进程"),
-         ("browser.sideloaded-extensions", "非商店安装的浏览器扩展"), ("browser.forced-extensions", "被强制安装的浏览器扩展"),
-         ("browser.native-host", "浏览器扩展可调用的本机程序"), ("browser.", "浏览器扩展"),
-         ("mcp.secrets", "MCP 配置含明文密钥"), ("mcp.", "MCP 服务配置"), ("skill.", "AI 插件存在风险"),
+RULES = [("permission.stale-grant", "已删除应用仍保留权限"), ("permission.", "应用权限"),
+         ("persistence.launchagent-missing", "程序已删除的开机启动项"), ("persistence.", "开机启动项"),
          ("leak.", "残留的临时文件"),
-         ("vitals.cpu", "长时间占用处理器的程序"), ("vitals.memory", "内存占用过高的程序"), ("vitals.battery", "电池状态异常"),
-         ("vitals.thermal", "设备温度过高"), ("vitals.", "系统运行状态"),
-         ("exposure.ssh", "SSH 配置存在风险"), ("exposure.listening", "对外开放的端口"), ("exposure.argv-secret", "命令行中含明文密钥"),
-         ("exposure.", "对外暴露的配置"), ("secrets.", "明文存放的密钥"),
-         ("supplychain.malicious", "已知的恶意依赖包"), ("supplychain.", "依赖包检查"),
-         ("startup.", "启动时自动运行的项目"), ("deps.", "依赖安装脚本"), ("model.", "模型模板存在风险"),
          ("space.low", "磁盘空间不足"), ("space.growth", "磁盘占用增长过快"), ("space.", "磁盘空间")]
 SEVERITY = {"high": "高风险", "medium": "中风险", "low": "低风险"}
 SHOW_FIRST = 2      # 一组先列几个，多的收进「其余 N 个」
@@ -191,31 +166,12 @@ def _rule_name(rule: Optional[str]) -> str:
 
 
 # 每一类要注意的事一句说明：是什么、不处理会怎样（照规则写，不经模型；负责人 11-20：每条写清是什么、为什么有风险）
-WHY = [("malware.stale-db", "病毒库长期未更新，新出现的病毒无法识别"), ("malware.yara", "文件内容与已知恶意程序的特征一致，打开后可能窃取密码或文件"),
-       ("malware.too-large", "文件超过检查上限，未做病毒检查"), ("malware.", "病毒库已识别此文件，打开后可能损害这台 Mac"),
-       ("posture.filevault", "Mac 丢失后他人可直接读取全部文件"), ("posture.screen-lock", "离开后他人可直接使用这台 Mac"),
-       ("posture.sip", "恶意程序可修改系统文件"), ("posture.gatekeeper", "未经验证的应用可直接运行"),
-       ("posture.firewall", "同一网络中的设备可连接这台 Mac 的服务"),
-       ("keyboard.", "此程序可读取全部键盘输入，包括密码；来源未经验证"),
-       ("permission.stale-grant", "应用已删除，授予它的权限仍然有效；同名程序可沿用这些权限"),
-       ("persistence.daemon-writable", "此程序开机时以管理员身份运行，其文件可被其他程序改写，可被用来在开机时运行恶意代码"),
-       ("persistence.bad-signature", "此程序开机时自动运行，内容可能已被修改"),
-       ("persistence.path-risky", "此程序开机时自动运行，位于临时或可被任意改写的位置"),
-       ("persistence.", "此程序开机时自动运行，来源未经验证"), ("startup.", "此项目在启动时自动运行"),
-       ("apps.bad-signature", "内容可能已被修改"), ("apps.", "无法确认开发者，内容未经 Apple 检查"),
-       ("process.deleted-binary", "进程仍在运行，其程序文件已被删除，无法核对来源"), ("process.dyld-insert", "进程启动时被注入了额外的代码"),
-       ("process.", "进程的运行方式异常"),
-       ("browser.", "扩展不是从浏览器商店安装的，可读取网页内容"),
-       ("mcp.secrets", "配置文件中以明文保存密钥，可被本机其他程序读取"), ("mcp.", "MCP 服务的配置存在风险"),
-       ("skill.", "插件的说明或脚本中含高风险指令，AI 助手使用它时可能执行"), ("model.", "模型模板中含额外指令，对话时会被执行"),
+WHY = [("permission.stale-grant", "应用已删除，授予它的权限仍然有效；同名程序可沿用这些权限"),
+       ("persistence.launchagent-missing", "开机启动项指向的程序已经删除，留着没有用处"),
+       ("persistence.", "此程序开机时自动运行"),
        ("leak.", "程序退出后未清理的临时文件，持续占用空间"),
-       ("exposure.ssh", "SSH 配置允许风险较高的登录方式"), ("exposure.listening", "此端口对网络中的其他设备开放"),
-       ("exposure.", "配置中的内容对外可见"), ("secrets.", "文件中以明文保存密钥，可被本机其他程序读取"),
-       ("supplychain.malicious", "项目依赖中有已知的恶意软件包，安装或运行时会执行恶意代码"),
-       ("pkg.install-scripts", "装到恶意的包时，包里的脚本会用你的权限运行；这是包管理器的默认行为，不是配置出了问题"),
-       ("deps.", "安装依赖时会自动运行软件包自带的脚本"), ("space.low", "可用空间不足，系统和应用可能无法正常运行")]
-SETTINGS_PANE = [("posture.filevault", "FileVault", "打开 FileVault 设置"), ("keyboard.", "输入监控", "打开「输入监控」设置"),
-                 ("persistence.", "登录项", "在登录项中管理"), ("startup.", "登录项", "在登录项中管理")]
+       ("space.low", "可用空间不足，系统和应用可能无法正常运行")]
+SETTINGS_PANE = [("persistence.", "登录项", "在登录项中管理")]
 SHOW_ADVICE = 5     # 「建议处理」先列几条，多的收起来（一条最多约 20 个组件，一页最多 400 个）
 SHOW_LOOSE = 8      # 一条建议里点开最多列几项
 
@@ -228,9 +184,36 @@ def _short(path: str) -> str:
     return path if len(path) <= 72 else "…" + path[-70:]
 
 
+def _short_each(paths: List[str]) -> List[str]:
+    """同一组的几条路径各写一行，几行要分得开：都不长时照写；有长的时每条留开头两级、文件名，和它跟别的每条
+    从头、从尾数第一处不一样的那一级，中间省掉的写「…」（只留尾巴时，同名、只有中间某级文件夹不同的几份看着一样）"""
+    if len(paths) < 2 or all(len(p) <= 72 for p in paths):
+        return [_short(p) for p in paths]
+    parts = [p.split("/") for p in paths]
+    out = []
+    for x in parts:
+        keep = set(range(min(len(x), 2 + (x[0] == "")))) | {len(x) - 1}     # 「~/文稿」「/Volumes/盘」和文件名
+        for y in (y for y in parts if y is not x):      # 和别的每条：从头、从尾数第一处不一样的那一级
+            head = next((i for i, (a, b) in enumerate(zip(x, y)) if a != b), None)
+            tail = next((len(x) - 1 - i for i, (a, b) in enumerate(zip(x[::-1], y[::-1])) if a != b), None)
+            keep |= {i for i in (head, tail) if i is not None}
+        segs, prev = [], -1
+        for i in sorted(keep):
+            segs += (["…"] if i > prev + 1 else []) + [x[i]]
+            prev = i
+        out.append("/".join(segs))
+    return out if len(set(out)) == len(out) else [_short(p) for p in paths]
+
+
+def _suggested(c: dict) -> int:
+    """一类照扫描建议清理能释放多少（`suggestedBytes`；旧版扫描没给时是这一类全部）。「可释放」只指这个数（#181：
+    扫描页顶上、「可直接清理」、侧栏和「今天」的卡片原来各用一种数）"""
+    v = c.get("suggestedBytes")
+    return v if isinstance(v, int) and not isinstance(v, bool) else (c.get("bytes") or 0)
+
+
 # 没有 `category` 的发现归到哪一类里看（扫描的 attention 不给 skill、启动项这些的类；那一类在就点进去处理）
-FAMILY = [("skill.", "ai-plugin"), ("model.", "ai-plugin"), ("persistence.", "startup"), ("startup.", "startup"),
-          ("deps.", "install-scripts"), ("malware.", "malware")]
+FAMILY = [("persistence.", "startup")]
 
 
 def _family(rule: Optional[str], cats: Any) -> Optional[str]:
@@ -256,6 +239,53 @@ def _advice(items: List[dict], cats: Dict[str, dict]) -> List[Tuple[Optional[str
     return groups
 
 
+# 隐私与安全性里，列表带「−」的几栏（选中、点「−」移除）；别的只有开关
+GRANT_MINUS = {"完全磁盘访问", "辅助功能", "控制电脑", "录屏", "输入监控", "开发者工具", "App 管理"}
+SHOW_GRANT_BUTTONS = 3
+
+
+def _stale_grant(a: dict) -> Optional[Tuple[str, str, List[str]]]:
+    """已删除应用还留着的权限（扫描的 facts：client、app、grants、loginItems）：在系统设置里叫什么、怎么去掉、
+    去哪几栏（scan_open_settings 认的名字）。不是这条规则或扫描没给时 None"""
+    f = a.get("facts") or {}
+    if a.get("rule") != "permission.stale-grant" or not isinstance(f, dict) or not f:
+        return None
+    client = f.get("client") if isinstance(f.get("client"), str) else ""
+    who = f.get("app") if isinstance(f.get("app"), str) and f.get("app") else (
+        client.rstrip("/").rsplit("/", 1)[-1] if f.get("clientType") == "path" else client)
+    grants = [g for g in f.get("grants") or [] if isinstance(g, str) and g]
+    login = f.get("loginItems") if isinstance(f.get("loginItems"), dict) else None
+    if not who or not (grants or login):
+        return None
+    steps = []
+    minus = [g for g in grants if g in GRANT_MINUS]
+    toggle = [g for g in grants if g not in GRANT_MINUS]
+    if i18n.lang() == "en":
+        # 英文直接拼：一步里几个权限名时，译表里的「{}」个数对不上，出口再译会整句留成中文（一个权限一步的几种，译表里也有）
+        names = lambda gs: ", ".join(f"“{i18n.ui(g)}”" for g in gs)
+        if minus:
+            steps.append(f"In {names(minus)}, select “{who}” and click “−” to remove it")
+        if toggle:
+            steps.append(f"In {names(toggle)}, turn off “{who}”")
+        if login:
+            steps.append(f"In {names(['登录项与扩展'])}, remove “{who}” or turn it off")
+        text = "; ".join(s[0].lower() + s[1:] if i else s for i, s in enumerate(steps))
+    else:
+        if minus:
+            steps.append("在" + "".join(f"「{g}」" for g in minus) + f"中选中「{who}」，点「−」移除")
+        if toggle:
+            steps.append("在" + "".join(f"「{g}」" for g in toggle) + f"中关掉「{who}」的开关")
+        if login:
+            steps.append(f"在「登录项与扩展」中移除「{who}」或关掉它的开关")
+        text = "；".join(steps)
+    panes = grants[:SHOW_GRANT_BUTTONS] + ([str(login.get("grant") or LOGIN_ITEMS)] if login else [])
+    return who, text, panes
+
+
+def _stale_grant_buttons(kit: PageKit, panes: List[str]) -> List[str]:
+    return [kit.button(f"打开「{g}」", "scan_open_settings", {"grant": g}) for g in panes]
+
+
 def _advice_rows(kit: PageKit, cat: Optional[str], g: List[dict], cats: Dict[str, dict]) -> List[str]:
     """一条建议画成的几行。头一行：图标、是什么（加粗）、风险多高和为什么、在哪；右边是只画图标的动作（悬停显示名称），
     能进一类处理的点整行进去。好几项的右边写几项；没有对应的一类时各项收在下面一行里点开看"""
@@ -269,9 +299,15 @@ def _advice_rows(kit: PageKit, cat: Optional[str], g: List[dict], cats: Dict[str
     why = " · ".join(x for x in (level, _why_rule(rule)) if x)
     if why:
         left.append(kit.text(why, "caption"))
-    if n == 1 and a.get("path"):
+    stale = _stale_grant(a) if len(g) == 1 else None
+    if stale:
+        # 已删除应用的权限：写明是哪个应用、在哪几栏、怎么去掉，每栏一个按钮打开它（负责人 12-02：只说了问题，没给处理方法）
+        left.append(kit.text(stale[1], "caption"))
+    elif n == 1 and a.get("path"):
         left.append(kit.text(_short(a["path"]), "caption"))
     btns: List[str] = _item_buttons(kit, a) if len(g) == 1 and not whole else []
+    if stale:
+        btns = _stale_grant_buttons(kit, stale[2]) + btns
     opened = kit.open_page("查看并处理", "category", {"id": cat}) if cat else None
     if opened:
         btns.append(opened)
@@ -307,10 +343,14 @@ def _loose_head(items: List[dict]) -> Optional[Tuple[str, str]]:
 
 def _loose_rows(kit: PageKit, items: List[dict]) -> List[str]:
     """不在哪一类清单里的各项，一项一行：名字、位置，能在访达中显示、设为不再提醒"""
-    named = [x for x in items if x.get("path")]
+    named = [x for x in items if x.get("path") or _stale_grant(x)]
     rows = []
     for x in named[:SHOW_LOOSE]:
-        path = x["path"]
+        path = x.get("path") or ""
+        stale = _stale_grant(x)
+        if stale:
+            rows.append(kit.item(stale[0], stale[1], _stale_grant_buttons(kit, stale[2]) + _item_buttons(kit, x), strong=False))
+            continue
         rows.append(kit.item(path.rstrip("/").split("/")[-1], _short(path), _item_buttons(kit, x), strong=False))
     if len(named) > SHOW_LOOSE:
         rows.append(kit.item(f"另有 {len(named) - SHOW_LOOSE} 项未列出", None, strong=False))
@@ -321,7 +361,7 @@ def _loose_rows(kit: PageKit, items: List[dict]) -> List[str]:
 
 
 def _item_buttons(kit: PageKit, a: dict) -> List[str]:
-    """一项的动作，只画图标：系统设置里对应的那一栏（有的话）、在访达中显示、不再提醒（病毒是标为误报）"""
+    """一项的动作，只画图标：系统设置里对应的那一栏（有的话）、在访达中显示、不再提醒"""
     rule = a.get("rule") or ""
     btns = []
     pane = next(((grant, label) for prefix, grant, label in SETTINGS_PANE if rule.startswith(prefix)), None)
@@ -331,7 +371,7 @@ def _item_buttons(kit: PageKit, a: dict) -> List[str]:
         return btns
     if a.get("reveal"):
         btns.append(kit.button("在访达中显示", "scan_reveal", {"finding_id": a["finding"]}, icon="folder", variant="borderless"))
-    btns.append(kit.button("标为误报" if rule.startswith("malware.") else "不再提醒", "scan_ignore",
+    btns.append(kit.button("不再提醒", "scan_ignore",
                            {"finding_id": a["finding"]}, icon="bell-off", variant="borderless"))
     return btns
 
@@ -367,7 +407,7 @@ def overview(args: Dict[str, str], read: Read) -> List[dict]:
     sec_cats = [c for c in cats if c.get("id") in SECURITY_CATS]
     clean_cats = [c for c in cats if c.get("id") not in SECURITY_CATS]
     lf = d.get("largeFiles") or {}
-    total = sum(c.get("bytes") or 0 for c in clean_cats)
+    total = sum(_suggested(c) for c in clean_cats)
 
     # 结论：一句；下面是检查的状态（上次什么时候查的、没查成的几项和原因）
     scanning, scanned = d.get("scanning"), d.get("scanned") or {}
@@ -377,7 +417,7 @@ def overview(args: Dict[str, str], read: Read) -> List[dict]:
     elif not scanned.get("finished"):
         head = "尚未检查"
     else:
-        head = "，".join(x for x in (f"{n_att} 项安全问题建议处理" if n_att else "未发现安全问题",
+        head = "，".join(x for x in (f"{n_att} 项建议处理" if n_att else "未发现问题",
                                     f"可释放 {size(total)}" if total else "") if x)
     now = [] if isinstance(scanning, dict) else [kit.button("立即检查", "scan_now", {}, icon="refresh-cw", variant="borderless")]
     check_rows = [kit.item(head, f"上次检查：{_when(scanned.get('finished'))}" if scanned.get("finished") else None, now)]
@@ -417,7 +457,7 @@ def overview(args: Dict[str, str], read: Read) -> List[dict]:
     auto = [c for c in clean_cats if c.get("auto")]
     ask = [c for c in clean_cats if not c.get("auto")]
     if auto:
-        b = sum(c.get("suggestedBytes") or c.get("bytes") or 0 for c in auto)
+        b = sum(_suggested(c) for c in auto)
         top.append(kit.heading(f"可直接清理 · {size(b)}" if b else "可直接清理"))
         rows = []
         if not d.get("autoclean"):
@@ -426,8 +466,11 @@ def overview(args: Dict[str, str], read: Read) -> List[dict]:
                                     kit.text(f"{names}，清理后不影响使用；移到废纸篓的可在清理记录中恢复", "caption"),
                                     kit.row([kit.button("开启自动清理", "scan_autoclean", {"on": True}, variant="primary")])]))
         for c in auto:
+            # 行上的数和小标题同一种（建议清理的）：这一类还有别的（正在用的、刚用过的）时，在判断后面写共多少
             go = kit.open_page("查看并清理", "category", {"id": c["id"]})
-            rows.append(_size_row(kit, CAT.get(c["id"], c["id"]), _reason(c), c.get("bytes"), go, CAT_ICON.get(c["id"], CAT_ICON["other"])))
+            whole = c.get("bytes") or 0
+            sub = "，".join(x for x in (_reason(c), f"共 {size(whole)}" if whole > _suggested(c) else "") if x)
+            rows.append(_size_row(kit, CAT.get(c["id"], c["id"]), sub, _suggested(c), go, CAT_ICON.get(c["id"], CAT_ICON["other"])))
         top.append(kit.list(rows))
 
     # 需确认：别的几类和大文件，每类一句判断，点进去挑
@@ -478,7 +521,7 @@ def summary(read: Read) -> Optional[str]:
         return "尚未检查"
     att = d.get("attention") or {}
     urgent, count = int(att.get("urgent") or 0), int(att.get("count") or 0)
-    free = sum(c.get("bytes") or 0 for c in _cats(d) if c.get("id") not in SECURITY_CATS)
+    free = sum(_suggested(c) for c in _cats(d) if c.get("id") not in SECURITY_CATS)
     parts = []
     if urgent:
         parts.append(f"{urgent} 项需尽快处理")
@@ -945,8 +988,8 @@ def _opened(facts: dict) -> str:
 def status(args: Dict[str, str], read: Read) -> List[dict]:
     """状态：这台 Mac 的硬盘被什么占着（负责人 11-17：最要看的是哪些文件占地方、能不能清，AI 讲一下它们是做什么的）。
     硬盘用量；占用最多的文件夹；长期未打开的大文件，每个下面一行用途说明（`explain.py`，核心在后台问模型记下的，
-    没有就写在哪、多久没打开），每个能在访达中显示、直接移到废纸篓（先确认）；能清的文件夹点进那一类的清单；
-    页底是安全设置和病毒库"""
+    没有就写在哪、多久没打开），每个能在访达中显示、直接移到废纸篓（先确认）；能清的文件夹点进那一类的清单。
+    扫描只做清理（luoke-scan#286），页底不再列安全设置、病毒库"""
     from .. import explain
     d = read(uri("overview")) or {}
     kit = PageKit("status")
@@ -1066,82 +1109,31 @@ def status(args: Dict[str, str], read: Read) -> List[dict]:
         rows.append(kit.item("暂无", None, strong=False))
     top.append(kit.list(rows))
 
-    # 系统的安全设置：没开的逐项列出（上一轮检查看到的）；没查过就说没查过
-    att = d.get("attention") or {}
-    off = [a for a in att.get("items") or [] if str(a.get("rule") or "").startswith("posture.")]
-    top.append(kit.heading(f"安全设置 · {len(off)} 项未开启" if off else "安全设置"))
-    if off:
-        top.append(kit.list([_attention_row(kit, a) for a in off]))
-    else:
-        top.append(kit.list([kit.item("未发现未开启的安全设置" if scanned.get("finished") else "尚未检查", None, strong=False)]))
-    db = d.get("virusDb") or {}
-    if db.get("version") or db.get("date"):
-        # 写明两个数各是什么（#173：只有「28186 · 2026-11-18」看不懂）
-        words = [f"版本 {db['version']}" if db.get("version") else "",
-                 f"{_ymd(db.get('date'))}更新" if _ymd(db.get("date")) else ""]
-        top += [kit.heading("病毒库"), kit.list([kit.item(" · ".join(x for x in words if x) or "已安装", None, strong=False)])]
     return kit.messages(top)
 
 
 def _attention_row(kit: PageKit, a: dict) -> str:
     """要注意的一项：是什么、风险多高、在哪；点进能处理它的那一类；能在访达中显示、设为不再提醒"""
     name = _rule_name(a.get("rule"))
-    where = _fact_detail(a) or (a.get("path") or "").rstrip("/").split("/")[-1]
+    where = (a.get("path") or "").rstrip("/").split("/")[-1]
     sub = " · ".join(x for x in ("需尽快处理" if a.get("urgent") else SEVERITY.get(a.get("severity"), ""), where) if x)
-    btns = []
-    grant = (a.get("facts") or {}).get("grant") if str(a.get("rule") or "").startswith("posture.") else None
-    if isinstance(grant, str) and grant:
-        btns.append(kit.button("打开系统设置", "scan_open_settings", {"grant": grant}, icon="settings", variant="borderless"))
+    stale = _stale_grant(a)
+    if stale:
+        sub = " · ".join(x for x in (sub, stale[1]) if x)
+    btns = _stale_grant_buttons(kit, stale[2]) if stale else []
     if a.get("reveal") and a.get("finding"):
         btns.append(kit.button("在访达中显示", "scan_reveal", {"finding_id": a["finding"]}, icon="folder", variant="borderless"))
     if a.get("finding"):
-        btns.append(kit.button("标为误报" if (a.get("rule") or "").startswith("malware.") else "不再提醒", "scan_ignore",
+        btns.append(kit.button("不再提醒", "scan_ignore",
                                {"finding_id": a["finding"]}, icon="bell-off", variant="borderless"))
     opened = kit.open_page("查看详情", "category", {"id": a["category"]}) if a.get("category") else None
-    if not opened and (a.get("rule") or "").startswith(("persistence.", "startup.")):
+    if not opened and (a.get("rule") or "").startswith("persistence."):
         # 没有能清的那一类时，开机启动的项目在系统设置的「登录项」里关（扫描的 scan_open_settings；负责人 11-20：只有显示和不再提醒）
         btns.insert(0, kit.button("在登录项中管理", "scan_open_settings", {"grant": LOGIN_ITEMS}, icon="settings", variant="borderless"))
     if opened:
         btns.append(opened)
     return kit.item(name, sub or None, btns, open=opened,
                     icon="shield-alert" if a.get("urgent") or a.get("severity") == "high" else "triangle-alert")
-
-
-SIGNATURE_WORD = {"adhoc": "临时签名", "unsigned": "没有签名", "invalid": "签名后被改过", "script": "脚本",
-                  "missing": "程序已不在", "deleted": "程序已删除", "unknown": "未查看签名"}
-
-
-def _names(xs: Any, n: int = 3) -> str:
-    """几个名字：前 n 个用顿号连起来，多的写「等 N 个」"""
-    xs = [x.rstrip("/").rsplit("/", 1)[-1] for x in xs or [] if isinstance(x, str) and x]
-    return "、".join(xs[:n]) + (f" 等 {len(xs)} 个" if len(xs) > n else "")
-
-
-def _fact_detail(a: dict) -> str:
-    """要注意的一项下面那行里写的具体情况（扫描的 facts，#212）：几分钟、几天、哪几个程序；没有就空"""
-    f, rule = a.get("facts") or {}, str(a.get("rule") or "")
-    if not isinstance(f, dict) or not f:
-        return ""
-    num = lambda k: f.get(k) if isinstance(f.get(k), int) else None
-    if rule == "posture.screen-lock-delay" and num("delaySeconds"):
-        return f"{num('delaySeconds') // 60} 分钟后才要求密码"
-    if rule == "posture.pending-updates" and num("pending"):
-        return f"{num('pending')} 个更新待安装" + (f"，{num('uptimeDays')} 天未重启" if num("uptimeDays") else "")
-    if rule == "posture.xprotect-stale" and _ymd(f.get("updated")):
-        return f"{_ymd(f.get('updated'))}更新"
-    if rule == "posture.trusted-roots" and f.get("certs"):
-        more = (num("certsMore") or 0) + len(f["certs"])
-        return "、".join(str(c) for c in f["certs"][:3]) + (f" 等 {more} 个" if more > 3 else "")
-    if rule == "keyboard.watchers":
-        return _names(f.get("programs"))
-    if rule == "keyboard.unvouched":
-        sig = SIGNATURE_WORD.get(((f.get("signature") or {}).get("kind")) or "", "")
-        return " · ".join(x for x in (_names([f.get("program")]), sig) if x)
-    if rule.startswith("process."):
-        who = _names([f.get("program") or f.get("library")]) or _names([o.get("name") for o in f.get("oldest") or []
-                                                                         if isinstance(o, dict)])
-        return " · ".join(x for x in (who, f"{num('count')} 个进程" if (num("count") or 0) > 1 else "") if x)
-    return ""
 
 
 def _cats(d: dict) -> List[dict]:
@@ -1291,11 +1283,36 @@ def _hit_lines(it: dict) -> List[str]:
     return (["查到的位置"] + out) if out else []
 
 
+_HAN = re.compile(r"[\u3400-\u9fff]")
+
+
 def _model_notes(it: dict) -> List[str]:
-    """本机模型对这一项写的说明（扫描的 `modelNotes`）：是内容不是结论，原样放、写明是本机模型写的"""
-    notes = [n.get("text").strip() for n in it.get("modelNotes") or []
-             if isinstance(n, dict) and n.get("source") == "local-model" and isinstance(n.get("text"), str) and n["text"].strip()]
-    return [f"本机模型的说明（仅供参考）：{t[:300]}" for t in notes[:3]]
+    """本机模型对这一项写的说明（扫描的 `modelNotes`）：是内容不是结论，原样放、写明是本机模型写的。扫描给了 `parts`
+    （模型答的几栏，不带扫描的字）时由这里接成句子：模型照界面的语言答，接的字随窗口译（英文界面不夹中文）"""
+    lead = "本机模型的说明（仅供参考）"
+    out: List[str] = []
+    english = i18n.lang() == "en"
+    for n in it.get("modelNotes") or []:
+        if not isinstance(n, dict) or n.get("source") != "local-model":
+            continue
+        # 英文界面：模型写的是中文的（主控对认目录这类任务还不加英文的要求，12-02 评测）不放，免得英文页面夹一句中文
+        if english and _HAN.search(json.dumps([n.get("parts"), n.get("text")], ensure_ascii=False)):
+            continue
+        parts = n.get("parts") if isinstance(n.get("parts"), dict) else None
+        s = lambda k, d=parts: (d.get(k) or "").strip() if isinstance(d, dict) and isinstance(d.get(k), str) else ""
+        if parts and n.get("kind") == "identify" and s("name"):
+            out.append(f"{lead}：{s('name')}" + (f" · {s('what')}" if s("what") else ""))
+        elif parts and n.get("kind") == "skill-review":
+            beyond = [b for b in parts.get("beyond") or [] if isinstance(b, dict) and s("what", b)]
+            if s("does"):
+                out.append(f"{lead}：它实际在做的：{s('does')}")
+            elif not beyond:
+                out.append(f"{lead}：它做的和说明对不上")
+            out += [f"说明里没说的：{s('file', b)}：{s('what', b)}" if s("file", b) else f"说明里没说的：{s('what', b)}"
+                    for b in beyond]
+        elif isinstance(n.get("text"), str) and n["text"].strip():
+            out.append(f"{lead}：{n['text'].strip()[:600]}")
+    return [x[:600] for x in out[:4]]
 
 
 CHIPS = 6       # 一项下面最多画几个名字小块
@@ -1422,17 +1439,18 @@ def _copies(kit: PageKit, it: dict) -> List[str]:
     members = _members(it)
     if members:
         return [kit.text(f"重复的 {len(members)} 份，选择保留哪一份", "caption"),
-                kit.choice(f"keep-{it['key']}", [(p, _short(_tilde(p))) for p in members], members[0])]
+                kit.choice(f"keep-{it['key']}", list(zip(members, _short_each([_tilde(p) for p in members]))), members[0])]
     keep = (it.get("facts") or {}).get("keep")
     paths = [p for p in it.get("paths") or [] if isinstance(p, str) and p] or ([it["path"]] if it.get("path") else [])
     if not isinstance(keep, str) or not keep or not paths:
         return []
     total = len(paths) + (it.get("pathsMore") or 0)
     lines = [kit.text(f"重复的 {total} 份", "caption")]
-    lines += [kit.text(_short(_tilde(p))) for p in paths[:CHIPS]]
+    *shown, kept = _short_each([_tilde(p) for p in paths[:CHIPS] + [keep]])
+    lines += [kit.text(t) for t in shown]
     if total > CHIPS:
         lines.append(kit.text(f"等 {total} 份", "caption"))
-    return lines + [kit.text("保留的一份", "caption"), kit.text(_short(_tilde(keep)))]
+    return lines + [kit.text("保留的一份", "caption"), kit.text(kept)]
 
 
 def _item_row(kit: PageKit, it: dict, ignore_word: str) -> str:
@@ -1537,7 +1555,7 @@ def category(args: Dict[str, str], read: Read) -> List[dict]:
     whole: Dict[str, List[dict]] = {}      # 组标题上的个数和大小算全部页的，不只这一页
     for it in items:
         whole.setdefault(it.get("group") or "", []).append(it)
-    ignore_word = "标为误报" if cid == "malware" else "不再提醒"
+    ignore_word = "不再提醒"
     # 列表后面的两块（每一页都有）先拼好，才知道一页里留给各项的组件还有多少
     # 归这一类、扫描没放进清单的各项（不能在这里移除的）：列在下面，能在访达中显示、设为不再提醒
     try:
@@ -1949,8 +1967,6 @@ def _round_body(card: Any, d: dict, cards: Any) -> Tuple[List[str], List[str]]:
         skipped = decide.get("skipped") or {}
         if _n(skipped.get("fda")):
             summary.append(f"{_n(skipped['fda'])} 项需开启「完全磁盘访问」后才能检查")
-        if _n(skipped.get("virusDb")):
-            summary.append("病毒库尚在准备，就绪后再检查")
         if _n(skipped.get("other")):
             summary.append(f"{_n(skipped['other'])} 项本次未检查成功，下一轮重试")
     if d.get("failed"):

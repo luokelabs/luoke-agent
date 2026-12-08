@@ -60,10 +60,10 @@ public struct MachineLoad: Equatable, Sendable {
     /// 右边栏顶上的一句话（UX-11：不摆百分比，百分比放在悬停里）。读不到内存时 nil
     public var summary: String? {
         guard let ram else { return nil }
-        let mem = ram >= Self.ramFull ? "内存紧张" : ram >= Self.ramTight ? "内存偏紧" : nil
-        let busy = (gpu ?? 0) >= Self.gpuBusyAt ? "GPU 繁忙" : nil
+        let mem = ram >= Self.ramFull ? T("内存紧张") : ram >= Self.ramTight ? T("内存偏紧") : nil
+        let busy = (gpu ?? 0) >= Self.gpuBusyAt ? T("GPU 繁忙") : nil
         let parts = [mem, busy].compactMap { $0 }
-        return "这台 Mac：" + (parts.isEmpty ? "资源充足" : parts.joined(separator: "，"))
+        return T("这台 Mac：") + (parts.isEmpty ? T("资源充足") : parts.joined(separator: "，"))
     }
 
     /// 那一句要不要标黄：内存紧张、偏紧或 GPU 繁忙
@@ -73,7 +73,7 @@ public struct MachineLoad: Equatable, Sendable {
     public var detail: String {
         let total = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
         guard let ram else { return "" }
-        return "内存约 \(Int((ram * total).rounded())) / \(Int(total.rounded())) GB"
+        return T("内存约 \(Int((ram * total).rounded())) / \(Int(total.rounded())) GB")
     }
 
     /// 「62%」；读不到写「—」

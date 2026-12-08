@@ -10,8 +10,6 @@
   "produced": {
     "changes": [
       "pip 的缓存长到 60 MB",
-      "删掉了 ~/Downloads/eicar-test.com",
-      "删掉了 ~/Downloads/update.scpt",
       "删掉了 ~/Library/LaunchAgents/io.example.gone.plist",
       "删掉了 ~/Library/Application Support/io.example.removed",
       "删掉了 ~/Library/Preferences/io.example.removed.plist",
@@ -21,14 +19,13 @@
     ],
     "fixture": [
       "blackbox/fx.py 造的假目录：blackbox/cases/base.py 的 `build`（照单元测试的 Fixture.build 摆），fakes.json 是 `fx.standard_fakes`（和单元测试的 Fixture.Fakes.standard 一样），另加一块 494 GB、还剩 182 GB 的硬盘",
-      "luoke-scan update --data $FIXTURE/data --tool-dir $FIXTURE/tools --force（假的 freshclam，daily 27000，库文件的时间 2026-10-20T01:00:00Z）",
       "luoke-scan scan --fixture $FIXTURE --clock 2026-10-17T12:00:00Z（3 天前查过一轮：pip 的缓存还是空的）"
     ],
     "mcp": "luoke-scan mcp --fixture $FIXTURE --clock <那一步的时钟>：一个请求一个进程，标准输入一条 JSON-RPC，标准输出是答复",
     "tz": "Asia/Shanghai",
     "user_action_at": "点按时的 at 是那一步的时钟，按 Asia/Shanghai 写"
   },
-  "situation": "基础假目录去掉报毒的、坏了的、删了的应用的数据，再加三类不用点就清的（装好了的应用的安装包、文稿里也有一份的下载、21 个 Puppeteer 临时文件夹），自动清关着。查完一轮，agent 照 data/… 拼扫描页（顶层 ADR 0028）：用户在「临时文件夹」这一类里取消最大的一项、把其余的移到废纸篓；「重复文件」这一类点「这一类以后别再问」；再在清理记录里把那一批放回。",
+  "situation": "基础假目录去掉坏了的、删了的应用的数据，再加三类不用点就清的（装好了的应用的安装包、文稿里也有一份的下载、21 个 Puppeteer 临时文件夹），自动清关着。查完一轮，agent 照 data/… 拼扫描页（顶层 ADR 0028）：用户在「临时文件夹」这一类里取消最大的一项、把其余的移到废纸篓；「重复文件」这一类点「这一类以后别再问」；再在清理记录里把那一批放回。",
   "steps": [
     {
       "clock": "2026-10-20T12:00:00Z",
@@ -123,6 +120,11 @@
       "clock": "2026-10-20T12:00:00Z",
       "do": "读占地方最多的文件夹 data/usage",
       "file": "read-data-usage.json"
+    },
+    {
+      "clock": "2026-10-20T12:00:00Z",
+      "do": "读一项发现的详情 data/finding?id=<发现>",
+      "file": "read-data-finding.json"
     },
     {
       "clock": "2026-10-20T12:05:00Z",

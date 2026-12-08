@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 1008,
+    "id": 1009,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -30,9 +30,10 @@
                 "facts": {
                   "lastOpened": "2025-09-15"
                 },
-                "finding": "stale.large-file/000000000012",
+                "finding": "stale.large-file/000000000003",
                 "group": "large-file",
-                "key": "i12",
+                "key": "i9",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -44,7 +45,7 @@
                   "~/Downloads/macOS Sonoma 安装程序 备份 2023 年 3 月最终版 (1).dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "not-opened",
                 "rebuilds": false,
                 "restorable": true,
@@ -58,9 +59,10 @@
                 "facts": {
                   "lastOpened": "2025-02-27"
                 },
-                "finding": "stale.large-file/000000000013",
+                "finding": "stale.large-file/000000000004",
                 "group": "large-file",
-                "key": "i13",
+                "key": "i10",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -72,7 +74,7 @@
                   "~/Movies/二零二三年大学毕业典礼全程录像（含校长致辞和学生代表发言）完整版.mp4"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "not-opened",
                 "rebuilds": false,
                 "restorable": true,
@@ -86,9 +88,10 @@
                 "facts": {
                   "lastOpened": "2018-09-22"
                 },
-                "finding": "stale.large-file/000000000014",
+                "finding": "stale.large-file/000000000005",
                 "group": "large-file",
-                "key": "i14",
+                "key": "i11",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -100,7 +103,7 @@
                   "~/Pictures/Trip/IMG_8519.MOV"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "not-opened",
                 "rebuilds": false,
                 "restorable": true,
@@ -127,7 +130,7 @@
     }
   },
   "request": {
-    "id": 1008,
+    "id": 1009,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

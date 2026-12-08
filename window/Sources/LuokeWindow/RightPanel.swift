@@ -32,8 +32,8 @@ public struct TaskRow: Identifiable, Equatable {
                 f.calendar = calendar
                 f.timeZone = calendar.timeZone
                 let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: d)).day ?? 0
-                f.dateFormat = days <= 0 ? "HH:mm" : days == 1 ? "'明天' HH:mm" : "M月d日 HH:mm"
-                return "\(f.string(from: d)) 起"
+                f.dateFormat = days <= 0 ? "HH:mm" : days == 1 ? T("'明天' HH:mm") : T("M月d日 HH:mm")
+                return T("\(f.string(from: d)) 起")
             case .power: return "接电源时"
             case .thermal: return "降温后"
             case .memory: return "内存充足时"
@@ -81,7 +81,7 @@ public struct TaskRow: Identifiable, Equatable {
 public enum PanelTab: String, CaseIterable, Sendable {
     case tasks, history
 
-    var title: String { self == .tasks ? "任务" : "历史" }
+    var title: String { self == .tasks ? T("任务") : T("历史") }
 }
 
 /// 一天的产出（右上角的胶囊、右边栏顶部）。token 的数要主控给：没给就只写完成几件
@@ -121,7 +121,7 @@ extension WindowModel {
     /// （活动记录还没到、只有今天的那几行时，右上角写 0 和下面「替你做完了 1 件」对不上）
     var tasksDone: Int {
         if let n = outputStats?.tasksToday { return n }
-        let logged = activity.filter { $0.day == "今天" && !$0.undone }.count
+        let logged = activity.filter { $0.day.isWord("今天") && !$0.undone }.count
         return max(logged, done.filter { !$0.undone }.count)
     }
 }
@@ -161,7 +161,7 @@ struct OutputPill: View {
         }
         .buttonStyle(.plainPointer)
         .help(Self.summary(model))
-        .accessibilityLabel(Self.summary(model) + "，打开任务和历史")
+        .accessibilityLabel(Self.summary(model) + T("，打开任务和历史"))
     }
 
     /// 胶囊的底（负责人 11-17：更有质感）：上亮下暗的一点渐变，贴身一层细影加一层散开的软影，像一颗浮起来的小按钮
@@ -223,11 +223,11 @@ struct OutputPill: View {
     /// 悬停提示、读屏：「今天完成 23 件 · 生成 184K token · 进行中：读取合同 PDF · 排队 2 件」
     static func summary(_ m: WindowModel) -> String {
         var parts = m.coreReachable ? [] : [RightPanel.offlineText]
-        parts.append("今天完成 \(m.tasksDone) 件")
-        if let t = m.outputToday.tokensToday { parts.append("生成 \(OutputStats.tokens(t)) token") }
-        if let r = m.runningTask { parts.append("进行中：\(r.title)") }
+        parts.append(T("今天完成 \(m.tasksDone) 件"))
+        if let t = m.outputToday.tokensToday { parts.append(T("生成 \(OutputStats.tokens(t)) token")) }
+        if let r = m.runningTask { parts.append(T("进行中：\(r.title)")) }
         let queued = m.tasks.filter { if case .queued = $0.state { return true } else { return false } }.count
-        if queued > 0 { parts.append("排队 \(queued) 件") }
+        if queued > 0 { parts.append(T("排队 \(queued) 件")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -235,7 +235,7 @@ struct OutputPill: View {
 /// 右边栏
 struct RightPanel: View {
     static let width: CGFloat = 300
-    static let offlineText = "未连接螺壳"
+    static var offlineText: String { T("未连接螺壳") }
     static let offlineOpacity = 0.45
 
     @ObservedObject var model: WindowModel
@@ -272,7 +272,7 @@ struct RightPanel: View {
         .frame(width: Self.width)
         .background(p.sidebar)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("螺壳的任务和历史")
+        .accessibilityLabel(T("螺壳的任务和历史"))
     }
 
     /// 顶上只有收起的 ×：不放头像、名字和「工作中」「空闲」（负责人 11-13：右边栏不用它自己的头像名称；
@@ -287,8 +287,8 @@ struct RightPanel: View {
                 LKIcon("x", size: 16).foregroundStyle(p.mutedFg).frame(width: 30, height: 30).contentShape(Rectangle())
             }
             .buttonStyle(.plainPointer)
-            .help("收起")
-            .accessibilityLabel("收起右边栏")
+            .help(T("收起"))
+            .accessibilityLabel(T("收起右边栏"))
         }
         .padding(.leading, LKSpace.x4).padding(.trailing, LKSpace.x3)
         .padding(.top, LKSpace.x3).padding(.bottom, LKSpace.x1)
@@ -313,7 +313,7 @@ struct RightPanel: View {
             .onHover { hoveringLoad = $0 }
             .help(l.detail)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(line)。\(l.detail)")
+            .accessibilityLabel(T("\(line)。\(l.detail)"))
         }
     }
 
@@ -330,7 +330,7 @@ struct RightPanel: View {
                 .lineLimit(1).fixedSize()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name == "RAM" ? "内存" : name) \(MachineLoad.percent(v))")
+        .accessibilityLabel("\(name == "RAM" ? T("内存") : name) \(MachineLoad.percent(v))")
     }
 
     /// 顶部一排产出：今天完成几件；主控给了 token 数再加两格
@@ -338,11 +338,11 @@ struct RightPanel: View {
         let s = model.outputToday
         VStack(alignment: .leading, spacing: LKSpace.x2) {
             HStack(spacing: LKSpace.x2) {
-                stat("\(model.tasksDone)", unit: "件", label: "今天完成")
-                if let t = s.tokensToday { stat(OutputStats.tokens(t), unit: "token", label: "今天生成") }
+                stat("\(model.tasksDone)", unit: T("件"), label: T("今天完成"))
+                if let t = s.tokensToday { stat(OutputStats.tokens(t), unit: "token", label: T("今天生成")) }
             }
             if let total = s.tokensTotal {
-                Text("累计 \(OutputStats.tokens(total)) token" + (s.since.map { " · 自 \($0)起" } ?? ""))
+                Text(T("累计 \(OutputStats.tokens(total)) token") + (s.since.map { T(" · 自 \($0)起") } ?? ""))
                     .font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).padding(.horizontal, 2)
             }
         }
@@ -394,11 +394,11 @@ private struct TaskList: View {
         PanelScroll {
             VStack(alignment: .leading, spacing: 0) {
                 if model.tasks.isEmpty {
-                    Text("没有任务").font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
+                    Text(T("没有任务")).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                         .frame(maxWidth: .infinity).padding(.top, LKSpace.x8)
                 } else {
-                    if !running.isEmpty { section("进行中", running) }
-                    if !queued.isEmpty { section("排队", TaskRow.queueOrder(queued)) }
+                    if !running.isEmpty { section(T("进行中"), running) }
+                    if !queued.isEmpty { section(T("排队"), TaskRow.queueOrder(queued)) }
                 }
             }
             .padding(LKSpace.x3)
@@ -462,7 +462,7 @@ private struct HistoryList: View {
         PanelScroll {
             VStack(alignment: .leading, spacing: 0) {
                 if rows.isEmpty {
-                    Text("暂无历史记录").font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
+                    Text(T("暂无历史记录")).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                         .frame(maxWidth: .infinity).padding(.top, LKSpace.x8)
                 }
                 ForEach(days(rows), id: \.self) { day in
@@ -519,7 +519,7 @@ private struct HistoryLine: View {
                             .accessibilityHidden(true)
                     }
                 }
-                Text(([row.time, row.tool.name] + (row.undone ? ["已撤销"] : [])).joined(separator: " · "))
+                Text(([row.time, row.tool.name] + (row.undone ? [T("已撤销")] : [])).joined(separator: " · "))
                     .font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -530,7 +530,7 @@ private struct HistoryLine: View {
         .padding(.horizontal, LKSpace.x3).padding(.vertical, 10)
         .contentShape(Rectangle())
         .onTapGesture { if expandable { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } } }
-        .help(row.auto ? "自动" : "手动")
+        .help(row.auto ? T("自动") : T("手动"))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(expandable ? .isButton : [])
         .accessibilityAction { if expandable { open.toggle() } }

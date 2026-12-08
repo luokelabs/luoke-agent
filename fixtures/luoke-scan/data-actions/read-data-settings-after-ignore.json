@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 1012,
+    "id": 1013,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -16,7 +16,8 @@
               {
                 "at": "2026-10-20T12:06:00Z",
                 "category": "duplicate",
-                "finding": "space.duplicates/000000000008",
+                "finding": "space.duplicates/000000000007",
+                "name": null,
                 "path": "~/Documents/report-2026.pdf",
                 "rule": "space.duplicates"
               }
@@ -52,7 +53,7 @@
     }
   },
   "request": {
-    "id": 1012,
+    "id": 1013,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

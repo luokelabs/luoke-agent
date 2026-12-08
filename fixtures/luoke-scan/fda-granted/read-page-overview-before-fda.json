@@ -35,14 +35,7 @@
                       "r24",
                       "d25",
                       "t26",
-                      "t27",
-                      "t28",
-                      "r30",
-                      "t31",
-                      "t32",
-                      "d33",
-                      "t34",
-                      "r36",
+                      "r28",
                       "aside2"
                     ],
                     "component": "Column",
@@ -135,7 +128,7 @@
                   {
                     "component": "Text",
                     "id": "t13",
-                    "text": "6 项",
+                    "text": "4 项",
                     "variant": "h3"
                   },
                   {
@@ -351,64 +344,7 @@
                   {
                     "component": "Text",
                     "id": "t26",
-                    "text": "要你看看 2",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t27",
-                    "text": "硬盘没加密：电脑丢了，别人能直接读出里面的东西"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t28",
-                    "text": "打开时会给你恢复密钥，抄下来放好",
-                    "variant": "caption"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "grant": "FileVault"
-                        },
-                        "name": "scan_open_settings"
-                      }
-                    },
-                    "child": "b29-text",
-                    "component": "Button",
-                    "id": "b29"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "b29-text",
-                    "text": "打开 FileVault 设置"
-                  },
-                  {
-                    "children": [
-                      "b29"
-                    ],
-                    "component": "Row",
-                    "id": "r30"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t31",
-                    "text": "「gone」已经删掉了却还在运行"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t32",
-                    "text": "它会跟着开机启动，重启后还会再运行。\n要停掉它：把上面「会跟着电脑一起启动的『gone』」改成「移到废纸篓」，清理后重启一下电脑。",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Divider",
-                    "id": "d33"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t34",
-                    "text": "有 9 项要打开「完全磁盘访问」才能查",
+                    "text": "有 7 项要打开「完全磁盘访问」才能查",
                     "variant": "caption"
                   },
                   {
@@ -420,29 +356,29 @@
                         "name": "scan_open_settings"
                       }
                     },
-                    "child": "b35-text",
+                    "child": "b27-text",
                     "component": "Button",
-                    "id": "b35"
+                    "id": "b27"
                   },
                   {
                     "component": "Text",
-                    "id": "b35-text",
+                    "id": "b27-text",
                     "text": "打开设置"
                   },
                   {
                     "children": [
-                      "b35"
+                      "b27"
                     ],
                     "component": "Row",
-                    "id": "r36"
+                    "id": "r28"
                   },
                   {
                     "component": "Divider",
-                    "id": "d37"
+                    "id": "d29"
                   },
                   {
                     "component": "Text",
-                    "id": "t38",
+                    "id": "t30",
                     "text": "自动清理"
                   },
                   {
@@ -454,44 +390,37 @@
                         "name": "scan_autoclean"
                       }
                     },
-                    "child": "b39-text",
+                    "child": "b31-text",
                     "component": "Button",
-                    "id": "b39",
+                    "id": "b31",
                     "on": false,
                     "variant": "switch"
                   },
                   {
                     "component": "Text",
-                    "id": "b39-text",
+                    "id": "b31-text",
                     "text": "打开自动清理"
                   },
                   {
                     "children": [
-                      "t38",
-                      "b39"
+                      "t30",
+                      "b31"
                     ],
                     "component": "Row",
-                    "id": "r40",
+                    "id": "r32",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t41",
+                    "id": "t33",
                     "text": "打开后，每天那一轮不用你点就清：会重建的缓存、装好了的应用的安装包、下载文件夹里的重复文件、测试工具留下的临时文件夹。移到废纸篓的都能放回，要你定的照样先问你。",
                     "variant": "caption"
                   },
                   {
-                    "component": "Text",
-                    "id": "t42",
-                    "text": "病毒库更新于 10月20日",
-                    "variant": "caption"
-                  },
-                  {
                     "children": [
-                      "d37",
-                      "r40",
-                      "t41",
-                      "t42"
+                      "d29",
+                      "r32",
+                      "t33"
                     ],
                     "component": "Column",
                     "id": "aside2",

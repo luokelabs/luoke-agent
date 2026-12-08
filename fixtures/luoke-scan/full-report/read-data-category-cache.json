@@ -38,9 +38,10 @@
                   "cache": "pip",
                   "tool": "pip"
                 },
-                "finding": "cache.rebuildable.pip/000000000018",
+                "finding": "cache.rebuildable.pip/000000000008",
                 "group": "tool-cache",
-                "key": "i5",
+                "key": "i2",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -52,7 +53,7 @@
                   "~/Library/Caches/pip"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -67,9 +68,10 @@
                   "cache": "go-build",
                   "tool": "Go"
                 },
-                "finding": "cache.rebuildable.go-build/000000000019",
+                "finding": "cache.rebuildable.go-build/000000000009",
                 "group": "tool-cache",
-                "key": "i6",
+                "key": "i3",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -81,7 +83,7 @@
                   "~/Library/Caches/go-build"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -96,9 +98,10 @@
                   "cache": "uv",
                   "tool": "uv"
                 },
-                "finding": "cache.rebuildable.uv/000000000020",
+                "finding": "cache.rebuildable.uv/000000000010",
                 "group": "tool-cache",
-                "key": "i7",
+                "key": "i4",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -110,7 +113,7 @@
                   "~/.cache/uv"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -125,9 +128,10 @@
                   "cache": "npm",
                   "tool": "npm"
                 },
-                "finding": "cache.rebuildable.npm/000000000021",
+                "finding": "cache.rebuildable.npm/000000000011",
                 "group": "tool-cache",
-                "key": "i8",
+                "key": "i5",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -139,7 +143,7 @@
                   "~/.npm/_cacache"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -154,9 +158,10 @@
                   "cache": "xcode-deriveddata",
                   "tool": "Xcode"
                 },
-                "finding": "cache.rebuildable.xcode-deriveddata/000000000022",
+                "finding": "cache.rebuildable.xcode-deriveddata/000000000012",
                 "group": "tool-cache",
-                "key": "i9",
+                "key": "i6",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -168,7 +173,7 @@
                   "~/Library/Developer/Xcode/DerivedData"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -183,9 +188,10 @@
                   "cache": "bun",
                   "tool": "Bun"
                 },
-                "finding": "cache.rebuildable.bun/000000000023",
+                "finding": "cache.rebuildable.bun/000000000013",
                 "group": "tool-cache",
-                "key": "i10",
+                "key": "i7",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -197,7 +203,7 @@
                   "~/.bun/install/cache"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,

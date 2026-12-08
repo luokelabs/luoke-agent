@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
-from . import a2ui, apppages, apps, cards, diskuse, searchhits
+from . import a2ui, apppages, apps, cards, diskuse, i18n, searchhits
 from .items import RANK, UNREAD, Item, tool_surface_id
 from .mcp import NoAnswer, NotRunning, RpcError, TimedOut
 from .state import DEFAULTS as STATE_DEFAULTS, State
@@ -46,6 +46,8 @@ HHMM = __import__("re").compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 MEMORY_TOOL = "luoke-mem"
 BRIEF_WORDS_KEPT = 12 * 3600    # 简报那一段话留多久：过了就是旧事，窗口照现在的样子拼
 HELLO_KEPT = 28                 # 吉祥物说过的话记几条（meta hello_recent）：一天四句，够七天
+# 那一句、简报那一段最长几个字，多的不要；界面是英文时按英文的（`hello.MAX_TEXT_EN`、`brief.MAX_TEXT_EN` 的两三倍）
+WORDS_CHARS = {"hello": {"zh": 80, "en": 240}, "brief": {"zh": 120, "en": 330}}
 # 吉祥物一天说四回（负责人 11-17：一天一句太少）：早上、下午、晚上、深夜各定一句。几点起算哪一段；凌晨 5 点以前算前一天的深夜
 HELLO_PARTS = ((5, "早上"), (11, "下午"), (17, "晚上"), (22, "深夜"))
 
@@ -312,7 +314,7 @@ class Agent:
         连着读不到 UNREAD_NOTICE_AFTER 秒，提一句列着的可能不是最新的；读到一次（或者真没在运行）就换掉。"""
         now = self.clock()
         since = self._unread_since.setdefault(name, now)
-        text = (f"{getattr(src, 'name', name)}暂时无法读取新事项"
+        text = (i18n.t("{name}暂时无法读取新事项", name=getattr(src, 'name', name))
                 if now - since >= UNREAD_NOTICE_AFTER else None)
         if self.notices.get(name) != text:
             if text is None:
@@ -385,10 +387,10 @@ class Agent:
             if not gone:   # 暂时没在运行：卡片先收起来，状态不动，回来了照旧
                 name = getattr(src, "name", source)
                 # 界面上的一行提示：短句，不带句号；窗口照 kind 在右边放按钮（界面接口 §3 `notice_rows`）
-                self.notices[source] = f"{name}未运行" if source != "memory" else "螺壳记忆无法打开"
+                self.notices[source] = i18n.t("{name}未运行", name=name) if source != "memory" else i18n.t("螺壳记忆无法打开")
                 self.notice_kinds[source] = "stopped" if source != "memory" else "memory"
                 if source == "memory" and getattr(src, "status", "") == "too_new":
-                    self.notices[source] = "螺壳记忆版本较新，需更新螺壳"
+                    self.notices[source] = i18n.t("螺壳记忆版本较新，需更新螺壳")
                     self.notice_kinds[source] = "memory_too_new"
                 elif source == "memory" and getattr(src, "status", "") == "missing":
                     self.notices.pop(source, None)     # 还没有记忆，不是出了毛病
@@ -656,11 +658,12 @@ class Agent:
             return None
         return {"text": rec["text"], "kind": rec.get("kind") or "tease"}
 
-    def set_hello(self, text: str, kind: str = "tease", note: Any = None) -> None:
-        """定下这一段的那一句（一段只说一句；空的就是这一段不说）。最长 80 个字，多的不要：宁缺毋滥。
-        `note`：说的是今天的哪件事（`hello.py`，卡片编号）；记进最近说过的（meta `hello_recent`），几天内不再拿它说"""
+    def set_hello(self, text: str, kind: str = "tease", note: Any = None, lang: Optional[str] = None) -> None:
+        """定下这一段的那一句（一段只说一句；空的就是这一段不说）。最长 80 个字（英文 240），多的不要：宁缺毋滥。
+        `note`：说的是今天的哪件事（`hello.py`，卡片编号）；记进最近说过的（meta `hello_recent`），几天内不再拿它说。
+        `lang`：问模型时的界面语言（上限照它；问的中途切了语言也不丢），不给就是现在的"""
         text = " ".join(str(text or "").split())
-        text = text if 0 < len(text) <= 80 else ""
+        text = text if 0 < len(text) <= WORDS_CHARS["hello"][lang or i18n.lang()] else ""
         slot = hello_slot(self.clock())[0]
         with self._lock:
             self.state.set_meta("hello", {"day": slot, "text": text, "kind": kind})
@@ -680,11 +683,12 @@ class Agent:
             return None
         return rec["text"] if self.clock() - last <= BRIEF_WORDS_KEPT else None
 
-    def set_brief_words(self, text: str, brief: float) -> None:
-        """记下模型给 `brief` 那一份简报写的那一段；这期间又发了新的一份就不要了"""
+    def set_brief_words(self, text: str, brief: float, lang: Optional[str] = None) -> None:
+        """记下模型给 `brief` 那一份简报写的那一段；这期间又发了新的一份就不要了。
+        `lang`：问模型时的界面语言（上限照它），不给就是现在的"""
         text = " ".join(str(text or "").split())
         with self._lock:
-            if not text or len(text) > 120 or float(self.state.meta("last_brief", 0)) != brief:
+            if not text or len(text) > WORDS_CHARS["brief"][lang or i18n.lang()] or float(self.state.meta("last_brief", 0)) != brief:
                 return
             self.state.set_meta("brief_words", {"brief": brief, "text": text})
             self._emit_feed()
@@ -823,7 +827,7 @@ class Agent:
             if status == "not_determined":        # 窗口里有「打开通知」的按钮，用户点了才问（界面接口 §10）
                 self.notices.pop("notifications", None)
             elif not self._can_notify():
-                self.notices["notifications"] = "系统通知已关闭，无法收到简报和急事提醒"
+                self.notices["notifications"] = i18n.t("系统通知已关闭，无法收到简报和急事提醒")
                 self.notice_kinds["notifications"] = "notifications"
             else:
                 self.notices.pop("notifications", None)
@@ -1044,8 +1048,8 @@ class Agent:
                 self._notify(it.key, it.title, it.why_now or it.summary, urgent=True, surface=it.surface_id())
             elif urgent:           # 同时来了几件急事：合成一条，不连着打断几次
                 titles = [it.title for it in urgent]
-                body = "；".join(titles[:3]) + (f"；还有 {len(titles) - 3} 件" if len(titles) > 3 else "")
-                self._notify("urgent", f"{len(urgent)} 件急事", body, urgent=True, surface=urgent[0].surface_id())
+                body = i18n.t("；").join(titles[:3]) + (i18n.t("；还有 {n} 件", n=len(titles) - 3) if len(titles) > 3 else "")
+                self._notify("urgent", i18n.t("{n} 件急事", n=len(urgent)), body, urgent=True, surface=urgent[0].surface_id())
             self._mark_notified(urgent, now)
             self._brief(now, present, [it for it in pending if self.mode(it) == "brief"])
 
@@ -1074,7 +1078,7 @@ class Agent:
             elif self.state.mark_batch_counted(row):
                 self._ignored(it)
         waiting, urgent, done = self._brief_parts(batch)
-        self._notify("brief", f"{len(waiting) + len(urgent) + len(done)} 件事", self._brief_body(waiting, urgent, done),
+        self._notify("brief", i18n.t("{n} 件事", n=len(waiting) + len(urgent) + len(done)), self._brief_body(waiting, urgent, done),
                      silent=bool(self.state.meta("brief_unopened")))
         self._mark_notified(batch, now)
         if not normal:
@@ -1115,13 +1119,14 @@ class Agent:
             return title.rstrip("。.；;，, ？?！!")
         parts = []
         if waiting:
-            names = "、".join(phrase(it.title) for it in waiting[:3]) + ("等" if len(waiting) > 3 else "")
-            parts.append(f"还有 {len(waiting)} 件等你：{names}")
+            names = i18n.t("、").join(phrase(it.title) for it in waiting[:3]) + (i18n.t("等") if len(waiting) > 3 else "")
+            parts.append(i18n.t("还有 {n} 件等你：{names}", n=len(waiting), names=names))
         if urgent:
-            parts.append(f"急事：{phrase(urgent[0].title)}" + (f"等 {len(urgent)} 件" if len(urgent) > 1 else ""))
+            parts.append(i18n.t("急事：{title}", title=phrase(urgent[0].title))
+                         + (i18n.t("等 {n} 件", n=len(urgent)) if len(urgent) > 1 else ""))
         if done:
-            parts.append(f"替你做了 {len(done)} 件")
-        return "；".join(parts) + "。" if parts else ""
+            parts.append(i18n.t("替你做了 {n} 件", n=len(done)))
+        return i18n.t("；").join(parts) + i18n.t("。") if parts else ""
 
     def _mark_notified(self, items: List[Item], now: float) -> None:
         for it in items:
@@ -1189,7 +1194,7 @@ class Agent:
             self._emit("a2ui", m)
 
     def _label(self, category: str) -> str:
-        return self.labels.get(category) or "这一类事"
+        return self.labels.get(category) or i18n.t("这一类事")
 
     def set_labels(self, source: str, reports: Any) -> None:
         """清单 `reports` 里每一类的名字（「设置 · 提醒」的每类事、「以后少提醒」用）。有变的再推一次 settings：
@@ -1209,11 +1214,11 @@ class Agent:
     def _less_card(self, category: str, label: str) -> str:
         """"以后少提醒"的卡片；用户点了才收起，核心重启也画回来。卡片上的「还是提醒我」和「设置 · 提醒」里这一类的方式都能改回去。"""
         card = cards.Card("less-" + hashlib.sha256(category.encode()).hexdigest()[:12])
-        card.text(f"「{label}」近期未查看，已改为仅在此处列出，不再提醒")
-        card.buttons(cards.button("继续提醒", "agent.remind", {"category": category}),
-                     cards.button("确定", "agent.dismiss"))
+        card.text(i18n.t("「{label}」近期未查看，已改为仅在此处列出，不再提醒", label=label))
+        card.buttons(cards.button(i18n.t("继续提醒"), "agent.remind", {"category": category}),
+                     cards.button(i18n.t("确定"), "agent.dismiss"))
         notice = Item(key=f"agent/less/{category}", source="agent", kind="less", urgency="low",
-                      title=f"已减少提醒：「{label}」", summary="", why_now="", card=card.messages())
+                      title=i18n.t("已减少提醒：「{label}」", label=label), summary="", why_now="", card=card.messages())
         self.items[notice.key] = notice
         self.state.remember(notice.key, "agent", "less", "low", self.clock())
         self.state.set_status(notice.key, "seen", self.clock())   # 它自己不发通知，只放窗口
@@ -1238,7 +1243,7 @@ class Agent:
         # 同一张卡片上一次点按还没做完：这一次不交给工具（窗口会把按钮灰掉，别的进程直接连上来的不会）
         with self._lock:
             if sid in self._tapping:
-                return {"text": "正在处理", "error": True}
+                return {"text": i18n.t("正在处理"), "error": True}
             self._tapping.add(sid)
         try:
             return self._tap_card(sid, component_id, client_context)
@@ -1251,16 +1256,16 @@ class Agent:
         with self._lock:
             entry = self.surfaces.get(sid)
             if entry is None:
-                return {"text": "此卡片已失效", "error": True}
+                return {"text": i18n.t("此卡片已失效"), "error": True}
             key, surface = entry
             item = self.items.get(key) or self.kept.get(key)
             try:
                 name, declared = surface.button_event(component_id)
                 ctx = a2ui.merge_context(declared, client_context or {}, surface.data)
             except (a2ui.CardError, KeyError):
-                return {"text": "此按钮已失效", "error": True}
+                return {"text": i18n.t("此按钮已失效"), "error": True}
             if item is None:
-                return {"text": "此事项已不存在", "error": True}
+                return {"text": i18n.t("此事项已不存在"), "error": True}
             src = self.sources.get(item.source)
             undo = self._undo_button(sid)
             is_undo = sid in self.done_at and undo is not None and undo["componentId"] == component_id
@@ -1278,7 +1283,7 @@ class Agent:
                 name, ctx = mod.action(name, ctx)     # 核心拼的卡片：选了哪一种答法，换成应用认的形状
             result = src.handle(item, name, ctx, {"componentId": component_id, "at": iso(now)})
         else:
-            result = {"text": "此事项的来源当前不可用", "error": True}
+            result = {"text": i18n.t("此事项的来源当前不可用"), "error": True}
         with self._lock:
             self._apply(item, sid, result, now, undo=is_undo)
         if self.repoll_after_tap and not name.startswith("agent.") and item.source != "memory" and not result.get("error") \
@@ -1410,21 +1415,21 @@ class Agent:
             url += ("&" if "?" in url else "?") + "authuser=" + quote(who.strip(), safe="@")
         got = a2ui.open_url_site(url)
         if got is None:
-            return {"text": "这个网址打不开。", "error": True}
+            return {"text": i18n.t("这个网址打不开。"), "error": True}
         site, url = got
         self.url_opener(url)
-        return {"text": f"在浏览器里打开了 {site}。"}
+        return {"text": i18n.t("在浏览器里打开了 {site}。", site=site)}
 
     def _reveal(self, ctx: dict) -> Dict[str, Any]:
         """`agent.reveal`：在访达中显示一个文件或文件夹。路径重新核一遍（`diskuse.Usage.resolve`：家目录里面、存在）"""
         real = self.usage.resolve(ctx.get("item"))      # 不叫 path：按钮上下文里 {"path": …} 是取数据模型的写法
         if real is None:
-            return {"text": "此项目已不存在", "error": True}
+            return {"text": i18n.t("此项目已不存在"), "error": True}
         try:
             self.reveal_in_finder(real)
         except Exception as e:
             print(f"luoke-agent: 在访达中显示没成（{type(e).__name__}）", file=sys.stderr)
-            return {"text": "无法在访达中显示", "error": True}
+            return {"text": i18n.t("无法在访达中显示"), "error": True}
         return {"text": ""}
 
     def _open_page(self, app: str, ctx: dict) -> Dict[str, Any]:
@@ -1437,11 +1442,11 @@ class Agent:
         page = apppages.alias(src, page, ctx.get("args")) if src is not None else page
         known = [p["id"] for p in apppages.pages(src, src.service["pages"])] if src is not None else []
         if not isinstance(page, str) or page not in known or not set(ctx) <= {"page", "args"}:
-            return {"text": "此页无法打开", "error": True}
+            return {"text": i18n.t("此页无法打开"), "error": True}
         args = ctx.get("args") or {}
         if a2ui.page_args_problem(args) is not None:
             long = isinstance(args, dict) and any(isinstance(v, str) and len(v) > a2ui.MAX_PAGE_ARG for v in args.values())
-            return {"text": f"输入过长，最多 {a2ui.MAX_PAGE_ARG} 个字" if long else "此页无法打开", "error": True}
+            return {"text": i18n.t("输入过长，最多 {n} 个字", n=a2ui.MAX_PAGE_ARG) if long else i18n.t("此页无法打开"), "error": True}
         out: Dict[str, Any] = {"app": app, "page": page}
         if args:
             out["args"] = dict(args)
@@ -1455,7 +1460,7 @@ class Agent:
         if name == "agent.dismiss":
             if item.kind == "less" and item.source == "agent":
                 self._less_answered(item)
-            return {"text": "已忽略", "done": True, "outcome": "dismissed" if item.source != "agent" else "answered",
+            return {"text": i18n.t("已忽略"), "done": True, "outcome": "dismissed" if item.source != "agent" else "answered",
                     "drop": True}
         if name == "agent.remind" and item.source == "agent":
             modes = dict(self.state.setting("modes") or {})
@@ -1464,8 +1469,8 @@ class Agent:
             self.state.react(str(ctx.get("category")), "reset")
             self._emit_settings()
             self._less_answered(item)
-            return {"text": "好，照旧提醒。", "done": True, "drop": True}
-        return {"text": "不认识这个按钮。", "error": True}
+            return {"text": i18n.t("好，照旧提醒。"), "done": True, "drop": True}
+        return {"text": i18n.t("不认识这个按钮。"), "error": True}
 
     # ---------------------------------------------------------------- 应用的页（docs/界面接口.md §6）
 
@@ -1529,16 +1534,16 @@ class Agent:
             else:
                 surface = a2ui.build(src.read_page(page, args), page=True)
         except NoAnswer:            # 在运行，只是这次读得慢：不说「未运行」
-            return 503, {"error": f"{src.name}未响应"}
+            return 503, {"error": i18n.t("{name}未响应", name=src.name)}
         except NotRunning:
-            return 503, {"error": f"{src.name}未运行"}
+            return 503, {"error": i18n.t("{name}未运行", name=src.name)}
         except (RpcError, a2ui.CardError) as e:
             n = len(e.problems) if isinstance(e, a2ui.CardError) else 1
             print(f"luoke-agent: {app} 的页 {page} 画不了：{n} 处问题", file=sys.stderr)
             card = cards.Card(page)
             if not spec.get("hidden"):      # 隐藏页以弹窗打开，弹窗的标题已经是页名，页里不再写一遍
                 card.heading(spec["title"])
-            card.text("此页无法显示", caption=True)
+            card.text(i18n.t("此页无法显示"), caption=True)
             surface = a2ui.build(card.messages(), page=True)
         sid = f"{app}/page/{page}"
         src.refresh_app()        # 页是现读的；标题旁的概览也照工具现在报的，不等下一轮读 outbox（不然两处数字对不上）
@@ -1577,7 +1582,7 @@ class Agent:
         with self._lock:
             sources = [s for s in self._apps() if s.service["search"]]
             if not sources:
-                return {"results": [], "failed": [], "text": "暂无可搜索的应用"}
+                return {"results": [], "failed": [], "text": i18n.t("暂无可搜索的应用")}
             seq = self.search_seq = self.search_seq + 1
         with ThreadPoolExecutor(max_workers=len(sources)) as pool:
             answers = list(pool.map(lambda s: self._search_one(s, query, limit), sources))
@@ -1651,15 +1656,15 @@ class Agent:
         now = self.clock()
         with self._lock:
             if search != self.search_shown or isinstance(search, bool):
-                return {"text": "这次搜索的结果已经换了，再搜一次。", "error": True}
+                return {"text": i18n.t("这次搜索的结果已经换了，再搜一次。"), "error": True}
             h = self.search_hits.get(app, {}).get(hit) if isinstance(app, str) and isinstance(hit, str) else None
             acts = h["actions"] if h is not None else []
             if h is None or not isinstance(action, int) or isinstance(action, bool) or not 0 <= action < len(acts):
-                return {"text": "这条结果上没有这个按钮了。", "error": True}
+                return {"text": i18n.t("这条结果上没有这个按钮了。"), "error": True}
             src = self._app(app)
             act = acts[action]
         if src is None:
-            return {"text": "这个应用现在不在了。", "error": True}
+            return {"text": i18n.t("这个应用现在不在了。"), "error": True}
         result = src.call(f"{app}/search", act["name"], dict(act["args"]), {"componentId": f"hit-{action}", "at": iso(now)})
         return {"text": result.get("text", ""), "error": bool(result.get("error"))}
 
@@ -1719,13 +1724,13 @@ class Agent:
         with self._lock:
             entry = self.pages.get(sid)
             if entry is None:
-                return {"text": "此页已不存在", "error": True}
+                return {"text": i18n.t("此页已不存在"), "error": True}
             app, page, surface = entry
             try:
                 name, declared = surface.button_event(component_id)
                 ctx = a2ui.merge_context(declared, client_context or {}, surface.data)
             except (a2ui.CardError, KeyError):
-                return {"text": "此按钮已失效", "error": True}
+                return {"text": i18n.t("此按钮已失效"), "error": True}
             src = self._app(app)
             self._emit("busy", {"surfaceId": sid})
         if name == "agent.open_url":
@@ -1733,16 +1738,16 @@ class Agent:
         elif name == "agent.reveal":
             # 在访达中显示：只认核心自己拼的页上的（应用给的页、卡片不认），只显示家目录里面有的
             result = self._reveal(ctx) if src is not None and apppages.builds(src, page) is not None \
-                else {"text": "此按钮无法识别", "error": True}
+                else {"text": i18n.t("此按钮无法识别"), "error": True}
         elif name == "agent.open_page":
             result = self._open_page(app, ctx)
         elif name == "agent.search":
             q = ctx.get("q").strip() if isinstance(ctx.get("q"), str) else ""
-            result = {"text": "", "search": q} if q else {"text": "请输入搜索内容", "error": True}
+            result = {"text": "", "search": q} if q else {"text": i18n.t("请输入搜索内容"), "error": True}
         elif name.startswith("agent."):
-            result = {"text": "此按钮无法识别", "error": True}
+            result = {"text": i18n.t("此按钮无法识别"), "error": True}
         elif src is None:
-            result = {"text": "此应用当前不可用", "error": True}
+            result = {"text": i18n.t("此应用当前不可用"), "error": True}
         else:
             mod = apppages.builds(src, page)
             if mod is not None and hasattr(mod, "action"):
@@ -1776,12 +1781,12 @@ class Agent:
         with self._lock:
             src = self._app(app)
         if src is None:
-            return {"text": "没有这个应用。", "error": True}
+            return {"text": i18n.t("没有这个应用。"), "error": True}
         ui = src.service["ui"]
         if ui is None:
             return {"text": f"{src.name}没有自己的界面。", "error": True}
         if page is not None and page not in [p["id"] for p in ui["pages"]]:
-            return {"text": "没有这一页。", "error": True}
+            return {"text": i18n.t("没有这一页。"), "error": True}
         r = src.call("open", ui["open"], {"page": page} if page else {},
                      {"componentId": page or "open", "at": iso(self.clock())})
         return {"text": r.get("text", ""), "error": bool(r.get("error"))}
@@ -1820,10 +1825,10 @@ class Agent:
         with self._lock:
             src = self._app(app)
         if src is None:
-            return {"text": "没有这个应用。", "error": True}
+            return {"text": i18n.t("没有这个应用。"), "error": True}
         perm = src.permission(pid)
         if perm is None:
-            return {"text": "没有这一项权限。", "error": True}
+            return {"text": i18n.t("没有这一项权限。"), "error": True}
         src.refresh_app(summary=False)       # 照工具现在报的定能做什么
         with self._lock:
             self._check_app(app)
@@ -1833,11 +1838,11 @@ class Agent:
         if op in apps.TOOL_OPS and not src.running:
             return {"text": f"{src.name}未运行", "error": True}
         if not ops or op not in ops:
-            return {"text": "这一项现在不能这样改。", "error": True}
+            return {"text": i18n.t("这一项现在不能这样改。"), "error": True}
         if op == "settings":
             pane = apps.settings_pane(perm.get("tcc"))
             if pane is None:     # can 里本来就不会有；再核一遍
-                return {"text": "不知道系统设置的哪一页。", "error": True}
+                return {"text": i18n.t("不知道系统设置的哪一页。"), "error": True}
             # 核心不自己开：把对照表里的地址交给窗口，由螺壳.app 打开（luoke-core#68）
             return {"text": f"在系统设置里打开「{pane[1]}」。", "error": False, "url": pane[0]}
         ua = {"componentId": pid, "at": iso(self.clock())}

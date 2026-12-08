@@ -35,9 +35,10 @@
                   "last": "2026-10-18",
                   "prefix": "wings"
                 },
-                "finding": "leak.temp-prefix/000000000009",
+                "finding": "leak.temp-prefix/000000000008",
                 "group": "temp",
                 "key": "i0",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -86,9 +87,10 @@
                   "prefix": "puppeteer_dev_chrome_profile",
                   "tool": "Puppeteer"
                 },
-                "finding": "leak.temp-prefix/000000000010",
+                "finding": "leak.temp-prefix/000000000009",
                 "group": "temp",
                 "key": "i1",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",

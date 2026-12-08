@@ -30,9 +30,10 @@
                 "facts": {
                   "label": "io.example.gone"
                 },
-                "finding": "persistence.launchagent-missing/000000000028",
+                "finding": "persistence.launchagent-missing/000000000012",
                 "group": "launch-agent",
-                "key": "i9",
+                "key": "i0",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -44,7 +45,7 @@
                   "~/Library/LaunchAgents/io.example.gone.plist"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "program-missing",
                 "rebuilds": false,
                 "restorable": false,

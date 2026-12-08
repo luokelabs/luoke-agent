@@ -40,6 +40,7 @@ enum UnixHTTP {
 
     static func head(_ method: String, _ path: String, _ body: Data?) -> Data {
         var h = "\(method) \(path) HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n"
+        h += "Accept-Language: \(L10n.header)\r\n"     // 核心按它出卡片上的字（beta 2.1 加英文）
         if let b = body { h += "Content-Type: application/json\r\nContent-Length: \(b.count)\r\n" }
         var d = Data((h + "\r\n").utf8)
         if let b = body { d.append(b) }

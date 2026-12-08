@@ -30,17 +30,18 @@
       "category",
       "history",
       "settings",
-      "usage"
+      "usage",
+      "finding"
     ],
     "listing": {
       "category": "系统",
-      "tagline": "它为这台 Mac 加护：拂去你不会想念的，无一不可复还。"
+      "tagline": "找出占地方的文件和用不到的残留，清理前先问你，移到废纸篓的都能放回"
     },
     "permissions": [
       {
         "facts": [
           "看文件名、大小、修改时间",
-          "重复文件、散落的密钥、AI 的 skill 和说明文件在本机读内容",
+          "找重复文件时在本机读内容",
           "结果不出这台 Mac"
         ],
         "id": "fda",
@@ -64,11 +65,6 @@
     ],
     "protocol": 1,
     "reports": [
-      {
-        "kind": "security",
-        "title": "安全问题",
-        "urgency": "urgent"
-      },
       {
         "kind": "space",
         "title": "空间被吃掉",
@@ -118,19 +114,6 @@
     {
       "allow_battery": false,
       "command": [
-        "update",
-        "--this-mac"
-      ],
-      "exec": "luoke-scan",
-      "memory_mb": 800,
-      "min_interval_minutes": 1440,
-      "name": "update",
-      "timeout_minutes": 20,
-      "uses_model": false
-    },
-    {
-      "allow_battery": false,
-      "command": [
         "scan",
         "--this-mac",
         "--autoclean"
@@ -141,6 +124,7 @@
       "min_interval_minutes": 1440,
       "name": "scan",
       "timeout_minutes": 60,
+      "title": "扫描这台 Mac",
       "uses": [
         "fda"
       ],
@@ -161,14 +145,9 @@
       "kind": "generate",
       "main": false,
       "name": "luoke-scan.identify"
-    },
-    {
-      "kind": "generate",
-      "main": false,
-      "name": "luoke-scan.skills"
     }
   ],
   "type": "app",
   "ui_element": true,
-  "version": "0.3.42"
+  "version": "0.4.0"
 }

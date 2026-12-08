@@ -81,8 +81,8 @@ public struct WindowHit: Identifiable, Equatable {
         return shown.isEmpty ? nil : shown.joined(separator: " › ")
     }
 
-    static let finderNames = ["Documents": "文稿", "Downloads": "下载", "Desktop": "桌面", "Pictures": "图片",
-                              "Movies": "影片", "Music": "音乐", "Library": "资源库"]
+    static let finderNames = ["Documents": T("文稿"), "Downloads": T("下载"), "Desktop": T("桌面"), "Pictures": T("图片"),
+                              "Movies": T("影片"), "Music": T("音乐"), "Library": T("资源库")]
 
     /// 日期：`2026-10-03T…` → 列表里「10-03」，预览里「2026-10-03」；看不懂的原样
     public func day(full: Bool) -> String? {
@@ -127,9 +127,9 @@ public struct HitGroup: Identifiable, Equatable {
     }
 
     static let known: [String: (label: String, icon: String, grid: Bool)] = [
-        "pdf": ("PDF", "file-text", true), "sheet": ("表格", "sheet", true), "doc": ("文档", "file", false),
-        "image": ("图片", "image", true), "video": ("视频", "video", true), "audio": ("录音", "mic", false),
-        "mail": ("邮件", "mail", false), "memory": ("记忆", "brain", false),
+        "pdf": ("PDF", "file-text", true), "sheet": (T("表格"), "sheet", true), "doc": (T("文档"), "file", false),
+        "image": (T("图片"), "image", true), "video": (T("视频"), "video", true), "audio": (T("录音"), "mic", false),
+        "mail": (T("邮件"), "mail", false), "memory": (T("记忆"), "brain", false),
     ]
 
     /// 一条结果的图标（「最相关」里一行一条，照它是什么画）
@@ -144,7 +144,7 @@ public struct HitGroup: Identifiable, Equatable {
             if let i = at[k] {
                 out[i].hits.append(h)
             } else {
-                let spec = known[k] ?? (h.kindLabel ?? "其他", "file", false)
+                let spec = known[k] ?? (h.kindLabel ?? T("其他"), "file", false)
                 at[k] = out.count
                 out.append(HitGroup(id: k, label: spec.label, icon: spec.icon, grid: spec.grid, hits: [h]))
             }

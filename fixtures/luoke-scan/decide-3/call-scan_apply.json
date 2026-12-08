@@ -28,13 +28,13 @@
                 {
                   "component": "Text",
                   "id": "r97900-h1",
-                  "text": "7 项等你处理",
+                  "text": "5 项等你处理",
                   "variant": "h4"
                 },
                 {
                   "component": "Text",
                   "id": "r97900-t2",
-                  "text": "已删掉会重建的缓存 1 项（腾出 62.9 MB）；另外 7 项在「螺壳扫描」里等你看。",
+                  "text": "已删掉会重建的缓存 1 项（腾出 62.9 MB）；另外 5 项在「螺壳扫描」里等你看。",
                   "variant": "caption"
                 },
                 {
@@ -99,13 +99,12 @@
               "freed": 62914560,
               "offerAuto": true,
               "plan": null,
-              "rest": 7,
+              "rest": 5,
               "skipped": {
                 "fda": 0,
-                "other": 0,
-                "virusDb": 0
+                "other": 0
               },
-              "toLook": 7,
+              "toLook": 5,
               "trash": 0
             },
             "failed": [],

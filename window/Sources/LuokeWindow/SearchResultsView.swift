@@ -57,7 +57,7 @@ struct SearchResults: View {
 
     private var filters: some View {
         HStack(spacing: 6) {
-            chip("全部", answer.hits.count, on: model.searchKind == nil) { model.filterSearch(nil) }
+            chip(T("全部"), answer.hits.count, on: model.searchKind == nil) { model.filterSearch(nil) }
             ForEach(answer.allGroups) { g in
                 chip(g.label, g.hits.count, on: model.searchKind == g.id) { model.filterSearch(g.id) }
             }
@@ -77,7 +77,7 @@ struct SearchResults: View {
             .background(Capsule().fill(on ? p.primary : p.tint))
         }
         .buttonStyle(.plainPointer)
-        .accessibilityLabel("\(label) \(n) 条")
+        .accessibilityLabel(T("\(label) \(n) 条"))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
@@ -91,7 +91,7 @@ struct SearchResults: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 6) {
                         LKIcon("sparkles", size: 14).foregroundStyle(p.mutedFg)
-                        Text("最相关").font(LKFont.ui(LKType.small, .semibold)).foregroundStyle(p.fg)
+                        Text(T("最相关")).font(LKFont.ui(LKType.small, .semibold)).foregroundStyle(p.fg)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 2)
@@ -136,7 +136,7 @@ struct SearchResults: View {
         Button { model.filterSearch(g.id) } label: {
             HStack(spacing: 6) {
                 LKIcon(g.icon, size: 14)
-                Text("\(g.label)里还有 \(g.hits.count) \(g.id == "mail" ? "封" : "个")提到「\(model.searchQuery)」")
+                Text(T("\(g.label)里还有 \(g.hits.count) \(g.id == "mail" ? T("封") : T("个"))提到「\(model.searchQuery)」"))
                 LKIcon("chevron-right", size: 12)
                 Spacer(minLength: 0)
             }
@@ -156,7 +156,7 @@ struct SearchResults: View {
             if more > 0 {
                 Button { model.filterSearch(g.id) } label: {
                     HStack(spacing: 2) {
-                        Text("还有 \(more) 个")
+                        Text(T("还有 \(more) 个"))
                         LKIcon("chevron-right", size: 12)
                     }
                     .font(LKFont.ui(Self.name)).foregroundStyle(p.mutedFg)
@@ -184,7 +184,7 @@ struct SearchResults: View {
             ForEach(g.mailboxes, id: \.address) { box in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(box.address.isEmpty ? "邮件" : box.address).font(LKFont.ui(Self.name, .medium)).foregroundStyle(p.info)
+                        Text(box.address.isEmpty ? T("邮件") : box.address).font(LKFont.ui(Self.name, .medium)).foregroundStyle(p.info)
                             .lineLimit(1).truncationMode(.middle)
                         Text("\(box.hits.count)").font(LKFont.ui(Self.name)).foregroundStyle(p.mutedFg)
                     }
@@ -209,18 +209,18 @@ struct SearchResults: View {
 
     private var footer: some View {
         HStack(spacing: 14) {
-            Text("找到 \(answer.hits.count) 条").font(LKFont.ui(Self.name, .medium)).foregroundStyle(p.mutedFg)
+            Text(T("找到 \(answer.hits.count) 条")).font(LKFont.ui(Self.name, .medium)).foregroundStyle(p.mutedFg)
             ForEach(Array(missing.enumerated()), id: \.offset) { _, line in
                 Text(line).font(LKFont.ui(Self.small)).foregroundStyle(p.mutedFg).lineLimit(1)
             }
             Spacer(minLength: 0)
             if model.searchSelected == nil {
                 // 没选中时回车是重新搜，不打开（rc3）：只提示怎么选
-                hint("↑↓", "选一条看详情")
+                hint("↑↓", T("选一条看详情"))
             } else {
-                hint("↩", "打开")
-                if model.selectedHit?.actionIndex(reveal: true) != nil { hint("⌘↩", "在访达中显示") }
-                hint("↑↓", "选择")
+                hint("↩", T("打开"))
+                if model.selectedHit?.actionIndex(reveal: true) != nil { hint("⌘↩", T("在访达中显示")) }
+                hint("↑↓", T("选择"))
             }
         }
         .padding(.horizontal, 14).frame(height: 34)
@@ -316,7 +316,7 @@ struct SearchThumb: View {
     /// 角上那一行字：第几页；工作表写短一点（「第 2 个工作表」→「工作表 2」），格子窄也放得下
     static func badge(_ line: String) -> String {
         if line.hasPrefix("第 "), line.hasSuffix(" 个工作表") {
-            return "工作表 " + line.dropFirst(2).dropLast(5)
+            return T("工作表 ") + line.dropFirst(2).dropLast(5)
         }
         return line
     }
@@ -378,7 +378,7 @@ struct SearchPreview: View {
             if hit.kind == "video" {                // 视频：点封面就是打开；没有封面也留着这一格，画视频的图标
                 Button { model.openHit(hit) } label: { SearchThumb(model: model, hit: hit, badge: true) }
                     .buttonStyle(.plainPointer)
-                    .accessibilityLabel("打开")
+                    .accessibilityLabel(T("打开"))
             } else if hit.thumb != nil {
                 SearchThumb(model: model, hit: hit, badge: true)
             }
@@ -401,7 +401,7 @@ struct SearchPreview: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 5) {
                         LKIcon("search", size: 12)
-                        Text(hit.line.map { hit.kind == "mail" ? "对上的文字" : "对上了\($0)的文字" } ?? "对上的文字")
+                        Text(hit.line.map { hit.kind == "mail" ? T("对上的文字") : T("对上了\($0)的文字") } ?? T("对上的文字"))
                     }
                     .font(LKFont.ui(SearchResults.name, .semibold)).foregroundStyle(p.fg)
                     Text(snippet).font(LKFont.ui(SearchResults.name)).foregroundStyle(p.mutedFg)

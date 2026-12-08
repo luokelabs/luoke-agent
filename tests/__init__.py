@@ -4,6 +4,7 @@ import os
 import tempfile
 
 os.environ["LUOKE_AGENT_TESTING"] = "1"
+os.environ.pop("LUOKE_LANG", None)                               # 界面语言：测试默认中文，要英文的自己设
 _home = tempfile.mkdtemp(prefix="la-home")
 os.environ["LUOKE_HOME"] = os.path.join(_home, "luoke")          # luoke_mem 的默认位置也落在临时目录
 os.environ["LUOKE_HUB_SOCKET"] = os.path.join(_home, "no-hub.sock")

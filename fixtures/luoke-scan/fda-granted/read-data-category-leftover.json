@@ -36,9 +36,10 @@
                   "lastChanged": "2026-08-21",
                   "places": 4
                 },
-                "finding": "leftover.app-data/000000000015",
+                "finding": "leftover.app-data/000000000008",
                 "group": "app-data",
-                "key": "i6",
+                "key": "i4",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -53,7 +54,7 @@
                   "~/Library/Group Containers/ABCDE12345.io.example.removed"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000011",
+                "plan": "p-000000000005",
                 "reason": "app-removed",
                 "rebuilds": false,
                 "restorable": true,

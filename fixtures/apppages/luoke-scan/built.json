@@ -2,200 +2,6 @@
  "_about": "luoke-scan PR #186（claude/scan-data-resources）crowded 场景录的 data/…，自动清的那一批和清理记录取自 autoclean-done；扫描合了、清单列了 capabilities.data 以后改用场景样例；「状态」页的文件夹（data/usage；page/mac 是旧版本扫描的写法，留着测退回的那条路）和大文件（data/category?id=large-file）取自 full-report，用途说明（agent/explained）是 agent 自己记的，这里写了三条；「文件夹」页（agent/usage，核心自己量的）是手写的示例",
  "base": "full-report",
  "data": {
-  "data/category?id=ai-plugin": {
-   "auto": null,
-   "bytes": 0,
-   "count": 5,
-   "facts": {
-    "apps": [],
-    "appsInstalled": 0,
-    "appsMissing": 0,
-    "groups": {
-     "skill": 5
-    },
-    "password": 0,
-    "rebuilds": 0,
-    "tools": [],
-    "userFiles": "none"
-   },
-   "files": 5,
-   "id": "ai-plugin",
-   "items": [
-    {
-     "bytes": null,
-     "facts": {
-      "agent": "Claude Code",
-      "kinds": [
-       "download-exec",
-       "escalation"
-      ],
-      "scope": "personal",
-      "skill": "helper-0"
-     },
-     "finding": "skill.download-exec/000000000009",
-     "group": "skill",
-     "key": "i2",
-     "options": [
-      "trash",
-      "keep",
-      "ignore"
-     ],
-     "password": false,
-     "path": "~/.claude/skills/helper-0",
-     "paths": [
-      "~/.claude/skills/helper-0"
-     ],
-     "plan": "p-000000000008",
-     "reason": "download-exec",
-     "rebuilds": false,
-     "restorable": true,
-     "reveal": "~/.claude/skills/helper-0",
-     "rule": "skill.download-exec",
-     "suggested": "trash",
-     "userFiles": "none"
-    },
-    {
-     "bytes": null,
-     "facts": {
-      "agent": "Claude Code",
-      "kinds": [
-       "download-exec",
-       "escalation"
-      ],
-      "scope": "personal",
-      "skill": "helper-1"
-     },
-     "finding": "skill.download-exec/000000000010",
-     "group": "skill",
-     "key": "i3",
-     "options": [
-      "trash",
-      "keep",
-      "ignore"
-     ],
-     "password": false,
-     "path": "~/.claude/skills/helper-1",
-     "paths": [
-      "~/.claude/skills/helper-1"
-     ],
-     "plan": "p-000000000008",
-     "reason": "download-exec",
-     "rebuilds": false,
-     "restorable": true,
-     "reveal": "~/.claude/skills/helper-1",
-     "rule": "skill.download-exec",
-     "suggested": "trash",
-     "userFiles": "none"
-    },
-    {
-     "bytes": null,
-     "facts": {
-      "agent": "Claude Code",
-      "kinds": [
-       "download-exec",
-       "escalation"
-      ],
-      "scope": "personal",
-      "skill": "helper-2"
-     },
-     "finding": "skill.download-exec/000000000011",
-     "group": "skill",
-     "key": "i4",
-     "options": [
-      "trash",
-      "keep",
-      "ignore"
-     ],
-     "password": false,
-     "path": "~/.claude/skills/helper-2",
-     "paths": [
-      "~/.claude/skills/helper-2"
-     ],
-     "plan": "p-000000000008",
-     "reason": "download-exec",
-     "rebuilds": false,
-     "restorable": true,
-     "reveal": "~/.claude/skills/helper-2",
-     "rule": "skill.download-exec",
-     "suggested": "trash",
-     "userFiles": "none"
-    },
-    {
-     "bytes": null,
-     "facts": {
-      "agent": "Claude Code",
-      "kinds": [
-       "download-exec",
-       "escalation"
-      ],
-      "scope": "personal",
-      "skill": "helper-3"
-     },
-     "finding": "skill.download-exec/000000000012",
-     "group": "skill",
-     "key": "i5",
-     "options": [
-      "trash",
-      "keep",
-      "ignore"
-     ],
-     "password": false,
-     "path": "~/.claude/skills/helper-3",
-     "paths": [
-      "~/.claude/skills/helper-3"
-     ],
-     "plan": "p-000000000008",
-     "reason": "download-exec",
-     "rebuilds": false,
-     "restorable": true,
-     "reveal": "~/.claude/skills/helper-3",
-     "rule": "skill.download-exec",
-     "suggested": "trash",
-     "userFiles": "none"
-    },
-    {
-     "bytes": null,
-     "facts": {
-      "agent": "Claude Code",
-      "kinds": [
-       "download-exec",
-       "escalation"
-      ],
-      "scope": "personal",
-      "skill": "helper-4"
-     },
-     "finding": "skill.download-exec/000000000013",
-     "group": "skill",
-     "key": "i6",
-     "options": [
-      "trash",
-      "keep",
-      "ignore"
-     ],
-     "password": false,
-     "path": "~/.claude/skills/helper-4",
-     "paths": [
-      "~/.claude/skills/helper-4"
-     ],
-     "plan": "p-000000000008",
-     "reason": "download-exec",
-     "rebuilds": false,
-     "restorable": true,
-     "reveal": "~/.claude/skills/helper-4",
-     "rule": "skill.download-exec",
-     "suggested": "trash",
-     "userFiles": "none"
-    }
-   ],
-   "known": true,
-   "scanned": {
-    "finished": "2026-10-20T12:00:00Z",
-    "started": "2026-10-20T12:00:00Z"
-   },
-   "schema": 1,
-   "suggested": 5,
-   "suggestedBytes": 0
-  },
   "data/category?id=cache": {
    "auto": "cache",
    "bytes": 392167424,
@@ -2207,89 +2013,6 @@
    "suggested": 41,
    "suggestedBytes": 215121920
   },
-  "data/category?id=malware": {
-   "auto": null,
-   "bytes": 8192,
-   "count": 2,
-   "facts": {
-    "apps": [],
-    "appsInstalled": 0,
-    "appsMissing": 0,
-    "groups": {
-     "malware": 2
-    },
-    "password": 0,
-    "rebuilds": 0,
-    "tools": [],
-    "userFiles": "none"
-   },
-   "files": 2,
-   "id": "malware",
-   "items": [
-    {
-     "bytes": 4096,
-     "facts": {
-      "signature": "Eicar-Test-Signature"
-     },
-     "finding": "malware.clamav/000000000003",
-     "group": "malware",
-     "key": "i0",
-     "options": [
-      "trash",
-      "keep",
-      "ignore"
-     ],
-     "password": false,
-     "path": "~/Downloads/eicar-test.com",
-     "paths": [
-      "~/Downloads/eicar-test.com"
-     ],
-     "plan": "p-000000000008",
-     "reason": "signature",
-     "rebuilds": false,
-     "restorable": false,
-     "reveal": "~/Downloads/eicar-test.com",
-     "rule": "malware.clamav",
-     "suggested": "keep",
-     "userFiles": "none"
-    },
-    {
-     "bytes": 4096,
-     "facts": {
-      "rule": "luoke_fake_password_dialog"
-     },
-     "finding": "malware.yara.luoke_fake_password_dialog/000000000006",
-     "group": "malware",
-     "key": "i1",
-     "options": [
-      "trash",
-      "keep",
-      "ignore"
-     ],
-     "password": false,
-     "path": "~/Downloads/update.scpt",
-     "paths": [
-      "~/Downloads/update.scpt"
-     ],
-     "plan": "p-000000000008",
-     "reason": "signature",
-     "rebuilds": false,
-     "restorable": false,
-     "reveal": "~/Downloads/update.scpt",
-     "rule": "malware.yara.luoke_fake_password_dialog",
-     "suggested": "keep",
-     "userFiles": "none"
-    }
-   ],
-   "known": true,
-   "scanned": {
-    "finished": "2026-10-20T12:00:00Z",
-    "started": "2026-10-20T12:00:00Z"
-   },
-   "schema": 1,
-   "suggested": 0,
-   "suggestedBytes": 0
-  },
   "data/category?id=project": {
    "auto": null,
    "bytes": 147456,
@@ -2527,80 +2250,8 @@
   },
   "data/overview": {
    "attention": {
-    "count": 10,
+    "count": 2,
     "items": [
-     {
-      "category": "malware",
-      "finding": "malware.clamav/000000000003",
-      "path": "~/Downloads/eicar-test.com",
-      "reveal": "~/Downloads/eicar-test.com",
-      "rule": "malware.clamav",
-      "severity": "high",
-      "urgent": true
-     },
-     {
-      "category": "malware",
-      "finding": "malware.yara.luoke_fake_password_dialog/000000000006",
-      "path": "~/Downloads/update.scpt",
-      "reveal": "~/Downloads/update.scpt",
-      "rule": "malware.yara.luoke_fake_password_dialog",
-      "severity": "high",
-      "urgent": true
-     },
-     {
-      "category": null,
-      "finding": "posture.filevault",
-      "path": null,
-      "reveal": null,
-      "rule": "posture.filevault",
-      "severity": "high",
-      "urgent": false
-     },
-     {
-      "category": null,
-      "finding": "apps.unsigned/000000000014",
-      "path": "~/Applications/Clipper.Pro.app",
-      "reveal": "~/Applications/Clipper.Pro.app",
-      "rule": "apps.unsigned",
-      "severity": "medium",
-      "urgent": false
-     },
-     {
-      "category": null,
-      "finding": "apps.unsigned/000000000015",
-      "path": "~/Applications/Notes Lite.app",
-      "reveal": "~/Applications/Notes Lite.app",
-      "rule": "apps.unsigned",
-      "severity": "medium",
-      "urgent": false
-     },
-     {
-      "category": null,
-      "finding": "apps.unsigned/000000000016",
-      "path": "~/Applications/Snap Tool 2.1.app",
-      "reveal": "~/Applications/Snap Tool 2.1.app",
-      "rule": "apps.unsigned",
-      "severity": "medium",
-      "urgent": false
-     },
-     {
-      "category": null,
-      "finding": "apps.unsigned/000000000017",
-      "path": "~/Applications/Viewer.app",
-      "reveal": "~/Applications/Viewer.app",
-      "rule": "apps.unsigned",
-      "severity": "medium",
-      "urgent": false
-     },
-     {
-      "category": null,
-      "finding": "process.deleted-binary/000000000018",
-      "path": "~/Applications/Gone.app/Contents/MacOS/gone",
-      "reveal": "~/Applications/Gone.app/Contents/MacOS/gone",
-      "rule": "process.deleted-binary",
-      "severity": "medium",
-      "urgent": false
-     },
      {
       "category": null,
       "finding": "permission.stale-grant/000000000019",
@@ -2620,7 +2271,7 @@
       "urgent": false
      }
     ],
-    "urgent": 2
+    "urgent": 0
    },
    "autoCleaned": [
     {
@@ -2851,48 +2502,6 @@
      "id": "startup",
      "suggested": 0,
      "suggestedBytes": 0
-    },
-    {
-     "auto": null,
-     "bytes": 0,
-     "count": 5,
-     "facts": {
-      "apps": [],
-      "appsInstalled": 0,
-      "appsMissing": 0,
-      "groups": {
-       "skill": 5
-      },
-      "password": 0,
-      "rebuilds": 0,
-      "tools": [],
-      "userFiles": "none"
-     },
-     "files": 5,
-     "id": "ai-plugin",
-     "suggested": 5,
-     "suggestedBytes": 0
-    },
-    {
-     "auto": null,
-     "bytes": 8192,
-     "count": 2,
-     "facts": {
-      "apps": [],
-      "appsInstalled": 0,
-      "appsMissing": 0,
-      "groups": {
-       "malware": 2
-      },
-      "password": 0,
-      "rebuilds": 0,
-      "tools": [],
-      "userFiles": "none"
-     },
-     "files": 2,
-     "id": "malware",
-     "suggested": 0,
-     "suggestedBytes": 0
     }
    ],
    "scanned": {
@@ -2901,11 +2510,7 @@
    },
    "scanning": null,
    "schema": 1,
-   "skipped": [],
-   "virusDb": {
-    "date": "2026-10-20",
-    "version": "27000"
-   }
+   "skipped": []
   },
   "data/settings": {
    "autoclean": {

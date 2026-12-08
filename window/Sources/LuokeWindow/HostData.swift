@@ -214,8 +214,8 @@ public struct HostTier: Identifiable, Equatable {
     }
 
     /// 设置 · 模型上的名字和一句话（走查重画稿：「精简版 · 更省电、更快」「完整版 · 更懂复杂的事」）
-    public var shownTitle: String { kind == .full ? "完整版" : "精简版" }
-    public var blurb: String { kind == .full ? "更懂复杂的事" : "更省电、更快" }
+    public var shownTitle: String { kind == .full ? T("完整版") : T("精简版") }
+    public var blurb: String { kind == .full ? T("更懂复杂的事") : T("更省电、更快") }
 }
 
 public struct HostModelRow: Identifiable, Equatable {
@@ -243,11 +243,11 @@ public struct HostModelRow: Identifiable, Equatable {
     }
 
     /// 配件标识 → 模型清单「用途」里的词
-    static let useWords = ["luoke-mail": "邮件", "luoke-mem": "记忆", "luoke-ime": "输入法", "luoke-search": "搜索", "luoke-scan": "扫描"]
+    static let useWords = ["luoke-mail": T("邮件"), "luoke-mem": T("记忆"), "luoke-ime": T("输入法"), "luoke-search": T("搜索"), "luoke-scan": T("扫描")]
 
     /// 设置 · 模型 · 模型清单的用途（走查重画稿：「邮件、记忆、对话」「搜索」「输入法」）：底座是邮件、记忆、对话，专用的写配件
     public var shownPurpose: String {
-        var words: [String] = base == nil ? [] : ["邮件", "记忆", "对话"]
+        var words: [String] = base == nil ? [] : [T("邮件"), T("记忆"), T("对话")]
         for a in accessories { if let w = Self.useWords[a], !words.contains(w) { words.append(w) } }
         return words.isEmpty ? purpose : words.joined(separator: "、")
     }

@@ -13,6 +13,7 @@ import time
 from typing import Any, Dict, Optional, Set
 
 from . import hub as hubmod
+from . import i18n
 from .agent import MEMORY_TOOL, Agent
 from .hostlink import HostToken
 from .toolsource import HubNotReady, HubRefused, ToolSource, discover
@@ -193,23 +194,25 @@ class Runner(threading.Thread):
                 self.agent.brief_wanted = None
                 return
             day = hello_slot(self.agent.clock())[0]
-            today = hello.today_words(day, dt.date.fromisoformat(day[:10]).weekday())
+            lang = i18n.lang()      # 界面语言：「今天」那一行、提示词和核答案都照这一刻的
+            today = hello.today_words(day, dt.date.fromisoformat(day[:10]).weekday(), lang)
         except Exception as e:
             self.agent.brief_wanted = None
             print(f"luoke-agent: 简报那一段没准备成（{type(e).__name__}）", file=sys.stderr)
             return
-        self._brief_thread = threading.Thread(target=self._brief_words, args=(sent, matters, today, waiting), name="agent-brief", daemon=True)
+        self._brief_thread = threading.Thread(target=self._brief_words, args=(sent, matters, today, waiting, lang), name="agent-brief",
+                                              daemon=True)
         self._brief_thread.start()
 
-    def _brief_words(self, sent: float, matters: list, today: str, waiting: bool = False) -> None:
+    def _brief_words(self, sent: float, matters: list, today: str, waiting: bool = False, lang: Optional[str] = None) -> None:
         try:
             from . import brief
-            text = brief.ask(hubmod.Hub(self.hub), matters, today, waiting=waiting)
+            text = brief.ask(hubmod.Hub(self.hub), matters, today, waiting=waiting, lang=lang)
             if self.stopping.is_set():
                 return                                  # 正在退出：库可能已经关了，不写
             if self.agent.brief_wanted == sent:
                 self.agent.brief_wanted = None          # 问到了（答得不合规矩也算）：这一份不再问
-            self.agent.set_brief_words(text, sent)
+            self.agent.set_brief_words(text, sent, lang)
         except hubmod.Later as e:
             if e.retry_after:
                 self.next_brief_words = max(self.next_brief_words, self.clock() + e.retry_after)
@@ -243,18 +246,20 @@ class Runner(threading.Thread):
         except Exception as e:
             print(f"luoke-agent: 吉祥物的那一句没准备成（{type(e).__name__}）", file=sys.stderr)
             return
-        self._hello_thread = threading.Thread(target=self._hello, args=(listed, recent, day, dt.date.fromisoformat(day[:10]).weekday()),
+        self._hello_thread = threading.Thread(target=self._hello, args=(listed, recent, day, dt.date.fromisoformat(day[:10]).weekday(),
+                                                                       i18n.lang()),
                                               name="agent-hello", daemon=True)
         self._hello_thread.start()
 
-    def _hello(self, listed: list, recent: list, day: str, weekday: int) -> None:
+    def _hello(self, listed: list, recent: list, day: str, weekday: int, lang: Optional[str] = None) -> None:
+        """`lang`：界面语言，这一刻定下：拼提示词、核答案、记下时的上限都照它"""
         try:
             from . import hello
-            note, text = hello.ask(hubmod.Hub(self.hub), listed, recent, day, weekday)
+            note, text = hello.ask(hubmod.Hub(self.hub), listed, recent, day, weekday, lang)
             if self.stopping.is_set():
                 return                                  # 正在退出：库可能已经关了，不写
             # 模型说不说、答得不合规矩：今天也定成不说（宁缺毋滥，不重试）
-            self.agent.set_hello(text, note=note)
+            self.agent.set_hello(text, note=note, lang=lang)
         except hubmod.Later as e:
             if e.retry_after:
                 self.next_hello = max(self.next_hello, self.clock() + e.retry_after)

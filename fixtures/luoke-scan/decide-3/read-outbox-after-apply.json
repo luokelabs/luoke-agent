@@ -32,13 +32,13 @@
                         {
                           "component": "Text",
                           "id": "h1",
-                          "text": "7 项等你处理",
+                          "text": "5 项等你处理",
                           "variant": "h4"
                         },
                         {
                           "component": "Text",
                           "id": "t2",
-                          "text": "已删掉会重建的缓存 1 项（腾出 62.9 MB）；另外 7 项在「螺壳扫描」里等你看。",
+                          "text": "已删掉会重建的缓存 1 项（腾出 62.9 MB）；另外 5 项在「螺壳扫描」里等你看。",
                           "variant": "caption"
                         },
                         {
@@ -83,13 +83,12 @@
                     "freed": 62914560,
                     "offerAuto": true,
                     "plan": null,
-                    "rest": 7,
+                    "rest": 5,
                     "skipped": {
                       "fda": 0,
-                      "other": 0,
-                      "virusDb": 0
+                      "other": 0
                     },
-                    "toLook": 7,
+                    "toLook": 5,
                     "trash": 0
                   },
                   "failed": [],
@@ -100,8 +99,8 @@
                 "expires": "2026-10-23T12:00:00Z",
                 "id": "round/2026-10-20T12:00:00Z",
                 "kind": "findings",
-                "summary": "已删掉会重建的缓存 1 项（腾出 62.9 MB）；另外 7 项在「螺壳扫描」里等你看。",
-                "title": "7 项等你处理",
+                "summary": "已删掉会重建的缓存 1 项（腾出 62.9 MB）；另外 5 项在「螺壳扫描」里等你看。",
+                "title": "5 项等你处理",
                 "urgency": "low",
                 "why_now": "扫描刚查完一轮"
               }

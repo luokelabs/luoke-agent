@@ -81,9 +81,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000028",
+                "finding": "leftover.installer/000000000012",
                 "group": "installer",
-                "key": "i16",
+                "key": "i9",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -95,7 +96,7 @@
                   "~/Downloads/AsterChat-1.4.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -118,9 +119,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000029",
+                "finding": "leftover.installer/000000000013",
                 "group": "installer",
-                "key": "i17",
+                "key": "i10",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -132,7 +134,7 @@
                   "~/Downloads/AsterCode-1.5.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -155,9 +157,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000030",
+                "finding": "leftover.installer/000000000014",
                 "group": "installer",
-                "key": "i18",
+                "key": "i11",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -169,7 +172,7 @@
                   "~/Downloads/AsterDraw-1.2.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -192,9 +195,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000031",
+                "finding": "leftover.installer/000000000015",
                 "group": "installer",
-                "key": "i19",
+                "key": "i12",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -206,7 +210,7 @@
                   "~/Downloads/AsterMail-1.3.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -229,9 +233,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000032",
+                "finding": "leftover.installer/000000000016",
                 "group": "installer",
-                "key": "i20",
+                "key": "i13",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -243,7 +248,7 @@
                   "~/Downloads/AsterSync-1.1.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -266,9 +271,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000033",
+                "finding": "leftover.installer/000000000017",
                 "group": "installer",
-                "key": "i21",
+                "key": "i14",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -280,7 +286,7 @@
                   "~/Downloads/BirchChat-1.10.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -303,9 +309,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000034",
+                "finding": "leftover.installer/000000000018",
                 "group": "installer",
-                "key": "i22",
+                "key": "i15",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -317,7 +324,7 @@
                   "~/Downloads/BirchCode-1.11.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -340,9 +347,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000035",
+                "finding": "leftover.installer/000000000019",
                 "group": "installer",
-                "key": "i23",
+                "key": "i16",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -354,7 +362,7 @@
                   "~/Downloads/BirchDraw-1.8.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -377,9 +385,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000036",
+                "finding": "leftover.installer/000000000020",
                 "group": "installer",
-                "key": "i24",
+                "key": "i17",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -391,7 +400,7 @@
                   "~/Downloads/BirchMail-1.9.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -414,9 +423,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000037",
+                "finding": "leftover.installer/000000000021",
                 "group": "installer",
-                "key": "i25",
+                "key": "i18",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -428,7 +438,7 @@
                   "~/Downloads/BirchNote-1.6.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -451,9 +461,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000038",
+                "finding": "leftover.installer/000000000022",
                 "group": "installer",
-                "key": "i26",
+                "key": "i19",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -465,7 +476,7 @@
                   "~/Downloads/BirchSync-1.7.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -488,9 +499,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000039",
+                "finding": "leftover.installer/000000000023",
                 "group": "installer",
-                "key": "i27",
+                "key": "i20",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -502,7 +514,7 @@
                   "~/Downloads/CedarChat-1.16.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -525,9 +537,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000040",
+                "finding": "leftover.installer/000000000024",
                 "group": "installer",
-                "key": "i28",
+                "key": "i21",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -539,7 +552,7 @@
                   "~/Downloads/CedarCode-1.17.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -562,9 +575,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000041",
+                "finding": "leftover.installer/000000000025",
                 "group": "installer",
-                "key": "i29",
+                "key": "i22",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -576,7 +590,7 @@
                   "~/Downloads/CedarDraw-1.14.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -599,9 +613,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000042",
+                "finding": "leftover.installer/000000000026",
                 "group": "installer",
-                "key": "i30",
+                "key": "i23",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -613,7 +628,7 @@
                   "~/Downloads/CedarMail-1.15.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -636,9 +651,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000043",
+                "finding": "leftover.installer/000000000027",
                 "group": "installer",
-                "key": "i31",
+                "key": "i24",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -650,7 +666,7 @@
                   "~/Downloads/CedarNote-1.12.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -673,9 +689,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000044",
+                "finding": "leftover.installer/000000000028",
                 "group": "installer",
-                "key": "i32",
+                "key": "i25",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -687,7 +704,7 @@
                   "~/Downloads/CedarSync-1.13.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -710,9 +727,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000045",
+                "finding": "leftover.installer/000000000029",
                 "group": "installer",
-                "key": "i33",
+                "key": "i26",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -724,7 +742,7 @@
                   "~/Downloads/DeltaChat-1.22.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -747,9 +765,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000046",
+                "finding": "leftover.installer/000000000030",
                 "group": "installer",
-                "key": "i34",
+                "key": "i27",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -761,7 +780,7 @@
                   "~/Downloads/DeltaCode-1.23.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -784,9 +803,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000047",
+                "finding": "leftover.installer/000000000031",
                 "group": "installer",
-                "key": "i35",
+                "key": "i28",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -798,7 +818,7 @@
                   "~/Downloads/DeltaDraw-1.20.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -821,9 +841,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000048",
+                "finding": "leftover.installer/000000000032",
                 "group": "installer",
-                "key": "i36",
+                "key": "i29",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -835,7 +856,7 @@
                   "~/Downloads/DeltaMail-1.21.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -858,9 +879,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000049",
+                "finding": "leftover.installer/000000000033",
                 "group": "installer",
-                "key": "i37",
+                "key": "i30",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -872,7 +894,7 @@
                   "~/Downloads/DeltaNote-1.18.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -895,9 +917,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000050",
+                "finding": "leftover.installer/000000000034",
                 "group": "installer",
-                "key": "i38",
+                "key": "i31",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -909,7 +932,7 @@
                   "~/Downloads/DeltaSync-1.19.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -932,9 +955,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000051",
+                "finding": "leftover.installer/000000000035",
                 "group": "installer",
-                "key": "i39",
+                "key": "i32",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -946,7 +970,7 @@
                   "~/Downloads/EmberChat-1.28.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -969,9 +993,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000052",
+                "finding": "leftover.installer/000000000036",
                 "group": "installer",
-                "key": "i40",
+                "key": "i33",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -983,7 +1008,7 @@
                   "~/Downloads/EmberCode-1.29.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1006,9 +1031,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000053",
+                "finding": "leftover.installer/000000000037",
                 "group": "installer",
-                "key": "i41",
+                "key": "i34",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1020,7 +1046,7 @@
                   "~/Downloads/EmberDraw-1.26.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1043,9 +1069,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000054",
+                "finding": "leftover.installer/000000000038",
                 "group": "installer",
-                "key": "i42",
+                "key": "i35",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1057,7 +1084,7 @@
                   "~/Downloads/EmberMail-1.27.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1080,9 +1107,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000055",
+                "finding": "leftover.installer/000000000039",
                 "group": "installer",
-                "key": "i43",
+                "key": "i36",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1094,7 +1122,7 @@
                   "~/Downloads/EmberNote-1.24.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1117,9 +1145,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000056",
+                "finding": "leftover.installer/000000000040",
                 "group": "installer",
-                "key": "i44",
+                "key": "i37",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1131,7 +1160,7 @@
                   "~/Downloads/EmberSync-1.25.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1154,9 +1183,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000057",
+                "finding": "leftover.installer/000000000041",
                 "group": "installer",
-                "key": "i45",
+                "key": "i38",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1168,7 +1198,7 @@
                   "~/Downloads/FableChat-1.34.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1191,9 +1221,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000058",
+                "finding": "leftover.installer/000000000042",
                 "group": "installer",
-                "key": "i46",
+                "key": "i39",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1205,7 +1236,7 @@
                   "~/Downloads/FableCode-1.35.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1228,9 +1259,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000059",
+                "finding": "leftover.installer/000000000043",
                 "group": "installer",
-                "key": "i47",
+                "key": "i40",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1242,7 +1274,7 @@
                   "~/Downloads/FableDraw-1.32.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1265,9 +1297,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000060",
+                "finding": "leftover.installer/000000000044",
                 "group": "installer",
-                "key": "i48",
+                "key": "i41",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1279,7 +1312,7 @@
                   "~/Downloads/FableMail-1.33.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1302,9 +1335,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000061",
+                "finding": "leftover.installer/000000000045",
                 "group": "installer",
-                "key": "i49",
+                "key": "i42",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1316,7 +1350,7 @@
                   "~/Downloads/FableNote-1.30.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1339,9 +1373,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000062",
+                "finding": "leftover.installer/000000000046",
                 "group": "installer",
-                "key": "i50",
+                "key": "i43",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1353,7 +1388,7 @@
                   "~/Downloads/FableSync-1.31.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1376,9 +1411,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000063",
+                "finding": "leftover.installer/000000000047",
                 "group": "installer",
-                "key": "i51",
+                "key": "i44",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1390,7 +1426,7 @@
                   "~/Downloads/GroveChat-1.40.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1413,9 +1449,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000064",
+                "finding": "leftover.installer/000000000048",
                 "group": "installer",
-                "key": "i52",
+                "key": "i45",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1427,7 +1464,7 @@
                   "~/Downloads/GroveDraw-1.38.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1450,9 +1487,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000065",
+                "finding": "leftover.installer/000000000049",
                 "group": "installer",
-                "key": "i53",
+                "key": "i46",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1464,7 +1502,7 @@
                   "~/Downloads/GroveMail-1.39.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1487,9 +1525,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000066",
+                "finding": "leftover.installer/000000000050",
                 "group": "installer",
-                "key": "i54",
+                "key": "i47",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1501,7 +1540,7 @@
                   "~/Downloads/GroveNote-1.36.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1524,9 +1563,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000067",
+                "finding": "leftover.installer/000000000051",
                 "group": "installer",
-                "key": "i55",
+                "key": "i48",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1538,7 +1578,7 @@
                   "~/Downloads/GroveSync-1.37.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,
@@ -1561,9 +1601,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000068",
+                "finding": "leftover.installer/000000000052",
                 "group": "installer",
-                "key": "i56",
+                "key": "i49",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -1575,7 +1616,7 @@
                   "~/Downloads/AsterNote-1.0.2-arm64.dmg"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "installed",
                 "rebuilds": false,
                 "restorable": true,

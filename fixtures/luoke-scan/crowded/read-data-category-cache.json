@@ -38,9 +38,10 @@
                   "cache": "pip",
                   "tool": "pip"
                 },
-                "finding": "cache.rebuildable.pip/000000000021",
+                "finding": "cache.rebuildable.pip/000000000005",
                 "group": "tool-cache",
-                "key": "i9",
+                "key": "i2",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -52,7 +53,7 @@
                   "~/Library/Caches/pip"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -67,9 +68,10 @@
                   "cache": "go-build",
                   "tool": "Go"
                 },
-                "finding": "cache.rebuildable.go-build/000000000022",
+                "finding": "cache.rebuildable.go-build/000000000006",
                 "group": "tool-cache",
-                "key": "i10",
+                "key": "i3",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -81,7 +83,7 @@
                   "~/Library/Caches/go-build"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -96,9 +98,10 @@
                   "cache": "cargo-registry-cache",
                   "tool": "Cargo"
                 },
-                "finding": "cache.rebuildable.cargo-registry-cache/000000000023",
+                "finding": "cache.rebuildable.cargo-registry-cache/000000000007",
                 "group": "tool-cache",
-                "key": "i11",
+                "key": "i4",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -110,7 +113,7 @@
                   "~/.cargo/registry/cache"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -125,9 +128,10 @@
                   "cache": "gradle-caches",
                   "tool": "Gradle"
                 },
-                "finding": "cache.rebuildable.gradle-caches/000000000024",
+                "finding": "cache.rebuildable.gradle-caches/000000000008",
                 "group": "tool-cache",
-                "key": "i12",
+                "key": "i5",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -139,7 +143,7 @@
                   "~/.gradle/caches"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -154,9 +158,10 @@
                   "cache": "composer",
                   "tool": "Composer"
                 },
-                "finding": "cache.rebuildable.composer/000000000025",
+                "finding": "cache.rebuildable.composer/000000000009",
                 "group": "tool-cache",
-                "key": "i13",
+                "key": "i6",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -168,7 +173,7 @@
                   "~/Library/Caches/composer"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -183,9 +188,10 @@
                   "cache": "gradle-wrapper",
                   "tool": "Gradle"
                 },
-                "finding": "cache.rebuildable.gradle-wrapper/000000000026",
+                "finding": "cache.rebuildable.gradle-wrapper/000000000010",
                 "group": "tool-cache",
-                "key": "i14",
+                "key": "i7",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -197,7 +203,7 @@
                   "~/.gradle/wrapper/dists"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,
@@ -212,9 +218,10 @@
                   "cache": "node-gyp",
                   "tool": "node-gyp"
                 },
-                "finding": "cache.rebuildable.node-gyp/000000000027",
+                "finding": "cache.rebuildable.node-gyp/000000000011",
                 "group": "tool-cache",
-                "key": "i15",
+                "key": "i8",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",
@@ -226,7 +233,7 @@
                   "~/Library/Caches/node-gyp"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "rebuilds",
                 "rebuilds": true,
                 "restorable": false,

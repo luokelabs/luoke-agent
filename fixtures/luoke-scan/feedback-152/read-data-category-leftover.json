@@ -37,9 +37,10 @@
                   "lastChanged": "2026-08-21",
                   "places": 4
                 },
-                "finding": "leftover.app-data/000000000021",
+                "finding": "leftover.app-data/000000000005",
                 "group": "app-data",
-                "key": "i16",
+                "key": "i5",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -54,7 +55,7 @@
                   "~/Library/Group Containers/ABCDE12345.io.example.removed"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "app-removed",
                 "rebuilds": false,
                 "restorable": true,
@@ -71,9 +72,10 @@
                   "bundleId": "io.example.stillused",
                   "places": 1
                 },
-                "finding": "leftover.app-data/000000000026",
+                "finding": "leftover.app-data/000000000010",
                 "group": "app-data",
-                "key": "i17",
+                "key": "i6",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -85,7 +87,7 @@
                   "~/Library/Caches/io.example.stillused"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "app-removed",
                 "rebuilds": false,
                 "restorable": true,

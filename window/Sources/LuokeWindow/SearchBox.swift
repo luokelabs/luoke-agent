@@ -59,13 +59,13 @@ struct SearchField: View {
             }
             .buttonStyle(.plainPointer)
             .keyboardShortcut("k", modifiers: .command)
-            .accessibilityLabel("把光标放进搜索框")
+            .accessibilityLabel(T("把光标放进搜索框"))
             if snapshot {       // 系统输入框离屏画不出来
                 let q = model.searchOpen ? model.searchQuery : ""   // 结果面板开着时框里是搜的那一句
-                Text(q.isEmpty ? "搜索" : q)
+                Text(q.isEmpty ? T("搜索") : q)
                     .foregroundStyle(q.isEmpty ? p.mutedFg : p.fg).frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                TextField("搜索", text: $text)
+                TextField(T("搜索"), text: $text)
                     .textFieldStyle(.plain)
                     .focused($focused)
                     // 回车：用 ↑↓ 或鼠标选中了一条、框里还是搜的那一句时打开它；不然搜（同一句也重新搜）
@@ -96,8 +96,8 @@ struct SearchField: View {
                     LKIcon("x", size: 14).foregroundStyle(p.mutedFg).frame(width: 22, height: 22).contentShape(Rectangle())
                 }
                 .buttonStyle(.plainPointer)
-                .help("清除")
-                .accessibilityLabel("清除搜索")
+                .help(T("清除"))
+                .accessibilityLabel(T("清除搜索"))
             }
             Kbd(text: "⌘K")
         }
@@ -158,7 +158,7 @@ struct SearchPanel: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 10) {
             if model.searching {
-                line("在搜…")
+                line(T("在搜…"))
             } else if let a = model.searchAnswer {
                 ForEach(a.cards) { s in
                     SurfaceView(model: s.surface) { cid, _, ctx in model.tapSurface(s.id, componentId: cid, context: ctx) }
@@ -169,7 +169,7 @@ struct SearchPanel: View {
                     line(note)
                 } else if let why = a.partialNote {
                     // 没找到、但应用说了这次搜得不全（模型还在加载……）：写出原因，能再搜一次
-                    ErrorNote(text: "未找到结果", detail: why) { model.runSearch(model.searchQuery) }
+                    ErrorNote(text: T("未找到结果"), detail: why) { model.runSearch(model.searchQuery) }
                     ForEach(a.lines, id: \.self) { line($0) }
                 } else if a.allFailed {
                     ErrorNote(text: a.allFailedText) { model.runSearch(model.searchQuery) }

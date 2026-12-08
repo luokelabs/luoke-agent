@@ -5,7 +5,7 @@ import LuokeA2UICore
 @MainActor
 enum StressSample {
     /// #54 的回放里开着的急事件数：截图和测试照这个数合成
-    static let urgentReplay = 205
+    static let urgentReplay = 203
 
     /// `events` 里属于 `app` 的卡片（surface 和 `feed` 里的卡片、顺序）各复制成 `times` 份：
     /// 第 k 份（k ≥ 1）的 surface id、卡片 id 后面加 `~k`，内容不变

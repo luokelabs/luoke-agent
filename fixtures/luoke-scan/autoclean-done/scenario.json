@@ -10,8 +10,6 @@
   "produced": {
     "changes": [
       "pip 的缓存长到 60 MB",
-      "删掉了 ~/Downloads/eicar-test.com",
-      "删掉了 ~/Downloads/update.scpt",
       "删掉了 ~/Library/LaunchAgents/io.example.gone.plist",
       "删掉了 ~/Library/Application Support/io.example.removed",
       "删掉了 ~/Library/Preferences/io.example.removed.plist",
@@ -22,7 +20,6 @@
     ],
     "fixture": [
       "blackbox/fx.py 造的假目录：blackbox/cases/base.py 的 `build`（照单元测试的 Fixture.build 摆），fakes.json 是 `fx.standard_fakes`（和单元测试的 Fixture.Fakes.standard 一样），另加一块 494 GB、还剩 182 GB 的硬盘",
-      "luoke-scan update --data $FIXTURE/data --tool-dir $FIXTURE/tools --force（假的 freshclam，daily 27000，库文件的时间 2026-10-20T01:00:00Z）",
       "luoke-scan scan --fixture $FIXTURE --clock 2026-10-17T12:00:00Z（3 天前查过一轮：pip 的缓存还是空的）"
     ],
     "mcp": "luoke-scan mcp --fixture $FIXTURE --clock <那一步的时钟>：一个请求一个进程，标准输入一条 JSON-RPC，标准输出是答复",
@@ -109,6 +106,11 @@
       "clock": "2026-10-20T12:01:00Z",
       "do": "读占地方最多的文件夹 data/usage",
       "file": "read-data-usage.json"
+    },
+    {
+      "clock": "2026-10-20T12:01:00Z",
+      "do": "读一项发现的详情 data/finding?id=<发现>",
+      "file": "read-data-finding.json"
     },
     {
       "clock": "2026-10-20T12:10:00Z",

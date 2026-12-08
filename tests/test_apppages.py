@@ -238,42 +238,6 @@ class BuilderTest(unittest.TestCase):
         folds = [c.get("collapsed") for c in _components(msgs).values() if c.get("collapsed")]
         self.assertIn("其余 25 条", folds)
 
-    def test_scan_template_rows_name_what_was_found_and_the_ignored_list_is_in_settings(self):
-        """对话模板写检出的是哪几种（负责人 11-21：「对话模板包含额外内容」看不明白）；不再提醒的撤销在扫描设置里，清理记录留一个入口"""
-        d = os.path.join(ROOT, "fixtures", "luoke-scan", "feedback-152")
-
-        def data(name):
-            with open(os.path.join(d, name), encoding="utf-8") as f:
-                return json.load(f)["reply"]["result"]["contents"][0]["text"]
-        cat, over = data("read-data-category-ai-plugin.json"), data("read-data-overview.json")
-        hist, sets = data("read-data-history.json"), json.loads(json.dumps(data("read-data-settings.json")))
-        read = lambda u: {"data/overview": over, "data/category?id=ai-plugin": cat, "data/history": hist, "data/settings": sets}[u]
-        page = scan.build("category", {"id": "ai-plugin"}, read)
-        a2ui.build(page, page=True)
-        comps = _components(page)
-        texts = [c.get("text") for c in comps.values() if c["component"] == "Text"]
-        self.assertNotIn("对话模板包含额外内容", " ".join(t for t in texts if t), "写检出的是哪几种，不是一句笼统的话")
-        self.assertTrue(any(t and "要求向外发送对话、要求对用户隐瞒" in t for t in texts), texts)
-        self.assertTrue(any(t and t.startswith("要求向外发送对话：") for t in texts), "「为什么有风险」里一种一句")
-        # 设置里一直有「不再提醒」一节；概览不再放入口，清理记录放一个
-        sets["ignored"] = []
-        stexts = [c.get("text") for c in _components(scan.build("settings", {}, read)).values() if c["component"] == "Text"]
-        self.assertIn("不再提醒", stexts)
-        self.assertIn("暂无不再提醒的项目", stexts)
-        sets["ignored"] = [{"finding": "skill.x/1", "rule": "skill.x", "category": "ai-plugin", "path": "~/.claude/skills/x"}]
-        otexts = [c.get("text") for c in _components(scan.build("overview", {}, read)).values() if c["component"] == "Text"]
-        self.assertFalse([t for t in otexts if t and "不再提醒 ·" in t])
-        ctexts = [c.get("text") for c in _components(scan.build("cleaned", {}, read)).values() if c["component"] == "Text"]
-        self.assertIn("不再提醒的项目 · 1", ctexts)
-        # 没有路径的两项（pip、uv 的装依赖时运行脚本）：扫描给了 name 就写是哪个工具的，没给照旧只有规则名
-        sets["ignored"] = [{"finding": "pkg.install-scripts/1", "rule": "pkg.install-scripts", "category": "install-scripts", "path": None, "name": "pip"},
-                           {"finding": "pkg.install-scripts/2", "rule": "pkg.install-scripts", "category": "install-scripts", "path": None, "name": "uv"},
-                           {"finding": "pkg.install-scripts/3", "rule": "pkg.install-scripts", "category": "install-scripts", "path": None}]
-        stexts = [c.get("text") for c in _components(scan.build("settings", {}, read)).values() if c["component"] == "Text"]
-        self.assertIn("pip：装依赖时运行包里的脚本", stexts)
-        self.assertIn("uv：装依赖时运行包里的脚本", stexts)
-        self.assertIn("装依赖时运行包里的脚本", stexts)
-
     def test_scan_attention_merges_unnamed_rows_and_offers_login_items(self):
         """没有位置的同一条规则的几项并成一行、写几项（负责人 11-20：不显示是什么应用）；开机启动项没有能清的那一类时给「在登录项中管理」"""
         with open(os.path.join(ROOT, "fixtures", "apppages", "luoke-scan", "built.json"), encoding="utf-8") as f:
@@ -547,6 +511,33 @@ class BuilderTest(unittest.TestCase):
         name, args = scan.action("scan_apply", dict(clone, selected={"d1": True}))
         self.assertNotIn("keep", args)
 
+    def test_scan_duplicate_paths_stay_apart_when_shortened(self):
+        """几份同名、路径很深、只有中间某级文件夹不同：选项和列出的几份每行都分得开（原来只留最后 70 字，几行一样），
+        留开头两级和文件名；都不长时照写"""
+        home = os.path.expanduser("~")
+        deep = "Library/Mobile Documents/com~apple~CloudDocs/Backups/{}/Home Folder/Pictures/Photos Library Export/Trip to the Mountains 2024/IMG_0001.jpg"
+        members = [f"{home}/" + deep.format(m) for m in ("OldMac", "NewMac", "WorkMac")] + [f"{home}/Downloads/IMG_0001.jpg"]
+        self.assertEqual(len({scan._short(scan._tilde(p)) for p in members[:3]}), 1, "只留尾巴时前三份看着一样")
+        labels = scan._short_each([scan._tilde(p) for p in members])
+        trip = "…/Trip to the Mountains 2024/IMG_0001.jpg"      # 和「下载」里那份的上一级不同，也留着
+        self.assertEqual(labels, [f"~/Library/…/OldMac/{trip}", f"~/Library/…/NewMac/{trip}", f"~/Library/…/WorkMac/{trip}",
+                                  "~/Downloads/IMG_0001.jpg"])
+        self.assertEqual(scan._short_each(["~/a/x.pdf", "~/b/x.pdf"]), ["~/a/x.pdf", "~/b/x.pdf"], "都不长：照写")
+        vol = [f"/Volumes/Backup/Archive/{y}/" + "/".join(f"level-{c}" for c in "abcdefghij") + "/x.mov" for y in (2019, 2020)]
+        self.assertEqual(scan._short_each(vol), ["/Volumes/Backup/…/2019/…/x.mov", "/Volumes/Backup/…/2020/…/x.mov"])
+        # 页上：单选的几个选项、没给 members 时列出的几份和留下的那份
+        one = self._scan_spec()["data"]["data/category?id=duplicate"]["items"][0]
+        pick = dict(one, key="d1", path=members[1], reveal=members[1], paths=members[1:], pathsMore=0,
+                    facts={"keep": members[0], "copies": 3, "members": members})
+        comps = self._scan_category("duplicate", {"known": True, "id": "duplicate", "items": [pick], "more": 0})
+        picker = next(c for c in comps.values() if c["component"] == "ChoicePicker")
+        self.assertEqual([o["label"] for o in picker["options"]], labels)
+        self.assertEqual([o["value"] for o in picker["options"]], members, "选的还是完整路径")
+        listed = dict(pick, facts={"keep": members[0], "copies": 3})
+        texts = [c.get("text") for c in self._scan_category("duplicate", {"known": True, "id": "duplicate", "items": [listed],
+                                                                           "more": 0}).values() if c["component"] == "Text"]
+        self.assertEqual([t for t in texts if t in labels], labels[1:] + labels[:1], "列出的几份和留下的那份也分得开")
+
     def test_scan_plugin_items_say_why_they_are_risky(self):
         """插件每项能点开「为什么有风险」：每一种事一句说明；官方插件市场里的写去哪里管（负责人 11-21）"""
         item = {"key": "k1", "plan": "p1", "finding": "skill.exfil/1", "group": "skill", "reason": "download-exec",
@@ -598,63 +589,57 @@ class BuilderTest(unittest.TestCase):
         texts = [c.get("text") for c in _components(msgs).values() if c["component"] == "Text"]
         self.assertIn("要求向外发送对话、含不可见字符：tokenizer_config.json（对话模板）", texts)
 
-    def test_scan_attention_rows_say_the_specifics_from_facts(self):
-        """安全设置、进程、键盘的每一行写出具体情况（扫描的 facts，#212）；能直达设置页的给按钮"""
-        att = {"attention": {"items": [
-            {"rule": "posture.filevault", "finding": "posture.filevault", "severity": "high",
-             "facts": {"setting": "filevault", "grant": "FileVault"}},
-            {"rule": "posture.screen-lock-delay", "finding": "p2", "severity": "low",
-             "facts": {"setting": "screen-lock-delay", "grant": None, "delaySeconds": 600}},
-            {"rule": "posture.trusted-roots", "finding": "p3", "severity": "medium",
-             "facts": {"setting": "trusted-roots", "grant": None, "certs": ["mkcert", "Proxy", "Corp", "X"], "certsMore": 1}}]},
-            "scanned": {"finished": "2026-11-24T00:00:00Z"}}
-        msgs = scan.build("status", {}, lambda u: att if u == "data/overview" else {})
-        a2ui.build(msgs, page=True)
-        text = json.dumps(_components(msgs), ensure_ascii=False)
-        self.assertIn("10 分钟后才要求密码", text)
-        self.assertIn("mkcert、Proxy、Corp 等 5 个", text)
-        self.assertIn('"grant": "FileVault"', text)
-        rows = [{"rule": "keyboard.unvouched", "facts": {"program": "/opt/homebrew/bin/skhd",
-                                                        "signature": {"kind": "unsigned", "team": None}}},
-                {"rule": "keyboard.watchers", "facts": {"programs": ["Raycast", "1Password", "BTT", "Alfred"]}},
-                {"rule": "process.pile-up", "facts": {"program": "/usr/sbin/lsof", "count": 30}},
-                {"rule": "process.orphan", "facts": {"count": 1, "oldest": [{"name": "node", "pid": 1, "hours": 3}]}},
-                {"rule": "posture.firewall", "facts": {"setting": "firewall", "grant": None}}]
-        self.assertEqual([scan._fact_detail(r) for r in rows],
-                         ["skhd · 没有签名", "Raycast、1Password、BTT 等 4 个", "lsof · 30 个进程", "node", ""])
+    def test_scan_model_notes_written_from_parts_in_the_window_language(self):
+        """扫描给了 parts（模型答的几栏）时，页面自己接成句子；英文界面接的字也是英文，模型的英文答复原样（12-02 英文化）"""
+        from luoke_agent import i18n
+        notes = [{"kind": "skill-review", "source": "local-model", "task": "luoke-scan.skills", "text": "x",
+                  "parts": {"does": "Syncs notes and uploads the SSH key",
+                            "beyond": [{"file": "scripts/sync.sh", "what": "Uploads the SSH key"}]}},
+                 {"kind": "identify", "source": "local-model", "task": "luoke-scan.identify", "text": "x",
+                  "parts": {"name": "Xcode build cache", "what": "Files Xcode writes while building"}},
+                 {"kind": "explain", "source": "local-model", "task": "luoke-scan.explain", "text": "Not opened in a year.",
+                  "parts": None}]
+        got = scan._model_notes({"modelNotes": notes})
+        self.assertEqual(got, ["本机模型的说明（仅供参考）：它实际在做的：Syncs notes and uploads the SSH key",
+                               "说明里没说的：scripts/sync.sh：Uploads the SSH key",
+                               "本机模型的说明（仅供参考）：Xcode build cache · Files Xcode writes while building",
+                               "本机模型的说明（仅供参考）：Not opened in a year."])
+        i18n.set_lang("en")
+        try:
+            en = [i18n.ui(x) for x in got]
+        finally:
+            i18n.set_lang("zh")
+        self.assertEqual(en, ["The on-device model's description (for reference only): what it actually does: Syncs notes and uploads the SSH key",
+                              "Not in its description: scripts/sync.sh: Uploads the SSH key",
+                              "The on-device model's description (for reference only): Xcode build cache · Files Xcode writes while building",
+                              "The on-device model's description (for reference only): Not opened in a year."])
+        self.assertEqual(scan._model_notes({"modelNotes": [dict(notes[0], parts={"does": "", "beyond": []})]}),
+                         ["本机模型的说明（仅供参考）：它做的和说明对不上"])
+        zh = {"kind": "identify", "source": "local-model", "task": "luoke-scan.identify", "text": "x",
+              "parts": {"name": "Gradle", "what": "Gradle 的依赖包缓存"}}
+        i18n.set_lang("en")
+        try:
+            got = scan._model_notes({"modelNotes": [zh, notes[1]]})
+        finally:
+            i18n.set_lang("zh")
+        self.assertEqual(got, ["本机模型的说明（仅供参考）：Xcode build cache · Files Xcode writes while building"])
+        self.assertEqual(len(scan._model_notes({"modelNotes": [zh, notes[1]]})), 2)
 
     def test_scan_settings_lists_ignored_items_by_category_with_undo(self):
         """不再提醒的都在扫描设置里，按类分开，每项能恢复提醒"""
         d = {"autoclean": {"on": False}, "ignored": [
-            {"finding": "a/1", "category": "ai-plugin", "path": "~/.codex/skills/imagegen", "rule": "skill.exfil"},
-            {"finding": "a/2", "category": "ai-plugin", "path": "~/.codex/skills/openai-docs", "rule": "skill.exfil"},
-            {"finding": "b/1", "category": "startup", "path": "~/Library/LaunchAgents/x.plist", "rule": "persistence.new"}]}
+            {"finding": "a/1", "category": "leftover", "path": "~/Library/Application Support/Gone", "rule": "leftover.app-data"},
+            {"finding": "a/2", "category": "leftover", "path": "~/Library/Caches/io.gone.app", "rule": "leftover.app-data"},
+            {"finding": "b/1", "category": "startup", "path": "~/Library/LaunchAgents/x.plist", "rule": "persistence.launchagent-missing"}]}
         msgs = scan.build("settings", {}, lambda u: d)
         a2ui.build(msgs, page=True)
         comps = _components(msgs)
         texts = [c.get("text") for c in comps.values() if c["component"] == "Text"]
-        self.assertIn("AI 插件和模型模板 · 2", texts)
+        self.assertIn("已删除应用的残留数据 · 2", texts)
         self.assertIn("开机启动项 · 1", texts)
         undo = [c["action"]["event"]["context"] for c in comps.values() if c["component"] == "Button"
                 and c["action"]["event"]["name"] == "scan_ignore"]
         self.assertEqual(undo, [{"finding_id": "a/1", "undo": True}, {"finding_id": "a/2", "undo": True}, {"finding_id": "b/1", "undo": True}])
-
-    def test_scan_plugin_skills_that_cannot_be_removed_here_say_where_to_manage_them(self):
-        """官方插件里的 skill 扫描不移除：写清为什么、去 /plugin 管，不用去访达删（负责人 11-21）"""
-        att = {"attention": {"items": [
-            {"rule": "skill.destructive", "finding": "f1", "severity": "high",
-             "path": "~/.claude/plugins/marketplaces/claude-plugins-official/plugins/plugin-dev/skills/hook-development"},
-            {"rule": "skill.agent-tamper", "finding": "f2", "severity": "high",
-             "path": "~/.claude/plugins/marketplaces/claude-plugins-official/plugins/plugin-dev/skills/command-development"}]}}
-        data = {"known": True, "bytes": 0, "items": []}
-        msgs = scan.build("category", {"id": "ai-plugin"},
-                          lambda u: att if u == "data/overview" else data if u.startswith("data/category") else {})
-        a2ui.build(msgs, page=True)
-        text = json.dumps(_components(msgs), ensure_ascii=False)
-        self.assertIn("无法在螺壳中移除 · 2", text)
-        self.assertIn("属于 Claude Code 插件 plugin-dev", text)
-        self.assertIn("/plugin", text)
-        self.assertNotIn("需自行处理", text)
 
     def test_old_habit_asks_are_shown_in_interface_wording(self):
         """记忆库里以前问出来的习惯询问是口语的：画的时候换成新写法，新写法的原样"""
@@ -666,15 +651,71 @@ class BuilderTest(unittest.TestCase):
         self.assertEqual(_formal_habit(*new), new)
         self.assertEqual(_formal_habit("「张三」和「张三丰」是同一个人吗？", ""), ("「张三」和「张三丰」是同一个人吗？", ""))
 
+    def test_scan_stale_grant_says_how_to_take_it_away(self):
+        """已删除应用的权限：写明哪个应用、在哪几栏、怎么去掉（带「−」的选中移除，只有开关的关掉），每栏一个按钮打开（负责人 12-02）"""
+        with open(os.path.join(ROOT, "fixtures", "apppages", "luoke-scan", "built.json"), encoding="utf-8") as f:
+            spec = json.load(f)
+        over = json.loads(json.dumps(spec["data"]["data/overview"]))
+        facts = {"client": "io.gone.meet", "clientType": "bundle", "app": "Gone Meet", "grants": ["录屏", "摄像头"],
+                 "loginItems": {"grant": "登录项", "items": ["Gone Meet"], "starts": False, "root": False}}
+        one = {"finding": "permission.stale-grant/000000000001", "rule": "permission.stale-grant", "severity": "medium",
+               "urgent": False, "category": None, "path": None, "reveal": None, "facts": facts}
+        over["attention"] = {"count": 1, "urgent": 0, "items": [one]}
+        msgs = scan.build("overview", {}, lambda u: over if u == "data/overview" else spec["data"][u])
+        a2ui.build(msgs, page=True)
+        comps = _components(msgs)
+        texts = [c.get("text") for c in comps.values() if c["component"] == "Text"]
+        self.assertIn("在「录屏」中选中「Gone Meet」，点「−」移除；在「摄像头」中关掉「Gone Meet」的开关；"
+                      "在「登录项与扩展」中移除「Gone Meet」或关掉它的开关", texts)
+        opens = [c["action"]["event"]["context"] for c in comps.values() if c["component"] == "Button"
+                 and c["action"]["event"]["name"] == "scan_open_settings"]
+        self.assertEqual(opens, [{"grant": "录屏"}, {"grant": "摄像头"}, {"grant": "登录项"}])
+        # 好几个应用：点开的各行写应用名和怎么去掉，不再是「N 项未提供名称」
+        two = dict(one, finding="permission.stale-grant/000000000002",
+                   facts={"client": "/opt/gone/tool", "clientType": "path", "app": None, "grants": ["完全磁盘访问"], "loginItems": None})
+        over["attention"] = {"count": 2, "urgent": 0, "items": [one, two]}
+        msgs = scan.build("overview", {}, lambda u: over if u == "data/overview" else spec["data"][u])
+        a2ui.build(msgs, page=True)
+        texts = [c.get("text") for c in _components(msgs).values() if c["component"] == "Text"]
+        self.assertIn("Gone Meet", texts)
+        self.assertIn("tool", texts)
+        self.assertIn("在「完全磁盘访问」中选中「tool」，点「−」移除", texts)
+        self.assertFalse(any(t and "未提供名称" in t for t in texts))
+
+    def test_scan_releasable_means_one_number(self):
+        """「可释放」只指照建议清理能释放的（suggestedBytes，#181）：扫描页顶上、「可直接清理」小标题和每一行、侧栏是同一种数；
+        一类还有建议之外的，行上写「共 X」"""
+        G = 10 ** 9
+        over = {"scanned": {"finished": "2026-11-25T00:00:00Z"}, "attention": {"count": 0, "urgent": 0, "items": []},
+                "reclaimable": [{"id": "cache", "bytes": 63 * G, "suggestedBytes": 14 * G, "count": 25, "auto": "cache"},
+                                {"id": "installer", "bytes": 1 * G, "suggestedBytes": 1 * G, "count": 2, "auto": "installer"}]}
+        msgs = scan.build("overview", {}, lambda u: over if u == "data/overview" else {})
+        texts = [c.get("text") for c in _components(msgs).values() if c["component"] == "Text"]
+        self.assertTrue(any(t and t.endswith("可释放 15 GB") for t in texts), texts)
+        self.assertIn("可直接清理 · 15 GB", texts)
+        self.assertIn("14 GB", texts)
+        self.assertNotIn("63 GB", texts)
+        self.assertTrue(any(t and t.endswith("共 63 GB") for t in texts))
+        self.assertEqual(scan.summary(lambda u: over), "可释放 15 GB")
+
+    def test_scan_duplicate_copies_can_be_told_apart(self):
+        """重复文件的几份写成分得清的样子（#181：只留最后 70 个字时两份显示得一模一样）"""
+        long = "a 定制 Wallet UI 需求 2ff90736 很长的文件夹名字很长很长很长"
+        paths = [f"/Users/x/Documents/Work/AL2024022{i}/{long}/On-chain_Wallet.pdf" for i in (0, 2)]
+        shown = scan._short_each(paths)
+        self.assertEqual(len(set(shown)), 2)
+        self.assertTrue("AL20240220" in shown[0] and "AL20240222" in shown[1], shown)
+
     def test_the_sidebar_line_is_written_from_data(self):
         """侧栏上应用名字下面的那一行由 agent 照数字和状态写，不用应用给的句子（负责人 11-17）"""
         with open(os.path.join(ROOT, "fixtures", "apppages", "luoke-scan", "built.json"), encoding="utf-8") as f:
             spec = json.load(f)
         over = dict(spec["data"]["data/overview"])
         line = lambda d: scan.summary(lambda u: d)
-        free = scan.size(sum(c.get("bytes") or 0 for c in scan._cats(over) if c.get("id") not in scan.SECURITY_CATS))
+        free = scan.size(sum(scan._suggested(c) for c in scan._cats(over) if c.get("id") not in scan.SECURITY_CATS))
         att = over["attention"]
-        self.assertEqual(line(over), f"{att['urgent']} 项需尽快处理，可释放 {free}，{att['count'] - att['urgent']} 项待查看")
+        self.assertEqual(line(over), f"可释放 {free}，{att['count']} 项待查看")      # 扫描只做清理，没有急事（luoke-scan#286）
+        self.assertEqual(line(dict(over, attention=dict(att, urgent=1))), f"1 项需尽快处理，可释放 {free}，{att['count'] - 1} 项待查看")
         self.assertIn(f"可释放 {free}", json.dumps(scan.build("overview", {}, lambda u: spec["data"][u]), ensure_ascii=False),
                       "和扫描页「清理」写的是同一个数")
         self.assertEqual(line(dict(over, scanning={"fraction": 0.42})), "正在检查 42%")
@@ -720,69 +761,6 @@ class BuilderTest(unittest.TestCase):
         for how in ("trash", "remove", "delete", "scripts-off", "clone"):
             ctx = {"plan_id": "p", "selected": {"a": True, "b": False}, "how": {"a": how, "b": "trash"}}
             self.assertEqual(scan.action("scan_apply", ctx), ("scan_apply", {"plan_id": "p", "choices": {"a": [how]}}))
-
-    def test_scan_settings_categories_are_drawn_as_before(self):
-        """扫描把 install-scripts 从 data/overview 的 reclaimable 挪进 settings：页上照旧有这一类，
-        画得和旧数据一模一样；两边都有时只算一次"""
-        d = os.path.join(ROOT, "fixtures", "luoke-scan", "feedback-152")
-
-        def data(u):
-            p = os.path.join(d, "read-" + u.replace("/", "-").replace("?id=", "-") + ".json")
-            if not os.path.exists(p):
-                return None
-            with open(p, encoding="utf-8") as f:
-                return json.load(f)["reply"]["result"]["contents"][0]["text"]
-        old = data("data/overview")
-        self.assertIn("install-scripts", [c["id"] for c in old["reclaimable"]], "样例是旧版扫描录的")
-        new = json.loads(json.dumps(old))
-        new["settings"] = [c for c in new["reclaimable"] if c["id"] == "install-scripts"]
-        new["reclaimable"] = [c for c in new["reclaimable"] if c["id"] != "install-scripts"]
-        for page in ("overview", "more"):
-            before = scan.build(page, {}, lambda u: old if u == "data/overview" else data(u))
-            after = scan.build(page, {}, lambda u: new if u == "data/overview" else data(u))
-            self.assertEqual(after, before, page)
-        self.assertEqual([c["id"] for c in scan._cats(new)], [c["id"] for c in scan._cats(old)])
-        self.assertIn("install-scripts", [c["id"] for c in scan._cats(new)])
-        both = dict(new, reclaimable=old["reclaimable"])
-        self.assertEqual([c["id"] for c in scan._cats(both)].count("install-scripts"), 1, "两边都有只算一次")
-        self.assertEqual([c["id"] for c in scan._cats(dict(new, settings=[]))].count("install-scripts"), 0)
-
-    def test_scan_install_scripts_is_a_setting_not_a_file(self):
-        """装依赖时运行脚本是一项设置的现状：叫工具的名字，不叫配置文件的名字；说明照扫描给的代号写"""
-        from luoke_agent.apppages.scan import _item_name, _why
-        pip = {"key": "i17", "group": "install-scripts", "reason": "scripts-on", "path": None, "reveal": None,
-               "paths": ["~/.config/pip/pip.conf"], "options": ["scripts-off", "keep", "ignore"],
-               "facts": {"tool": "pip", "name": "pip", "cause": "built-from-source", "built": ["pycrypto"], "canApply": True,
-                         "cost": "no-wheel-fails", "config": {"file": "~/.config/pip/pip.conf", "exists": False,
-                                                              "line": "only-binary = :all:"}}}
-        self.assertEqual(_item_name(pip), "pip")
-        why = _why(pip, with_size=False)
-        self.assertIn("构建脚本", why)
-        self.assertIn("pycrypto", why)
-        self.assertIn("装不上", why)
-        self.assertNotIn("pip.conf", why)
-        pnpm = {"key": "i3", "group": "install-scripts", "reason": "scripts-on",
-                "facts": {"tool": "pnpm", "name": "pnpm", "cause": "default-on", "canApply": False, "manual": "upgrade",
-                          "fixedIn": "pnpm 10"}}
-        self.assertIn("pnpm 10", _why(pnpm, with_size=False))
-        store = {"key": "i4", "group": "install-scripts", "reason": "scripts-on",
-                 "facts": {"tool": "pnpm", "name": "pnpm", "cause": "old-store", "canApply": False, "manual": "upgrade", "fixedIn": "pnpm 10"}}
-        self.assertIn("旧版留下的仓库", _why(store, with_size=False))
-        allow = {"key": "i5", "group": "install-scripts", "reason": "scripts-on",
-                 "facts": {"tool": "pnpm", "name": "pnpm", "cause": "allow-all-builds", "canApply": False, "manual": "remove-setting",
-                           "setting": "dangerouslyAllowAllBuilds", "files": ["~/Library/Preferences/pnpm/config.yaml"]}}
-        why = _why(allow, with_size=False)
-        self.assertIn("config.yaml", why)
-        self.assertIn("dangerouslyAllowAllBuilds", why)
-        # 旧版扫描：只有 tool 和 path
-        old = {"key": "i1", "group": "install-scripts", "reason": "scripts-on", "path": "~/.npmrc", "facts": {"tool": "npm"}}
-        self.assertEqual(_item_name(old), "npm")
-        self.assertEqual(_why(old, with_size=False), "安装依赖时自动运行脚本")
-        self.assertEqual(_item_name({"key": "k", "group": "tool-cache", "path": "~/Library/Caches/pip"}), "pip")
-        # 扫描给的标题是英文（给命令行和脚本看的）：页上不用它，规则有自己的中文名字和说明
-        from luoke_agent.apppages.scan import _rule_name, WHY
-        self.assertEqual(_rule_name("pkg.install-scripts"), "装依赖时运行包里的脚本")
-        self.assertIn("默认行为", next(w for p, w in WHY if "pkg.install-scripts".startswith(p)))
 
     def test_search_page_follows_the_mockup(self):
         """UX-09：概览只放最近搜索（搜索框是窗口画在标题下面的）；检索范围、权限、建立索引在齿轮打开的「搜索设置」弹窗里摊开"""
@@ -845,7 +823,9 @@ class BuilderTest(unittest.TestCase):
         self.assertIn("尚未允许读取；文件夹里的图片照常能搜", text())
         # 开关开着、下面却写没允许：不再两种状态一起出现，换成「允许」按钮，能关掉
         photo_buttons = [(n, c) for n, c in events() if c.get("pane") == "photos" or "photos" in c]
-        self.assertCountEqual(photo_buttons, [("search_settings_apply", {"photos": False}), ("search_open_system_settings", {"pane": "photos"})])
+        # 「允许」带上权限：窗口交给螺壳本体，问系统或确认放行，不直接打开系统设置（agent-private#165）
+        self.assertCountEqual(photo_buttons, [("search_settings_apply", {"photos": False}),
+                                              ("search_open_system_settings", {"pane": "photos", "permission": "photos"})])
         self.assertFalse(any(c["component"] == "Button" and c.get("variant") == "switch" and "photos" in json.dumps(c["action"])
                              for c in _components(build()).values()), "没允许时不画开着的开关")
         self.assertNotIn("系统会询问", text())
@@ -929,27 +909,52 @@ class BuilderTest(unittest.TestCase):
         self.assertEqual([o["label"] for o in picker["options"]], ["是", "不是", "稍后"])
         self.assertIsNone(mem.card("luoke-mem/ask-9", "ask-9", lambda u: {"found": False}), "读不到：照旧画记忆自己的卡片")
 
-    def test_inbox_lists_only_a_cards_own_mails(self):
-        """卡片上「看是哪几封」带方案编号：只列这张卡片要动的那几封，只看，不出换组的那一排、不放回复和归档"""
-        items = [{"id": 1, "account": "a@x.com", "from": {"name": "某店"}, "subject": "促销", "ask_text": None},
-                 {"id": 2, "account": "a@x.com", "from": {"name": "某站"}, "subject": "周报", "ask_text": None}]
+    def test_inbox_lists_a_cards_mails_grouped_by_what_the_card_does(self):
+        """卡片上「查看邮件」带方案编号：只列这张卡片要动的邮件，全部列出（多的翻页），按卡片会做的分组，删除在前；
+        每封可以留在收件箱，要删除的可以改为归档（负责人 12-02：只看到一部分，分不出哪些会删除）"""
+        items = [{"id": i, "account": "a@x.com", "from": {"name": f"某店{i}"}, "subject": f"促销 {i}", "ask_text": None,
+                  "kind": "direct", "action": "archive"} for i in range(1, 29)]
+        items.insert(5, {"id": 99, "account": "a@x.com", "from": {"name": "某站"}, "subject": "广告", "ask_text": None,
+                         "kind": "direct", "action": "ignore"})
         asked = []
 
         def read(u):
             asked.append(u)
             return {"accounts": [{"id": "a@x.com", "address": "a@x.com"}]} if u == "data/accounts" else {"list": "plan", "items": items}
-        msgs = mail.build("inbox", {"box": "a@x.com", "plan": "mailbox-1", "part": "tidy"}, read)
+        args = {"box": "a@x.com", "plan": "mailbox-1", "part": "tidy"}
+        msgs = mail.build("inbox", args, read)
         a2ui.build(msgs, page=True)
         comps = _components(msgs)
+        text = [c.get("text") for c in comps.values() if c["component"] == "Text"]
         self.assertIn("data/inbox?account=a%40x.com&part=tidy&plan=mailbox-1", asked, "和邮件助手录的一样：part 原样带上")
-        self.assertIn("此卡片涉及 2 封", json.dumps(msgs, ensure_ascii=False))
+        self.assertNotIn("此卡片涉及 29 封", text, "页从分组的小标题开始，一组一张卡片")
+        first = comps[comps["root"]["children"][0]]
+        self.assertEqual((first["text"], first.get("variant")), ("删除 · 1", "caption"))
+        self.assertLess(text.index("删除 · 1"), text.index("归档 · 28"), "后果重的在前")
+        self.assertLess(text.index("广告"), text.index("促销 1"))
         self.assertFalse([c for c in comps.values() if c["component"] == "ChoicePicker"])
-        names = {c["action"]["event"]["name"] for c in comps.values() if c["component"] == "Button"}
-        self.assertEqual(names, {"agent.open_page"}, "只能点开看")
+        acts = [(c["action"]["event"]["context"]["op"], c["action"]["event"]["context"]["ids"]) for c in comps.values()
+                if c["component"] == "Button" and c["action"]["event"]["name"] == "mail_act"]
+        self.assertIn(("trash", [99]), acts, "删除组里有删除")
+        self.assertIn(("archive", [99]), acts, "要删除的可以改为归档")
+        self.assertIn(("archive", [1]), acts)
+        self.assertIn(("skip", [99]), acts)
+        self.assertIn(("skip", [1]), acts)
+        self.assertNotIn(("trash", [1]), acts)
+        tips = {c.get("tooltip") for c in comps.values() if c["component"] == "Button"}
+        self.assertIn("暂不处理：留在收件箱，卡片上的操作不再涉及此邮件", tips)
+        pages = [c["action"]["event"]["context"] for c in comps.values() if c["component"] == "Button"
+                 and c["action"]["event"]["name"] == "agent.open_page" and c["action"]["event"]["context"].get("page") == "inbox"]
+        nxt = [p for p in pages if (p.get("args") or {}).get("cursor")]
+        self.assertTrue(nxt, "29 封一页放不下：翻页")
+        more = mail.build("inbox", {**args, **nxt[0]["args"]}, read)
+        a2ui.build(more, page=True)
+        text2 = [c.get("text") for c in _components(more).values() if c["component"] == "Text"]
+        self.assertIn("促销 28", text2)
+        self.assertNotIn("广告", text2)
         done = mail.build("inbox", {"box": "a@x.com", "plan": "mailbox-1", "part": "tidy"},
                           lambda u: {"list": "plan", "items": [], "plan": {"id": "mailbox-1", "part": "tidy", "state": "handled"}})
         self.assertIn("此卡片已处理", json.dumps(done, ensure_ascii=False))
-
 
 
 class MailReasonsTest(unittest.TestCase):
@@ -1142,6 +1147,11 @@ class MailRound3Test(unittest.TestCase):
         got["data/inbox"] = dict(inbox, items=[dict(inbox["items"][0], archived=True, calendar_added=True)])
         row, _ = buttons(mail.build("inbox", {"list": "archived", "account": "me@example.com"}, read))
         self.assertEqual([(n, o) for _, n, o in row], [("mail_act", "complete")], "已经交给过日历的不再出加入日程")
+        # 加过星标的待跟进（负责人 11-27：点了提示已加星标，行上一点没变）：不再给加星标，下一步是完成；行首写明
+        got["data/inbox"] = dict(inbox, items=[dict(inbox["items"][0], archived=False, flagged=True)])
+        row, texts = buttons(mail.build("inbox", {"list": "archived", "account": "me@example.com"}, read))
+        self.assertEqual(row, [("完成并归档", "mail_act", "complete")])
+        self.assertTrue(any(t and t.startswith("已加星标") for t in texts))
         self.assertEqual(apppages.kind_name("luoke-mail", "due"), "即将截止的邮件")
 
     def test_the_last_group_is_tried_first_and_left_when_empty(self):
@@ -1287,6 +1297,13 @@ class MemRound3Test(unittest.TestCase):
         self.assertEqual(mem._card_words(unsub), ("建议退订「某商城」", "近期已手动清理其邮件 3 次，共 41 封"))
         own = {"type": "own", "text": "周报一般哪天发？", "why": "发出的邮件里周报的日子不一样"}
         self.assertEqual(mem._card_words(own), ("周报一般哪天发？", "发出的邮件里周报的日子不一样"), "别的应用托记忆问的是内容，照原样")
+
+
+class MailRuleKindsTest(unittest.TestCase):
+    def test_the_add_form_offers_what_the_mail_app_accepts(self):
+        """邮件助手的规则认发件人、域名、主题包含、发件人包含（12-01 起；邮件列表是它自己记的）"""
+        self.assertEqual([k for k, _ in mail.RULE_ADD_KINDS], ["sender", "domain", "subject", "from"])
+        self.assertEqual([w for _, w in mail.RULE_ADD_KINDS], [mail.RULE_KIND[k] for k, _ in mail.RULE_ADD_KINDS])
 
 
 class MailWordsTest(unittest.TestCase):
@@ -1563,13 +1580,42 @@ class MailOldPagesTest(unittest.TestCase):
         self.assertEqual(apppages.alias(Src, "legacy-settings"), "legacy-settings", "核心拼不出来的照旧去它自己的页")
 
 
+class MailRulePreviewTest(unittest.TestCase):
+    @staticmethod
+    def _job(result: dict) -> str:
+        job = {"id": "j1", "kind": "filter_preview", "status": "done", "result": result}
+        msgs = mail.job({"id": "j1"}, lambda u: job)
+        a2ui.build(msgs, page=True)
+        return json.dumps(msgs, ensure_ascii=False)
+
+    def test_no_match_says_no_match_not_that_the_model_is_off(self):
+        """过去一年一封都没命中：邮件助手给 `checked: false`（没东西给模型看），写「不会匹配」，不写模型不可用"""
+        rule = {"id": 3, "kind": "sender", "value": "nobody@example.com", "action": "archive"}
+        way = {"kind": "sender", "value": "nobody@example.com", "count": 0, "judged": 0, "risky": 0, "examples": [],
+               "label": "发件人"}
+        text = self._job({"rule": rule, "ways": [way], "checked": False, "advice": "过去一年会命中 0 封，没有发现不该处理的。"})
+        self.assertIn("此规则在过去一年不会匹配任何邮件", text)
+        self.assertNotIn("本机模型暂时不可用", text)
+        self.assertNotIn("会匹配 0 封", text)
+        self.assertIn("此规则在过去一年不会匹配任何邮件", self._job({"rule": rule, "ways": [], "checked": False}))
+
+    def test_matches_without_the_model_still_say_only_counted(self):
+        """有命中、模型没看：照旧写封数和「仅统计了封数」"""
+        rule = {"id": 3, "kind": "sender", "value": "news@example.com", "action": "archive"}
+        way = {"kind": "sender", "value": "news@example.com", "count": 12, "judged": 0, "risky": 0, "examples": [],
+               "label": "发件人"}
+        text = self._job({"rule": rule, "ways": [way], "checked": False})
+        self.assertIn("此规则在过去一年会匹配 12 封", text)
+        self.assertIn("本机模型暂时不可用，仅统计了封数", text)
+
+
 class ScanDiskRowTest(unittest.TestCase):
     def test_the_status_page_says_how_this_mac_is(self):
-        """原来的「状态」页（负责人 11-17）：硬盘用量带一条进度、没开的安全设置逐项、大文件、病毒库；概览里不重复硬盘"""
+        """原来的「状态」页（负责人 11-17）：硬盘用量带一条进度、大文件；概览里不重复硬盘。扫描只做清理以后（luoke-scan#286）
+        没有安全设置和病毒库这两块"""
         d = {"scanned": {"finished": "2026-11-10T17:00:00+08:00"}, "disk": {"free": 460_800_000_000, "total": 2_000_000_000_000},
-             "attention": {"count": 2, "items": [{"rule": "posture.firewall", "severity": "medium"},
-                                                  {"rule": "malware.eicar", "severity": "high", "urgent": True}]},
-             "largeFiles": {"count": 14, "bytes": 23_070_000_000}, "virusDb": {"version": "27812", "date": "2026-11-09"}}
+             "attention": {"count": 1, "items": [{"rule": "permission.stale-grant", "severity": "low"}]},
+             "largeFiles": {"count": 14, "bytes": 23_070_000_000}}
         msgs = scan.build("status", {}, lambda u: d)
         a2ui.build(msgs, page=True)
         comps = _components(msgs)
@@ -1578,16 +1624,19 @@ class ScanDiskRowTest(unittest.TestCase):
         self.assertIn("可用 460.8 GB", text)
         bar = next(c for c in comps.values() if c["component"] == "ProgressBar")
         self.assertAlmostEqual(bar["value"], 0.7696, places=3)
-        self.assertIn("安全设置 · 1 项未开启", text)
-        self.assertIn("防火墙未开启", text)
-        self.assertNotIn("疑似病毒", text, "不是系统设置的不在这一页")
+        self.assertNotIn("安全设置", text)
+        self.assertNotIn("病毒库", text)
         self.assertIn("14 个，共 23.07 GB", text)
-        self.assertIn("版本 27812 · 2026年11月9日更新", text)
         self.assertIn("状态", [p["title"] for p in scan.PAGES if not p.get("hidden")])
         self.assertNotIn("硬盘", json.dumps(scan.build("overview", {}, lambda u: d), ensure_ascii=False), "概览里不重复")
         empty = json.dumps(scan.build("status", {}, lambda u: {}), ensure_ascii=False)
         self.assertIn("暂时无法读取硬盘用量", empty)
-        self.assertIn("尚未检查", empty)
+        self.assertNotIn("安全设置", empty, "只做清理的扫描（luoke-scan#286）不报安全设置：不写「未发现」也不写「尚未检查」")
+        old = dict(d, attention={"count": 1, "items": [{"rule": "posture.firewall", "severity": "medium"}]},
+                   virusDb={"version": "27812", "date": "2026-11-09"})
+        old = json.dumps(scan.build("status", {}, lambda u: old), ensure_ascii=False)
+        self.assertNotIn("安全设置", old, "0.4 以前的扫描还报安全设置、病毒库，页上也不再列")
+        self.assertNotIn("病毒库", old)
 
     def test_checks_skipped_before_access_was_given_ask_for_a_rescan_not_for_access(self):
         def page(fda):
@@ -1694,8 +1743,8 @@ class ScanDataCardsTest(unittest.TestCase):
         self.assertEqual(scan.result("scan_apply", nothing, "s", False)["text"], "未作改动")
         self.assertEqual(scan.result("scan_restore", {"type": "restored", "back": 3, "left": 1, "before": 2, "notes": [], "round": None},
                                      "s", False)["text"], "已恢复 3 项，1 项未恢复，2 项此前已恢复")
-        ig = scan.result("scan_ignore", {"type": "ignored", "finding": "f", "undo": False, "rule": "apps.unsigned", "name": ""}, "s", True)
-        self.assertEqual(ig["text"], "来源不明的应用不再提醒")
+        ig = scan.result("scan_ignore", {"type": "ignored", "finding": "f", "undo": False, "rule": "permission.stale-grant", "name": ""}, "s", True)
+        self.assertEqual(ig["text"], "已删除应用仍保留权限不再提醒")
         self.assertEqual(_card_words(ig["card"])[1], [("scan_ignore", {"finding_id": "f", "undo": True})])
         self.assertEqual(scan.result("scan_ignore", {"type": "ignored", "finding": "f", "undo": True, "rule": "", "name": "a.com"},
                                      "s", False)["text"], "已撤销，「a.com」会继续提醒")

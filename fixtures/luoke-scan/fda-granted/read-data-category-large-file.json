@@ -30,9 +30,10 @@
                 "facts": {
                   "lastOpened": "2025-09-15"
                 },
-                "finding": "stale.large-file/000000000012",
+                "finding": "stale.large-file/000000000006",
                 "group": "large-file",
-                "key": "i5",
+                "key": "i3",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -44,7 +45,7 @@
                   "~/Downloads/会议录像 2023 全年合集.mov"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000011",
+                "plan": "p-000000000005",
                 "reason": "not-opened",
                 "rebuilds": false,
                 "restorable": true,

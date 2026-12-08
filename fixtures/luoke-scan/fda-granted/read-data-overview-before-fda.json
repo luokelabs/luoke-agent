@@ -8,32 +8,14 @@
           "mimeType": "application/json",
           "text": {
             "attention": {
-              "count": 2,
-              "items": [
-                {
-                  "category": null,
-                  "finding": "posture.filevault",
-                  "path": null,
-                  "reveal": null,
-                  "rule": "posture.filevault",
-                  "severity": "high",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "process.deleted-binary/000000000013",
-                  "path": "~/Applications/Gone.app/Contents/MacOS/gone",
-                  "reveal": "~/Applications/Gone.app/Contents/MacOS/gone",
-                  "rule": "process.deleted-binary",
-                  "severity": "medium",
-                  "urgent": false
-                }
-              ],
+              "count": 0,
+              "items": [],
               "urgent": 0
             },
             "autoCleaned": [],
             "autoclean": false,
             "disk": {
+              "available": 182000000000,
               "free": 182000000000,
               "total": 494000000000
             },
@@ -159,6 +141,7 @@
             },
             "scanning": null,
             "schema": 1,
+            "settings": [],
             "skipped": [
               {
                 "reason": "fda",
@@ -186,21 +169,9 @@
               },
               {
                 "reason": "fda",
-                "rule": "secrets"
-              },
-              {
-                "reason": "fda",
                 "rule": "permission.stale-grant"
-              },
-              {
-                "reason": "fda",
-                "rule": "malware"
               }
-            ],
-            "virusDb": {
-              "date": "2026-10-20",
-              "version": "27000"
-            }
+            ]
           },
           "uri": "data/overview"
         }

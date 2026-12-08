@@ -163,15 +163,15 @@ public final class AgentFeed {
             }
             return ActivityRow(id: id, day: Self.day(at), time: Self.hhmm(at), tool: Self.tool(r["app"]?.string ?? ""),
                                auto: r["outcome"]?.string == "auto", text: r["text"]?.string ?? "",
-                               undoLabel: undo == nil ? nil : (r["undo"]?["label"]?.string ?? "撤销"),
+                               undoLabel: undo == nil ? nil : (r["undo"]?["label"]?.string ?? T("撤销")),
                                undone: r["undone"]?.bool == true, undo: undo, surfaceId: r["surface"]?.string)
         }
     }
 
     /// 「历史」按天分：今天、昨天、几月几日
     static func day(_ d: Date) -> String {
-        if Calendar.current.isDateInToday(d) { return "今天" }
-        if Calendar.current.isDateInYesterday(d) { return "昨天" }
+        if Calendar.current.isDateInToday(d) { return T("今天") }
+        if Calendar.current.isDateInYesterday(d) { return T("昨天") }
         let f = DateFormatter()
         f.locale = Locale(identifier: "zh_CN")
         f.dateFormat = "M月d日"
@@ -194,7 +194,7 @@ public final class AgentFeed {
         }
         if let t = o["brief_time"]?.string { model.briefTime = t }
         if let q = o["quiet"] {
-            if let s = q["start"]?.string, let e = q["end"]?.string { model.quietHours = "\(s) – \(e)" } else { model.quietHours = "关" }
+            if let s = q["start"]?.string, let e = q["end"]?.string { model.quietHours = "\(s) – \(e)" } else { model.quietHours = T("关") }
         }
         if let p = o["paused_until"] { model.setPausedFromAgent(Self.date(p).map(Self.hhmm)) }
         if let ks = o["kinds"]?.array {
@@ -260,12 +260,12 @@ public final class AgentFeed {
             }
             out.surface = fresh
         } else if status == 200 {
-            out.error = "此页无法显示"
+            out.error = T("此页无法显示")
         } else if status == 0 {
-            out.error = "\(WindowModel.offlineShort)，无法打开此页"
+            out.error = T("\(WindowModel.offlineShort)，无法打开此页")
             out.offline = true
         } else {
-            out.error = v?["error"]?.string ?? "此页暂时无法读取"
+            out.error = v?["error"]?.string ?? T("此页暂时无法读取")
         }
         model.setReachable(status != 0)
         if out.surface == nil, model.agentPages[key]?.surface != nil, status == 0 { return }   // 断了：先留着上次的
@@ -306,8 +306,8 @@ public final class AgentFeed {
             out.partial = (v?["partial"]?.array ?? []).compactMap { $0["text"]?.string }.filter { !$0.isEmpty }
             out.note = v?["text"]?.string
         } else {
-            let q = model.searchQuery.isEmpty ? "" : "「\(model.searchQuery)」"
-            out.note = status == 0 ? "\(WindowModel.offlineShort)，无法搜索\(q)" : (v?["error"]?.string ?? "搜索\(q)失败")
+            let q = model.searchQuery.isEmpty ? "" : T("「\(model.searchQuery)」")
+            out.note = status == 0 ? T("\(WindowModel.offlineShort)，无法搜索\(q)") : (v?["error"]?.string ?? T("搜索\(q)失败"))
             out.retry = true
         }
         model.searching = false
@@ -426,11 +426,11 @@ public final class AgentFeed {
     /// 今天的写时刻，别的日子写几月几日
     static func display(_ d: Date) -> String {
         if Calendar.current.isDateInToday(d) { return hhmm(d) }
-        if Calendar.current.isDateInYesterday(d) { return "昨天 " + hhmm(d) }
+        if Calendar.current.isDateInYesterday(d) { return T("昨天 ") + hhmm(d) }
         let f = DateFormatter()
         f.locale = Locale(identifier: "zh_CN")
         // 工具给的时间可能是往年的（例如很早收到的信）：不是今年的带上年份
-        f.dateFormat = Calendar.current.isDate(d, equalTo: Date(), toGranularity: .year) ? "M月d日" : "yyyy年M月d日"
+        f.dateFormat = Calendar.current.isDate(d, equalTo: Date(), toGranularity: .year) ? T("M月d日") : T("yyyy年M月d日")
         return f.string(from: d)
     }
 
@@ -614,7 +614,7 @@ public final class AgentConnection: WindowBackend {
         guard var q = tapQueue[sid], !q.isEmpty else { return }
         guard let s = model.agentPages[sid]?.surface else {
             dropQueue(sid)
-            model.show("页面无法读取，\(q.count) 项操作未执行")
+            model.show(T("页面无法读取，\(q.count) 项操作未执行"))
             return
         }
         var skipped = 0
@@ -628,7 +628,7 @@ public final class AgentConnection: WindowBackend {
         q = zip(q, ids).filter { $0.1 != nil }.map(\.0)
         tapQueue[sid] = q.isEmpty ? nil : q
         s.queued = Set(ids.compactMap { $0 })
-        if skipped > 0 { model.show("\(skipped) 项操作的对象已变化，未执行") }
+        if skipped > 0 { model.show(T("\(skipped) 项操作的对象已变化，未执行")) }
         if let (id, ctx) = next { action(surfaceId: sid, componentId: id, context: ctx) }
     }
 
@@ -647,12 +647,12 @@ public final class AgentConnection: WindowBackend {
         if let w = NSApp.keyWindow ?? NSApp.mainWindow, w.isVisible {
             panel.beginSheetModal(for: w) { [weak self] r in
                 guard r == .OK, !AgentConnection.write(text, to: panel.url) else { return }
-                MainActor.assumeIsolated { self?.model.show("保存失败") }
+                MainActor.assumeIsolated { self?.model.show(T("保存失败")) }
             }
         } else {
             panel.begin { [weak self] r in
                 guard r == .OK, !AgentConnection.write(text, to: panel.url) else { return }
-                MainActor.assumeIsolated { self?.model.show("保存失败") }
+                MainActor.assumeIsolated { self?.model.show(T("保存失败")) }
             }
         }
     }
@@ -712,7 +712,7 @@ public final class AgentConnection: WindowBackend {
             guard let self else { return }
             let v = try? JSONValue.parse(body)
             if status != 200 || v?["error"]?.bool == true {
-                self.model.show(status == 0 ? WindowModel.offlineFailed : (v?["text"]?.string ?? "打开失败"))
+                self.model.show(status == 0 ? WindowModel.offlineFailed : (v?["text"]?.string ?? T("打开失败")))
             }
         }
     }
@@ -724,7 +724,7 @@ public final class AgentConnection: WindowBackend {
             if status == 200, let v {
                 self.feed.applySettings(v)
             } else {
-                self.model.show(status == 0 ? WindowModel.offlineFailed : (v?["error"]?.string ?? "修改失败"))
+                self.model.show(status == 0 ? WindowModel.offlineFailed : (v?["error"]?.string ?? T("修改失败")))
                 self.reloadSettings()       // 改回核心里现在的值
             }
         }
@@ -801,7 +801,7 @@ public final class AgentConnection: WindowBackend {
         send("POST", "/open", JSONValue.object(b).serialized()) { [weak self] status, body in
             guard let self else { return }
             let (text, error) = Self.answer(status, body)
-            if !text.isEmpty { self.model.show(text) } else if error { self.model.show("打开失败") }
+            if !text.isEmpty { self.model.show(text) } else if error { self.model.show(T("打开失败")) }
         }
     }
 

@@ -7,8 +7,8 @@
         {
           "mimeType": "application/json",
           "text": {
-            "count": 6,
-            "text": "6 项等你处理"
+            "count": 4,
+            "text": "4 项等你处理"
           },
           "uri": "summary"
         }

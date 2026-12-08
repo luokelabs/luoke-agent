@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 1006,
+    "id": 1007,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -37,9 +37,10 @@
                   "lastChanged": "2026-08-21",
                   "places": 4
                 },
-                "finding": "leftover.app-data/000000000012",
+                "finding": "leftover.app-data/000000000007",
                 "group": "app-data",
-                "key": "i5",
+                "key": "i12",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -54,7 +55,7 @@
                   "~/Library/Group Containers/ABCDE12345.io.example.removed"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "app-removed",
                 "rebuilds": false,
                 "restorable": true,
@@ -73,7 +74,8 @@
                 },
                 "finding": "leftover.app-data/000000000015",
                 "group": "app-data",
-                "key": "i6",
+                "key": "i13",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -85,7 +87,7 @@
                   "~/Library/Caches/io.example.stillused"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "app-removed",
                 "rebuilds": false,
                 "restorable": true,
@@ -112,7 +114,7 @@
     }
   },
   "request": {
-    "id": 1006,
+    "id": 1007,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

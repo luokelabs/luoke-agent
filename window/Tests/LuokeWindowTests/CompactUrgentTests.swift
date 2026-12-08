@@ -9,13 +9,13 @@ import XCTest
 /// 选择框在真窗口里和截图是同一个框（#65）
 @MainActor
 final class CompactUrgentTests: XCTestCase {
-    /// #54 的回放（合成的）：邮件助手录的那张可疑邮件复制 200 份、每份一句不同的副标题，扫描报毒的 2 件，别的应用 3 件。
+    /// #54 的回放（合成的）：邮件助手录的那张可疑邮件复制 200 份、每份一句不同的副标题，别的应用 3 件（扫描只做清理，没有急事）。
     /// `decide`：邮件助手要你决定的那张复制几份（#51 的 stress-brief-many）
     static func replay(decide: Int = 0) -> WindowModel {
         let m = Sample.model()
         let feed = AgentFeed(model: m)
         var events = Sample.agentEvents(scan: ToolSample.fullScan, mail: ToolSample.defaultMail, memory: false, extras: false)
-        events = StressSample.urgentFlood(events, app: "luoke-mail", times: StressSample.urgentReplay - 5, subtitle: StressSample.mailSubtitle)
+        events = StressSample.urgentFlood(events, app: "luoke-mail", times: StressSample.urgentReplay - 3, subtitle: StressSample.mailSubtitle)
         if decide > 0 { events = StressSample.decideFlood(events, app: "luoke-mail", times: decide) }
         for (e, d) in events { feed.handle(e, d) }
         m.urgent += [
@@ -37,7 +37,7 @@ final class CompactUrgentTests: XCTestCase {
         XCTAssertEqual(shown.stacks.reduce(0) { $0 + $1.count } + shown.more, m.urgent.count, "其余的都算进「还有 N 件急事」")
         XCTAssertGreaterThan(shown.more, 0)
         let mail = shown.stacks.first { $0.count > 1 }
-        XCTAssertEqual(mail?.count, StressSample.urgentReplay - 5, "200 封可疑邮件叠成一行")
+        XCTAssertEqual(mail?.count, StressSample.urgentReplay - 3, "200 封可疑邮件叠成一行")
         let all = TodayPage.visibleUrgent(m.urgent, all: true)
         XCTAssertEqual(all.more, 0, "点了「还有 N 件急事」：都列出来")
     }

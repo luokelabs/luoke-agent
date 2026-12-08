@@ -31,9 +31,10 @@
                   "lastCommit": "2025-09-15",
                   "repos": 1
                 },
-                "finding": "stale.project/000000000077",
+                "finding": "stale.project/000000000061",
                 "group": "project",
-                "key": "i64",
+                "key": "i57",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",
@@ -45,7 +46,7 @@
                   "~/Projects/old-pushed"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "pushed",
                 "rebuilds": false,
                 "restorable": true,

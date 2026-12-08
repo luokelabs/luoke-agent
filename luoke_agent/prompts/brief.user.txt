@@ -3,4 +3,6 @@
 今天的事：
 {{matters}}
 
-{{counts}}
+{{counts}}{{#en}}
+
+The user reads English. Write text in English: one paragraph on one line, at most 220 characters, no bullet points. In the list, [Urgent] is 急事, [Done] is 已自动处理 and [Waiting] is 待确认; the last line gives how many of each. Names of people, organizations and apps stay as written in the item; everything else in English. All the rules above still apply: urgent first, numbers only as given, no mention of AI or models, no "I noticed", "I found that" or "according to my records".{{/en}}

@@ -15,9 +15,7 @@
       "用户打开了完全磁盘访问：去掉 --no-full-disk-access，TCC 的数据库改回能读"
     ],
     "fixture": [
-      "blackbox/fx.py 造的假目录：blackbox/cases/base.py 的 `build`（照单元测试的 Fixture.build 摆），fakes.json 是 `fx.standard_fakes`（和单元测试的 Fixture.Fakes.standard 一样），另加一块 494 GB、还剩 182 GB 的硬盘",
-      "luoke-scan update --data $FIXTURE/data --tool-dir $FIXTURE/tools --force（假的 freshclam，daily 27000，库文件的时间 2026-10-20T01:00:00Z）",
-      "luoke-scan update --data $FIXTURE/data --tool-dir $FIXTURE/tools --force（假的 freshclam，daily 27000，库文件的时间 2026-10-20T01:00:00Z）"
+      "blackbox/fx.py 造的假目录：blackbox/cases/base.py 的 `build`（照单元测试的 Fixture.build 摆），fakes.json 是 `fx.standard_fakes`（和单元测试的 Fixture.Fakes.standard 一样），另加一块 494 GB、还剩 182 GB 的硬盘"
     ],
     "mcp": "luoke-scan mcp --fixture $FIXTURE --clock <那一步的时钟>：一个请求一个进程，标准输入一条 JSON-RPC，标准输出是答复",
     "tz": "Asia/Shanghai",
@@ -175,13 +173,13 @@
     },
     {
       "clock": "2026-10-20T14:00:00Z",
-      "do": "读一类的详情 data/category?id=malware",
-      "file": "read-data-category-malware.json"
+      "do": "读占地方最多的文件夹 data/usage",
+      "file": "read-data-usage.json"
     },
     {
       "clock": "2026-10-20T14:00:00Z",
-      "do": "读占地方最多的文件夹 data/usage",
-      "file": "read-data-usage.json"
+      "do": "读一项发现的详情 data/finding?id=<发现>",
+      "file": "read-data-finding.json"
     }
   ],
   "title": "允许了完全磁盘访问以后再查一轮",

@@ -1,5 +1,5 @@
 {
- "_about": "scripts/window_samples.py 用 fixtures/luoke-scan/crowded（luoke-scan 0cf95e4792de）接上真核心生成的，不要手改",
+ "_about": "scripts/window_samples.py 用 fixtures/luoke-scan/crowded（luoke-scan c693deeee1ae）接上真核心生成的，不要手改",
  "app": "luoke-scan",
  "apps": {
   "apps": [
@@ -50,8 +50,8 @@
     ],
     "running": true,
     "summary": {
-     "count": 73,
-     "text": "2 项需尽快处理，可释放 753.2 MB，8 项待查看"
+     "count": 60,
+     "text": "可释放 622 MB，2 项待查看"
     },
     "ui": null
    }
@@ -74,215 +74,7 @@
    {
     "createSurface": {
      "catalogId": "ai.luoke/a2ui/agent/1",
-     "surfaceId": "luoke-scan/security-000000000001"
-    },
-    "version": "v0.9"
-   }
-  ],
-  [
-   "a2ui",
-   {
-    "updateComponents": {
-     "components": [
-      {
-       "children": [
-        "h1",
-        "t2",
-        "r3"
-       ],
-       "component": "Column",
-       "id": "root"
-      },
-      {
-       "component": "Text",
-       "id": "h1",
-       "text": "下载中的「eicar-test.com」疑似病毒",
-       "variant": "h4"
-      },
-      {
-       "component": "Text",
-       "id": "t2",
-       "text": "病毒库已识别此文件，建议移到废纸篓，请勿打开"
-      },
-      {
-       "action": {
-        "event": {
-         "context": {
-          "choices": {
-           "i0": [
-            "trash"
-           ]
-          },
-          "plan_id": "p-000000000002"
-         },
-         "name": "scan_apply"
-        }
-       },
-       "child": "b4-row",
-       "component": "Button",
-       "id": "b4",
-       "variant": "primary"
-      },
-      {
-       "component": "Icon",
-       "id": "b4-icon",
-       "name": "trash"
-      },
-      {
-       "component": "Text",
-       "id": "b4-text",
-       "text": "移到废纸篓"
-      },
-      {
-       "children": [
-        "b4-icon",
-        "b4-text"
-       ],
-       "component": "Row",
-       "id": "b4-row"
-      },
-      {
-       "action": {
-        "event": {
-         "context": {
-          "finding_id": "malware.clamav/000000000003"
-         },
-         "name": "scan_ignore"
-        }
-       },
-       "child": "b5-text",
-       "component": "Button",
-       "id": "b5"
-      },
-      {
-       "component": "Text",
-       "id": "b5-text",
-       "text": "标为误报"
-      },
-      {
-       "children": [
-        "b4",
-        "b5"
-       ],
-       "component": "Row",
-       "id": "r3"
-      }
-     ],
-     "surfaceId": "luoke-scan/security-000000000001"
-    },
-    "version": "v0.9"
-   }
-  ],
-  [
-   "a2ui",
-   {
-    "createSurface": {
-     "catalogId": "ai.luoke/a2ui/agent/1",
-     "surfaceId": "luoke-scan/security-000000000004"
-    },
-    "version": "v0.9"
-   }
-  ],
-  [
-   "a2ui",
-   {
-    "updateComponents": {
-     "components": [
-      {
-       "children": [
-        "h1",
-        "t2",
-        "r3"
-       ],
-       "component": "Column",
-       "id": "root"
-      },
-      {
-       "component": "Text",
-       "id": "h1",
-       "text": "下载中的「update.scpt」疑似病毒",
-       "variant": "h4"
-      },
-      {
-       "component": "Text",
-       "id": "t2",
-       "text": "病毒库已识别此文件，建议移到废纸篓，请勿打开"
-      },
-      {
-       "action": {
-        "event": {
-         "context": {
-          "choices": {
-           "i0": [
-            "trash"
-           ]
-          },
-          "plan_id": "p-000000000005"
-         },
-         "name": "scan_apply"
-        }
-       },
-       "child": "b4-row",
-       "component": "Button",
-       "id": "b4",
-       "variant": "primary"
-      },
-      {
-       "component": "Icon",
-       "id": "b4-icon",
-       "name": "trash"
-      },
-      {
-       "component": "Text",
-       "id": "b4-text",
-       "text": "移到废纸篓"
-      },
-      {
-       "children": [
-        "b4-icon",
-        "b4-text"
-       ],
-       "component": "Row",
-       "id": "b4-row"
-      },
-      {
-       "action": {
-        "event": {
-         "context": {
-          "finding_id": "malware.yara.luoke_fake_password_dialog/000000000006"
-         },
-         "name": "scan_ignore"
-        }
-       },
-       "child": "b5-text",
-       "component": "Button",
-       "id": "b5"
-      },
-      {
-       "component": "Text",
-       "id": "b5-text",
-       "text": "标为误报"
-      },
-      {
-       "children": [
-        "b4",
-        "b5"
-       ],
-       "component": "Row",
-       "id": "r3"
-      }
-     ],
-     "surfaceId": "luoke-scan/security-000000000004"
-    },
-    "version": "v0.9"
-   }
-  ],
-  [
-   "a2ui",
-   {
-    "createSurface": {
-     "catalogId": "ai.luoke/a2ui/agent/1",
-     "surfaceId": "luoke-scan/round-000000000007"
+     "surfaceId": "luoke-scan/round-000000000001"
     },
     "version": "v0.9"
    }
@@ -318,29 +110,29 @@
         "event": {
          "context": {
           "choices": {
-           "i10": [
+           "i2": [
             "remove"
            ],
-           "i11": [
+           "i3": [
             "remove"
            ],
-           "i12": [
+           "i4": [
             "remove"
            ],
-           "i13": [
+           "i5": [
             "remove"
            ],
-           "i14": [
+           "i6": [
             "remove"
            ],
-           "i15": [
+           "i7": [
             "remove"
            ],
-           "i9": [
+           "i8": [
             "remove"
            ]
           },
-          "plan_id": "p-000000000008"
+          "plan_id": "p-000000000002"
          },
          "name": "scan_apply"
         }
@@ -401,7 +193,7 @@
        "id": "r3"
       }
      ],
-     "surfaceId": "luoke-scan/round-000000000007"
+     "surfaceId": "luoke-scan/round-000000000001"
     },
     "version": "v0.9"
    }
@@ -416,38 +208,20 @@
     "cards": [
      {
       "app": "luoke-scan",
-      "id": "luoke-scan/security-000000000001",
-      "kind": "security",
-      "section": "urgent",
-      "time": "2026-10-20T20:00:00+08:00",
-      "title": "下载中的「eicar-test.com」疑似病毒"
-     },
-     {
-      "app": "luoke-scan",
-      "id": "luoke-scan/security-000000000004",
-      "kind": "security",
-      "section": "urgent",
-      "time": "2026-10-20T20:00:00+08:00",
-      "title": "下载中的「update.scpt」疑似病毒"
-     },
-     {
-      "app": "luoke-scan",
-      "id": "luoke-scan/round-000000000007",
+      "id": "luoke-scan/round-000000000001",
       "kind": "findings",
       "section": "later",
       "time": "2026-10-20T20:00:00+08:00",
       "title": "可释放 622 MB，另有项目待处理"
      }
     ],
-    "dot": true,
+    "dot": false,
     "hello": null,
     "notice_rows": [],
     "notices": [],
-    "open": 3,
+    "open": 1,
     "order": [
-     "luoke-scan/security-000000000001",
-     "luoke-scan/security-000000000004",
-     "luoke-scan/round-000000000007"
+     "luoke-scan/round-000000000001"
     ],
     "paused_until": null
    }
@@ -503,40 +277,30 @@
       "components": [
        {
         "children": [
+         "r7",
          "r10",
-         "r13",
-         "d14",
-         "r18",
-         "d19",
-         "t20",
-         "r24",
-         "r28",
-         "r32",
-         "r36",
-         "r40",
-         "r44",
-         "r48",
-         "r52",
+         "d11",
+         "r15",
+         "d16",
+         "t17",
+         "r21",
+         "r25",
+         "r29",
+         "r33",
+         "r37",
+         "r41",
+         "r45",
+         "r49",
+         "t50",
+         "d51",
+         "t52",
          "t53",
-         "d54",
-         "t55",
+         "t54",
+         "d55",
          "t56",
-         "t57",
-         "d58",
-         "t59",
+         "r59",
          "r62",
-         "r65",
-         "t66",
-         "d67",
-         "t68",
-         "r72",
-         "r76",
-         "r80",
-         "r84",
-         "r88",
-         "r92",
-         "t93",
-         "t94"
+         "t63"
         ],
         "component": "Column",
         "id": "root"
@@ -582,38 +346,17 @@
         "id": "s4"
        },
        {
-        "component": "Text",
-        "id": "t8",
-        "text": "安全设置（1 项没查成）",
-        "variant": "caption"
-       },
-       {
-        "component": "Text",
-        "id": "t9",
-        "text": "1 项没开启",
-        "variant": "h3"
-       },
-       {
-        "children": [
-         "t8",
-         "t9"
-        ],
-        "component": "Column",
-        "id": "s7"
-       },
-       {
         "children": [
          "s1",
-         "s4",
-         "s7"
+         "s4"
         ],
         "component": "Row",
-        "id": "r10",
+        "id": "r7",
         "justify": "spaceEvenly"
        },
        {
         "component": "Text",
-        "id": "n11",
+        "id": "n8",
         "text": "上次扫描：10月20日 20:00",
         "variant": "caption"
        },
@@ -624,318 +367,338 @@
           "name": "scan_now"
          }
         },
-        "child": "b12-text",
+        "child": "b9-text",
         "component": "Button",
-        "id": "b12"
+        "id": "b9"
        },
        {
         "component": "Text",
-        "id": "b12-text",
+        "id": "b9-text",
         "text": "现在查一下"
        },
        {
         "children": [
-         "n11",
-         "b12"
+         "n8",
+         "b9"
         ],
         "component": "Row",
-        "id": "r13"
+        "id": "r10"
        },
        {
         "component": "Divider",
-        "id": "d14"
+        "id": "d11"
        },
        {
         "component": "Text",
-        "id": "t15",
+        "id": "t12",
         "text": "硬盘"
        },
        {
         "component": "Text",
-        "id": "t16",
+        "id": "t13",
         "text": "用了 312.0 GB，一共 494.0 GB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p17",
+        "id": "p14",
         "value": 0.631578947368421
        },
        {
         "children": [
-         "t15",
-         "t16",
-         "p17"
+         "t12",
+         "t13",
+         "p14"
         ],
         "component": "Row",
-        "id": "r18",
+        "id": "r15",
         "justify": "spaceBetween"
        },
        {
         "component": "Divider",
-        "id": "d19"
+        "id": "d16"
        },
        {
         "component": "Text",
-        "id": "t20",
+        "id": "t17",
         "text": "占地方最多的文件夹",
         "variant": "caption"
        },
        {
         "component": "Text",
-        "id": "t21",
+        "id": "t18",
         "text": "开发工具的缓存"
        },
        {
         "component": "Text",
-        "id": "t22",
+        "id": "t19",
         "text": "337.6 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p23",
-        "value": 0.36825481918291675
+        "id": "p20",
+        "value": 0.368259754648368
        },
        {
         "children": [
-         "t21",
-         "t22",
-         "p23"
+         "t18",
+         "t19",
+         "p20"
         ],
         "component": "Row",
-        "id": "r24",
+        "id": "r21",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t25",
+        "id": "t22",
         "text": "临时文件"
        },
        {
         "component": "Text",
-        "id": "t26",
+        "id": "t23",
         "text": "262.2 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p27",
-        "value": 0.28592552882574995
+        "id": "p24",
+        "value": 0.28592936088848386
        },
        {
         "children": [
-         "t25",
-         "t26",
-         "p27"
+         "t22",
+         "t23",
+         "p24"
         ],
         "component": "Row",
-        "id": "r28",
+        "id": "r25",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t29",
+        "id": "t26",
         "text": "下载"
        },
        {
         "component": "Text",
-        "id": "t30",
+        "id": "t27",
         "text": "229.8 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p31",
-        "value": 0.25065112019477764
+        "id": "p28",
+        "value": 0.2506410771883739
        },
        {
         "children": [
-         "t29",
-         "t30",
-         "p31"
+         "t26",
+         "t27",
+         "p28"
         ],
         "component": "Row",
-        "id": "r32",
+        "id": "r29",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t33",
+        "id": "t30",
         "text": "composer 的缓存"
        },
        {
         "component": "Text",
-        "id": "t34",
+        "id": "t31",
         "text": "54.5 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p35",
-        "value": 0.05946972235252072
+        "id": "p32",
+        "value": 0.059470519384208505
        },
        {
         "children": [
-         "t33",
-         "t34",
-         "p35"
+         "t30",
+         "t31",
+         "p32"
         ],
         "component": "Row",
-        "id": "r36",
+        "id": "r33",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t37",
+        "id": "t34",
         "text": "文稿"
        },
        {
         "component": "Text",
-        "id": "t38",
+        "id": "t35",
         "text": "14.7 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p39",
-        "value": 0.016011079094909425
+        "id": "p36",
+        "value": 0.016011293680363827
        },
        {
         "children": [
-         "t37",
-         "t38",
-         "p39"
+         "t34",
+         "t35",
+         "p36"
         ],
         "component": "Row",
-        "id": "r40",
+        "id": "r37",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t41",
+        "id": "t38",
         "text": "已经删掉的应用留下的数据（5 个应用）"
        },
        {
         "component": "Text",
-        "id": "t42",
+        "id": "t39",
         "text": "11.5 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p43",
-        "value": 0.01258013357457169
+        "id": "p40",
+        "value": 0.012580302177428723
        },
        {
         "children": [
-         "t41",
-         "t42",
-         "p43"
+         "t38",
+         "t39",
+         "p40"
         ],
         "component": "Row",
-        "id": "r44",
+        "id": "r41",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t45",
+        "id": "t42",
         "text": "Projects"
        },
        {
         "component": "Text",
-        "id": "t46",
+        "id": "t43",
         "text": "3.4 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p47",
-        "value": 0.003676651254216087
+        "id": "p44",
+        "value": 0.003676700529838011
        },
        {
         "children": [
-         "t45",
-         "t46",
-         "p47"
+         "t42",
+         "t43",
+         "p44"
         ],
         "component": "Row",
-        "id": "r48",
+        "id": "r45",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t49",
+        "id": "t46",
         "text": "几个应用共用的数据"
        },
        {
         "component": "Text",
-        "id": "t50",
+        "id": "t47",
         "text": "3.1 MB",
         "variant": "caption"
        },
        {
         "component": "ProgressBar",
-        "id": "p51",
-        "value": 0.0034309455203377338
+        "id": "p48",
+        "value": 0.003430991502935106
        },
        {
         "children": [
-         "t49",
-         "t50",
-         "p51"
+         "t46",
+         "t47",
+         "p48"
         ],
         "component": "Row",
-        "id": "r52",
+        "id": "r49",
         "justify": "spaceBetween"
        },
        {
         "component": "Text",
-        "id": "t53",
+        "id": "t50",
         "text": "这些加起来约 916 MB。其余是没列出来的小文件夹，以及系统和应用本身。",
         "variant": "caption"
        },
        {
         "component": "Divider",
-        "id": "d54"
+        "id": "d51"
        },
        {
         "component": "Text",
-        "id": "t55",
+        "id": "t52",
         "text": "一年多没打开过的大文件",
         "variant": "caption"
        },
        {
         "component": "Text",
-        "id": "t56",
+        "id": "t53",
         "text": "1 MB 以上算大文件，按大小排",
         "variant": "caption"
        },
        {
         "component": "Text",
-        "id": "t57",
+        "id": "t54",
         "text": "没找到一年多没打开过的大文件。",
         "variant": "caption"
        },
        {
         "component": "Divider",
-        "id": "d58"
+        "id": "d55"
        },
        {
         "component": "Text",
-        "id": "t59",
+        "id": "t56",
         "text": "权限",
         "variant": "caption"
        },
        {
         "component": "Text",
-        "id": "t60",
+        "id": "t57",
         "text": "完全磁盘访问"
        },
        {
         "component": "Text",
-        "id": "t61",
+        "id": "t58",
         "text": "已允许",
+        "variant": "caption"
+       },
+       {
+        "children": [
+         "t57",
+         "t58"
+        ],
+        "component": "Row",
+        "id": "r59",
+        "justify": "spaceBetween"
+       },
+       {
+        "component": "Text",
+        "id": "t60",
+        "text": "已经删掉的应用还拿着权限"
+       },
+       {
+        "component": "Text",
+        "id": "t61",
+        "text": "2 个",
         "variant": "caption"
        },
        {
@@ -950,203 +713,7 @@
        {
         "component": "Text",
         "id": "t63",
-        "text": "已经删掉的应用还拿着权限"
-       },
-       {
-        "component": "Text",
-        "id": "t64",
-        "text": "2 个",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t63",
-         "t64"
-        ],
-        "component": "Row",
-        "id": "r65",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t66",
         "text": "要收回，去「概览」看。",
-        "variant": "caption"
-       },
-       {
-        "component": "Divider",
-        "id": "d67"
-       },
-       {
-        "component": "Text",
-        "id": "t68",
-        "text": "安全设置",
-        "variant": "caption"
-       },
-       {
-        "component": "Text",
-        "id": "t69",
-        "text": "硬盘加密（文件保险箱）"
-       },
-       {
-        "component": "Icon",
-        "id": "i70",
-        "name": "warning"
-       },
-       {
-        "component": "Text",
-        "id": "t71",
-        "text": "没开启"
-       },
-       {
-        "children": [
-         "t69",
-         "t71",
-         "i70"
-        ],
-        "component": "Row",
-        "id": "r72",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t73",
-        "text": "只打开来路清楚的应用"
-       },
-       {
-        "component": "Icon",
-        "id": "i74",
-        "name": "question"
-       },
-       {
-        "component": "Text",
-        "id": "t75",
-        "text": "没查成"
-       },
-       {
-        "children": [
-         "t73",
-         "t75",
-         "i74"
-        ],
-        "component": "Row",
-        "id": "r76",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t77",
-        "text": "防火墙"
-       },
-       {
-        "component": "Icon",
-        "id": "i78",
-        "name": "check"
-       },
-       {
-        "component": "Text",
-        "id": "t79",
-        "text": "已开启",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t77",
-         "t79",
-         "i78"
-        ],
-        "component": "Row",
-        "id": "r80",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t81",
-        "text": "系统完整性保护"
-       },
-       {
-        "component": "Icon",
-        "id": "i82",
-        "name": "check"
-       },
-       {
-        "component": "Text",
-        "id": "t83",
-        "text": "已开启",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t81",
-         "t83",
-         "i82"
-        ],
-        "component": "Row",
-        "id": "r84",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t85",
-        "text": "锁屏要密码"
-       },
-       {
-        "component": "Icon",
-        "id": "i86",
-        "name": "check"
-       },
-       {
-        "component": "Text",
-        "id": "t87",
-        "text": "已开启",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t85",
-         "t87",
-         "i86"
-        ],
-        "component": "Row",
-        "id": "r88",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t89",
-        "text": "自动检查系统更新"
-       },
-       {
-        "component": "Icon",
-        "id": "i90",
-        "name": "check"
-       },
-       {
-        "component": "Text",
-        "id": "t91",
-        "text": "已开启",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t89",
-         "t91",
-         "i90"
-        ],
-        "component": "Row",
-        "id": "r92",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t93",
-        "text": "没开启的怎么打开，在「概览」的「要你看看的」里有写。",
-        "variant": "caption"
-       },
-       {
-        "component": "Text",
-        "id": "t94",
-        "text": "没查成的，下次扫描或点上面的「现在查一下」时会再查。",
         "variant": "caption"
        }
       ],
@@ -1170,13 +737,13 @@
       "components": [
        {
         "children": [
-         "l122",
-         "t123",
-         "l124",
-         "t125",
-         "l167",
-         "t168",
-         "l178"
+         "l39",
+         "t40",
+         "l41",
+         "t42",
+         "l83",
+         "t84",
+         "l94"
         ],
         "component": "Column",
         "id": "root"
@@ -1214,7 +781,7 @@
        {
         "component": "Text",
         "id": "t2",
-        "text": "10 项安全问题建议处理，可释放 753.2 MB",
+        "text": "2 项建议处理，可释放 622 MB",
         "variant": "strong"
        },
        {
@@ -1250,275 +817,241 @@
        {
         "component": "Text",
         "id": "t7",
-        "text": "疑似病毒文件",
+        "text": "已删除应用仍保留权限",
         "variant": "strong"
        },
        {
         "component": "Text",
         "id": "t8",
-        "text": "需尽快处理 · 病毒库已识别此文件，打开后可能损害这台 Mac",
+        "text": "中风险 · 应用已删除，授予它的权限仍然有效；同名程序可沿用这些权限",
         "variant": "caption"
        },
        {
-        "component": "Text",
-        "id": "t9",
-        "text": "~/Downloads/eicar-test.com",
-        "variant": "caption"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "malware.clamav/000000000003"
-          },
-          "name": "scan_reveal"
-         }
-        },
-        "child": "b10-row",
-        "component": "Button",
-        "id": "b10",
-        "variant": "borderless"
-       },
-       {
         "component": "Icon",
-        "id": "b10-icon",
-        "name": "folder"
-       },
-       {
-        "component": "Text",
-        "id": "b10-text",
-        "text": "在访达中显示"
-       },
-       {
-        "children": [
-         "b10-icon",
-         "b10-text"
-        ],
-        "component": "Row",
-        "id": "b10-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "malware.clamav/000000000003"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b11-row",
-        "component": "Button",
-        "id": "b11",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b11-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b11-text",
-        "text": "标为误报"
-       },
-       {
-        "children": [
-         "b11-icon",
-         "b11-text"
-        ],
-        "component": "Row",
-        "id": "b11-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "args": {
-            "id": "malware"
-           },
-           "page": "category"
-          },
-          "name": "agent.open_page"
-         }
-        },
-        "child": "b12-text",
-        "component": "Button",
-        "id": "b12"
-       },
-       {
-        "component": "Text",
-        "id": "b12-text",
-        "text": "查看并处理"
-       },
-       {
-        "component": "Icon",
-        "id": "i13",
-        "name": "shield-alert"
+        "id": "i9",
+        "name": "triangle-alert"
        },
        {
         "children": [
          "t7",
-         "t8",
-         "t9"
+         "t8"
         ],
         "component": "Column",
-        "id": "c14"
+        "id": "c10"
        },
        {
         "children": [
-         "i13",
-         "c14"
+         "i9",
+         "c10"
         ],
         "component": "Row",
-        "id": "r15"
+        "id": "r11"
+       },
+       {
+        "component": "Text",
+        "id": "t12",
+        "text": "2 项",
+        "variant": "badge"
        },
        {
         "children": [
-         "b10",
-         "b11",
-         "b12"
+         "r11",
+         "t12"
         ],
         "component": "Row",
-        "id": "r16"
-       },
-       {
-        "children": [
-         "r15",
-         "r16"
-        ],
-        "component": "Row",
-        "id": "r17",
-        "justify": "spaceBetween",
-        "open": "b12"
-       },
-       {
-        "component": "Text",
-        "id": "t18",
-        "text": "疑似病毒文件",
-        "variant": "strong"
-       },
-       {
-        "component": "Text",
-        "id": "t19",
-        "text": "需尽快处理 · 文件内容与已知恶意程序的特征一致，打开后可能窃取密码或文件",
-        "variant": "caption"
-       },
-       {
-        "component": "Text",
-        "id": "t20",
-        "text": "~/Downloads/update.scpt",
-        "variant": "caption"
+        "id": "r13",
+        "justify": "spaceBetween"
        },
        {
         "action": {
          "event": {
           "context": {
-           "finding_id": "malware.yara.luoke_fake_password_dialog/000000000006"
+           "grant": "录屏"
+          },
+          "name": "scan_open_settings"
+         }
+        },
+        "child": "b14-text",
+        "component": "Button",
+        "id": "b14"
+       },
+       {
+        "component": "Text",
+        "id": "b14-text",
+        "text": "打开「录屏」"
+       },
+       {
+        "action": {
+         "event": {
+          "context": {
+           "finding_id": "permission.stale-grant/000000000003"
           },
           "name": "scan_reveal"
          }
         },
-        "child": "b21-row",
+        "child": "b15-row",
         "component": "Button",
-        "id": "b21",
+        "id": "b15",
         "variant": "borderless"
        },
        {
         "component": "Icon",
-        "id": "b21-icon",
+        "id": "b15-icon",
         "name": "folder"
        },
        {
         "component": "Text",
-        "id": "b21-text",
+        "id": "b15-text",
         "text": "在访达中显示"
        },
        {
         "children": [
-         "b21-icon",
-         "b21-text"
+         "b15-icon",
+         "b15-text"
         ],
         "component": "Row",
-        "id": "b21-row"
+        "id": "b15-row"
        },
        {
         "action": {
          "event": {
           "context": {
-           "finding_id": "malware.yara.luoke_fake_password_dialog/000000000006"
+           "finding_id": "permission.stale-grant/000000000003"
           },
           "name": "scan_ignore"
          }
         },
-        "child": "b22-row",
+        "child": "b16-row",
         "component": "Button",
-        "id": "b22",
+        "id": "b16",
         "variant": "borderless"
        },
        {
         "component": "Icon",
-        "id": "b22-icon",
+        "id": "b16-icon",
         "name": "bell-off"
        },
        {
         "component": "Text",
-        "id": "b22-text",
-        "text": "标为误报"
+        "id": "b16-text",
+        "text": "不再提醒"
        },
        {
         "children": [
-         "b22-icon",
-         "b22-text"
+         "b16-icon",
+         "b16-text"
         ],
         "component": "Row",
-        "id": "b22-row"
+        "id": "b16-row"
+       },
+       {
+        "component": "Text",
+        "id": "t17",
+        "text": "tool"
+       },
+       {
+        "component": "Text",
+        "id": "t18",
+        "text": "在「录屏」中选中「tool」，点「−」移除",
+        "variant": "caption"
+       },
+       {
+        "children": [
+         "t17",
+         "t18"
+        ],
+        "component": "Column",
+        "id": "c19"
+       },
+       {
+        "children": [
+         "b14",
+         "b15",
+         "b16"
+        ],
+        "component": "Row",
+        "id": "r20"
+       },
+       {
+        "children": [
+         "c19",
+         "r20"
+        ],
+        "component": "Row",
+        "id": "r21",
+        "justify": "spaceBetween"
        },
        {
         "action": {
          "event": {
           "context": {
-           "args": {
-            "id": "malware"
-           },
-           "page": "category"
+           "grant": "完全磁盘访问"
           },
-          "name": "agent.open_page"
+          "name": "scan_open_settings"
          }
         },
-        "child": "b23-text",
+        "child": "b22-text",
         "component": "Button",
-        "id": "b23"
+        "id": "b22"
+       },
+       {
+        "component": "Text",
+        "id": "b22-text",
+        "text": "打开「完全磁盘访问」"
+       },
+       {
+        "action": {
+         "event": {
+          "context": {
+           "finding_id": "permission.stale-grant/000000000004"
+          },
+          "name": "scan_ignore"
+         }
+        },
+        "child": "b23-row",
+        "component": "Button",
+        "id": "b23",
+        "variant": "borderless"
+       },
+       {
+        "component": "Icon",
+        "id": "b23-icon",
+        "name": "bell-off"
        },
        {
         "component": "Text",
         "id": "b23-text",
-        "text": "查看并处理"
-       },
-       {
-        "component": "Icon",
-        "id": "i24",
-        "name": "shield-alert"
+        "text": "不再提醒"
        },
        {
         "children": [
-         "t18",
-         "t19",
-         "t20"
-        ],
-        "component": "Column",
-        "id": "c25"
-       },
-       {
-        "children": [
-         "i24",
-         "c25"
+         "b23-icon",
+         "b23-text"
         ],
         "component": "Row",
-        "id": "r26"
+        "id": "b23-row"
+       },
+       {
+        "component": "Text",
+        "id": "t24",
+        "text": "io.example.removed"
+       },
+       {
+        "component": "Text",
+        "id": "t25",
+        "text": "在「完全磁盘访问」中选中「io.example.removed」，点「−」移除",
+        "variant": "caption"
        },
        {
         "children": [
-         "b21",
+         "t24",
+         "t25"
+        ],
+        "component": "Column",
+        "id": "c26"
+       },
+       {
+        "children": [
          "b22",
          "b23"
         ],
@@ -1527,914 +1060,28 @@
        },
        {
         "children": [
-         "r26",
+         "c26",
          "r27"
         ],
         "component": "Row",
         "id": "r28",
-        "justify": "spaceBetween",
-        "open": "b23"
-       },
-       {
-        "component": "Text",
-        "id": "t29",
-        "text": "硬盘未加密",
-        "variant": "strong"
-       },
-       {
-        "component": "Text",
-        "id": "t30",
-        "text": "高风险 · Mac 丢失后他人可直接读取全部文件",
-        "variant": "caption"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "grant": "FileVault"
-          },
-          "name": "scan_open_settings"
-         }
-        },
-        "child": "b31-row",
-        "component": "Button",
-        "id": "b31",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b31-icon",
-        "name": "settings"
-       },
-       {
-        "component": "Text",
-        "id": "b31-text",
-        "text": "打开 FileVault 设置"
-       },
-       {
-        "children": [
-         "b31-icon",
-         "b31-text"
-        ],
-        "component": "Row",
-        "id": "b31-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "posture.filevault"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b32-row",
-        "component": "Button",
-        "id": "b32",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b32-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b32-text",
-        "text": "不再提醒"
-       },
-       {
-        "children": [
-         "b32-icon",
-         "b32-text"
-        ],
-        "component": "Row",
-        "id": "b32-row"
-       },
-       {
-        "component": "Icon",
-        "id": "i33",
-        "name": "shield-alert"
-       },
-       {
-        "children": [
-         "t29",
-         "t30"
-        ],
-        "component": "Column",
-        "id": "c34"
-       },
-       {
-        "children": [
-         "i33",
-         "c34"
-        ],
-        "component": "Row",
-        "id": "r35"
-       },
-       {
-        "children": [
-         "b31",
-         "b32"
-        ],
-        "component": "Row",
-        "id": "r36"
-       },
-       {
-        "children": [
-         "r35",
-         "r36"
-        ],
-        "component": "Row",
-        "id": "r37",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t38",
-        "text": "来源不明的应用",
-        "variant": "strong"
-       },
-       {
-        "component": "Text",
-        "id": "t39",
-        "text": "中风险 · 无法确认开发者，内容未经 Apple 检查",
-        "variant": "caption"
-       },
-       {
-        "component": "Icon",
-        "id": "i40",
-        "name": "triangle-alert"
-       },
-       {
-        "children": [
-         "t38",
-         "t39"
-        ],
-        "component": "Column",
-        "id": "c41"
-       },
-       {
-        "children": [
-         "i40",
-         "c41"
-        ],
-        "component": "Row",
-        "id": "r42"
-       },
-       {
-        "component": "Text",
-        "id": "t43",
-        "text": "4 项",
-        "variant": "badge"
-       },
-       {
-        "children": [
-         "r42",
-         "t43"
-        ],
-        "component": "Row",
-        "id": "r44",
-        "justify": "spaceBetween"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000014"
-          },
-          "name": "scan_reveal"
-         }
-        },
-        "child": "b45-row",
-        "component": "Button",
-        "id": "b45",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b45-icon",
-        "name": "folder"
-       },
-       {
-        "component": "Text",
-        "id": "b45-text",
-        "text": "在访达中显示"
-       },
-       {
-        "children": [
-         "b45-icon",
-         "b45-text"
-        ],
-        "component": "Row",
-        "id": "b45-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000014"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b46-row",
-        "component": "Button",
-        "id": "b46",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b46-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b46-text",
-        "text": "不再提醒"
-       },
-       {
-        "children": [
-         "b46-icon",
-         "b46-text"
-        ],
-        "component": "Row",
-        "id": "b46-row"
-       },
-       {
-        "component": "Text",
-        "id": "t47",
-        "text": "Clipper.Pro.app"
-       },
-       {
-        "component": "Text",
-        "id": "t48",
-        "text": "~/Applications/Clipper.Pro.app",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t47",
-         "t48"
-        ],
-        "component": "Column",
-        "id": "c49"
-       },
-       {
-        "children": [
-         "b45",
-         "b46"
-        ],
-        "component": "Row",
-        "id": "r50"
-       },
-       {
-        "children": [
-         "c49",
-         "r50"
-        ],
-        "component": "Row",
-        "id": "r51",
-        "justify": "spaceBetween"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000015"
-          },
-          "name": "scan_reveal"
-         }
-        },
-        "child": "b52-row",
-        "component": "Button",
-        "id": "b52",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b52-icon",
-        "name": "folder"
-       },
-       {
-        "component": "Text",
-        "id": "b52-text",
-        "text": "在访达中显示"
-       },
-       {
-        "children": [
-         "b52-icon",
-         "b52-text"
-        ],
-        "component": "Row",
-        "id": "b52-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000015"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b53-row",
-        "component": "Button",
-        "id": "b53",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b53-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b53-text",
-        "text": "不再提醒"
-       },
-       {
-        "children": [
-         "b53-icon",
-         "b53-text"
-        ],
-        "component": "Row",
-        "id": "b53-row"
-       },
-       {
-        "component": "Text",
-        "id": "t54",
-        "text": "Notes Lite.app"
-       },
-       {
-        "component": "Text",
-        "id": "t55",
-        "text": "~/Applications/Notes Lite.app",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t54",
-         "t55"
-        ],
-        "component": "Column",
-        "id": "c56"
-       },
-       {
-        "children": [
-         "b52",
-         "b53"
-        ],
-        "component": "Row",
-        "id": "r57"
-       },
-       {
-        "children": [
-         "c56",
-         "r57"
-        ],
-        "component": "Row",
-        "id": "r58",
-        "justify": "spaceBetween"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000016"
-          },
-          "name": "scan_reveal"
-         }
-        },
-        "child": "b59-row",
-        "component": "Button",
-        "id": "b59",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b59-icon",
-        "name": "folder"
-       },
-       {
-        "component": "Text",
-        "id": "b59-text",
-        "text": "在访达中显示"
-       },
-       {
-        "children": [
-         "b59-icon",
-         "b59-text"
-        ],
-        "component": "Row",
-        "id": "b59-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000016"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b60-row",
-        "component": "Button",
-        "id": "b60",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b60-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b60-text",
-        "text": "不再提醒"
-       },
-       {
-        "children": [
-         "b60-icon",
-         "b60-text"
-        ],
-        "component": "Row",
-        "id": "b60-row"
-       },
-       {
-        "component": "Text",
-        "id": "t61",
-        "text": "Snap Tool 2.1.app"
-       },
-       {
-        "component": "Text",
-        "id": "t62",
-        "text": "~/Applications/Snap Tool 2.1.app",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t61",
-         "t62"
-        ],
-        "component": "Column",
-        "id": "c63"
-       },
-       {
-        "children": [
-         "b59",
-         "b60"
-        ],
-        "component": "Row",
-        "id": "r64"
-       },
-       {
-        "children": [
-         "c63",
-         "r64"
-        ],
-        "component": "Row",
-        "id": "r65",
-        "justify": "spaceBetween"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000017"
-          },
-          "name": "scan_reveal"
-         }
-        },
-        "child": "b66-row",
-        "component": "Button",
-        "id": "b66",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b66-icon",
-        "name": "folder"
-       },
-       {
-        "component": "Text",
-        "id": "b66-text",
-        "text": "在访达中显示"
-       },
-       {
-        "children": [
-         "b66-icon",
-         "b66-text"
-        ],
-        "component": "Row",
-        "id": "b66-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "apps.unsigned/000000000017"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b67-row",
-        "component": "Button",
-        "id": "b67",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b67-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b67-text",
-        "text": "不再提醒"
-       },
-       {
-        "children": [
-         "b67-icon",
-         "b67-text"
-        ],
-        "component": "Row",
-        "id": "b67-row"
-       },
-       {
-        "component": "Text",
-        "id": "t68",
-        "text": "Viewer.app"
-       },
-       {
-        "component": "Text",
-        "id": "t69",
-        "text": "~/Applications/Viewer.app",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t68",
-         "t69"
-        ],
-        "component": "Column",
-        "id": "c70"
-       },
-       {
-        "children": [
-         "b66",
-         "b67"
-        ],
-        "component": "Row",
-        "id": "r71"
-       },
-       {
-        "children": [
-         "c70",
-         "r71"
-        ],
-        "component": "Row",
-        "id": "r72",
         "justify": "spaceBetween"
        },
        {
         "children": [
-         "r51",
-         "r58",
-         "r65",
-         "r72"
+         "r21",
+         "r28"
         ],
         "component": "List",
-        "id": "l73"
+        "id": "l29"
        },
        {
         "children": [
-         "l73"
-        ],
-        "collapsed": "查看 4 项",
-        "component": "Column",
-        "id": "c74"
-       },
-       {
-        "component": "Text",
-        "id": "t75",
-        "text": "程序文件已删除的进程",
-        "variant": "strong"
-       },
-       {
-        "component": "Text",
-        "id": "t76",
-        "text": "中风险 · 进程仍在运行，其程序文件已被删除，无法核对来源",
-        "variant": "caption"
-       },
-       {
-        "component": "Text",
-        "id": "t77",
-        "text": "~/Applications/Gone.app/Contents/MacOS/gone",
-        "variant": "caption"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "process.deleted-binary/000000000018"
-          },
-          "name": "scan_reveal"
-         }
-        },
-        "child": "b78-row",
-        "component": "Button",
-        "id": "b78",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b78-icon",
-        "name": "folder"
-       },
-       {
-        "component": "Text",
-        "id": "b78-text",
-        "text": "在访达中显示"
-       },
-       {
-        "children": [
-         "b78-icon",
-         "b78-text"
-        ],
-        "component": "Row",
-        "id": "b78-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "process.deleted-binary/000000000018"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b79-row",
-        "component": "Button",
-        "id": "b79",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b79-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b79-text",
-        "text": "不再提醒"
-       },
-       {
-        "children": [
-         "b79-icon",
-         "b79-text"
-        ],
-        "component": "Row",
-        "id": "b79-row"
-       },
-       {
-        "component": "Icon",
-        "id": "i80",
-        "name": "triangle-alert"
-       },
-       {
-        "children": [
-         "t75",
-         "t76",
-         "t77"
-        ],
-        "component": "Column",
-        "id": "c81"
-       },
-       {
-        "children": [
-         "i80",
-         "c81"
-        ],
-        "component": "Row",
-        "id": "r82"
-       },
-       {
-        "children": [
-         "b78",
-         "b79"
-        ],
-        "component": "Row",
-        "id": "r83"
-       },
-       {
-        "children": [
-         "r82",
-         "r83"
-        ],
-        "component": "Row",
-        "id": "r84",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t85",
-        "text": "已删除应用仍保留权限",
-        "variant": "strong"
-       },
-       {
-        "component": "Text",
-        "id": "t86",
-        "text": "中风险 · 应用已删除，授予它的权限仍然有效；同名程序可沿用这些权限",
-        "variant": "caption"
-       },
-       {
-        "component": "Icon",
-        "id": "i87",
-        "name": "triangle-alert"
-       },
-       {
-        "children": [
-         "t85",
-         "t86"
-        ],
-        "component": "Column",
-        "id": "c88"
-       },
-       {
-        "children": [
-         "i87",
-         "c88"
-        ],
-        "component": "Row",
-        "id": "r89"
-       },
-       {
-        "component": "Text",
-        "id": "t90",
-        "text": "2 项",
-        "variant": "badge"
-       },
-       {
-        "children": [
-         "r89",
-         "t90"
-        ],
-        "component": "Row",
-        "id": "r91",
-        "justify": "spaceBetween"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "permission.stale-grant/000000000019"
-          },
-          "name": "scan_reveal"
-         }
-        },
-        "child": "b92-row",
-        "component": "Button",
-        "id": "b92",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b92-icon",
-        "name": "folder"
-       },
-       {
-        "component": "Text",
-        "id": "b92-text",
-        "text": "在访达中显示"
-       },
-       {
-        "children": [
-         "b92-icon",
-         "b92-text"
-        ],
-        "component": "Row",
-        "id": "b92-row"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "finding_id": "permission.stale-grant/000000000019"
-          },
-          "name": "scan_ignore"
-         }
-        },
-        "child": "b93-row",
-        "component": "Button",
-        "id": "b93",
-        "variant": "borderless"
-       },
-       {
-        "component": "Icon",
-        "id": "b93-icon",
-        "name": "bell-off"
-       },
-       {
-        "component": "Text",
-        "id": "b93-text",
-        "text": "不再提醒"
-       },
-       {
-        "children": [
-         "b93-icon",
-         "b93-text"
-        ],
-        "component": "Row",
-        "id": "b93-row"
-       },
-       {
-        "component": "Text",
-        "id": "t94",
-        "text": "tool"
-       },
-       {
-        "component": "Text",
-        "id": "t95",
-        "text": "/opt/gone/tool",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t94",
-         "t95"
-        ],
-        "component": "Column",
-        "id": "c96"
-       },
-       {
-        "children": [
-         "b92",
-         "b93"
-        ],
-        "component": "Row",
-        "id": "r97"
-       },
-       {
-        "children": [
-         "c96",
-         "r97"
-        ],
-        "component": "Row",
-        "id": "r98",
-        "justify": "spaceBetween"
-       },
-       {
-        "component": "Text",
-        "id": "t99",
-        "text": "1 项未提供名称"
-       },
-       {
-        "children": [
-         "t99"
-        ],
-        "component": "Column",
-        "id": "c100"
-       },
-       {
-        "children": [
-         "c100"
-        ],
-        "component": "Row",
-        "id": "r101",
-        "justify": "spaceBetween"
-       },
-       {
-        "children": [
-         "r98",
-         "r101"
-        ],
-        "component": "List",
-        "id": "l102"
-       },
-       {
-        "children": [
-         "l102"
+         "l29"
         ],
         "collapsed": "查看 2 项",
         "component": "Column",
-        "id": "c103"
-       },
-       {
-        "children": [
-         "r91",
-         "c103"
-        ],
-        "component": "List",
-        "id": "l104"
-       },
-       {
-        "children": [
-         "l104"
-        ],
-        "collapsed": "其余 1 条",
-        "component": "Column",
-        "id": "c105"
+        "id": "c30"
        },
        {
         "action": {
@@ -2448,179 +1095,102 @@
           "name": "agent.open_page"
          }
         },
-        "child": "b106-text",
+        "child": "b31-text",
         "component": "Button",
-        "id": "b106"
+        "id": "b31"
        },
        {
         "component": "Text",
-        "id": "b106-text",
+        "id": "b31-text",
         "text": "查看详情"
        },
        {
         "component": "Text",
-        "id": "t107",
+        "id": "t32",
         "text": "开机启动项",
         "variant": "strong"
        },
        {
         "component": "Text",
-        "id": "t108",
+        "id": "t33",
         "text": "1 项",
         "variant": "caption"
        },
        {
         "children": [
-         "t107",
-         "t108"
+         "t32",
+         "t33"
         ],
         "component": "Column",
-        "id": "c109"
+        "id": "c34"
        },
        {
         "component": "Icon",
-        "id": "i110",
+        "id": "i35",
         "name": "power"
        },
        {
         "children": [
-         "i110",
-         "c109"
+         "i35",
+         "c34"
         ],
         "component": "Row",
-        "id": "r111"
+        "id": "r36"
        },
        {
         "children": [
-         "b106"
+         "b31"
         ],
         "component": "Row",
-        "id": "r112"
+        "id": "r37"
        },
        {
         "children": [
-         "r111",
-         "r112"
+         "r36",
+         "r37"
         ],
         "component": "Row",
-        "id": "r113",
+        "id": "r38",
         "justify": "spaceBetween",
-        "open": "b106"
-       },
-       {
-        "action": {
-         "event": {
-          "context": {
-           "args": {
-            "id": "ai-plugin"
-           },
-           "page": "category"
-          },
-          "name": "agent.open_page"
-         }
-        },
-        "child": "b114-text",
-        "component": "Button",
-        "id": "b114"
-       },
-       {
-        "component": "Text",
-        "id": "b114-text",
-        "text": "查看详情"
-       },
-       {
-        "component": "Text",
-        "id": "t115",
-        "text": "AI 插件和模型模板",
-        "variant": "strong"
-       },
-       {
-        "component": "Text",
-        "id": "t116",
-        "text": "5 项",
-        "variant": "caption"
-       },
-       {
-        "children": [
-         "t115",
-         "t116"
-        ],
-        "component": "Column",
-        "id": "c117"
-       },
-       {
-        "component": "Icon",
-        "id": "i118",
-        "name": "puzzle"
-       },
-       {
-        "children": [
-         "i118",
-         "c117"
-        ],
-        "component": "Row",
-        "id": "r119"
-       },
-       {
-        "children": [
-         "b114"
-        ],
-        "component": "Row",
-        "id": "r120"
-       },
-       {
-        "children": [
-         "r119",
-         "r120"
-        ],
-        "component": "Row",
-        "id": "r121",
-        "justify": "spaceBetween",
-        "open": "b114"
+        "open": "b31"
        },
        {
         "children": [
          "r6"
         ],
         "component": "List",
-        "id": "l122"
+        "id": "l39"
        },
        {
         "component": "Text",
-        "id": "t123",
-        "text": "建议处理 · 10",
+        "id": "t40",
+        "text": "建议处理 · 2",
         "variant": "caption"
        },
        {
         "children": [
-         "r17",
-         "r28",
-         "r37",
-         "r44",
-         "c74",
-         "r84",
-         "c105",
-         "r113",
-         "r121"
+         "r13",
+         "c30",
+         "r38"
         ],
         "component": "List",
-        "id": "l124"
+        "id": "l41"
        },
        {
         "component": "Text",
-        "id": "t125",
-        "text": "可直接清理 · 753 MB",
+        "id": "t42",
+        "text": "可直接清理 · 622 MB",
         "variant": "caption"
        },
        {
         "component": "Text",
-        "id": "t126",
+        "id": "t43",
         "text": "均可重建、重新下载或另有一份",
         "variant": "strong"
        },
        {
         "component": "Text",
-        "id": "t127",
+        "id": "t44",
         "text": "缓存、旧安装包、残留的临时文件夹、重复文件，清理后不影响使用；移到废纸篓的可在清理记录中恢复",
         "variant": "caption"
        },
@@ -2633,31 +1203,31 @@
           "name": "scan_autoclean"
          }
         },
-        "child": "b128-text",
+        "child": "b45-text",
         "component": "Button",
-        "id": "b128",
+        "id": "b45",
         "variant": "primary"
        },
        {
         "component": "Text",
-        "id": "b128-text",
+        "id": "b45-text",
         "text": "开启自动清理"
        },
        {
         "children": [
-         "b128"
+         "b45"
         ],
         "component": "Row",
-        "id": "r129"
+        "id": "r46"
        },
        {
         "children": [
-         "t126",
-         "t127",
-         "r129"
+         "t43",
+         "t44",
+         "r46"
         ],
         "component": "Column",
-        "id": "c130"
+        "id": "c47"
        },
        {
         "action": {
@@ -2671,71 +1241,71 @@
           "name": "agent.open_page"
          }
         },
-        "child": "b131-text",
+        "child": "b48-text",
         "component": "Button",
-        "id": "b131"
+        "id": "b48"
        },
        {
         "component": "Text",
-        "id": "b131-text",
+        "id": "b48-text",
         "text": "查看并清理"
        },
        {
         "component": "Icon",
-        "id": "i132",
+        "id": "i49",
         "name": "refresh-cw"
        },
        {
         "component": "Text",
-        "id": "t133",
+        "id": "t50",
         "text": "缓存",
         "variant": "strong"
        },
        {
         "component": "Text",
-        "id": "t134",
+        "id": "t51",
         "text": "Cargo、Composer、Go 等缓存，可自动重建",
         "variant": "caption"
        },
        {
         "children": [
-         "t133",
-         "t134"
+         "t50",
+         "t51"
         ],
         "component": "Column",
-        "id": "c135"
+        "id": "c52"
        },
        {
         "children": [
-         "i132",
-         "c135"
+         "i49",
+         "c52"
         ],
         "component": "Row",
-        "id": "r136"
+        "id": "r53"
        },
        {
         "component": "Text",
-        "id": "t137",
+        "id": "t54",
         "text": "392.2 MB",
         "variant": "badge"
        },
        {
         "children": [
-         "b131"
+         "b48"
         ],
         "component": "Row",
-        "id": "r138"
+        "id": "r55"
        },
        {
         "children": [
-         "r136",
-         "t137",
-         "r138"
+         "r53",
+         "t54",
+         "r55"
         ],
         "component": "Row",
-        "id": "r139",
+        "id": "r56",
         "justify": "spaceBetween",
-        "open": "b131"
+        "open": "b48"
        },
        {
         "action": {
@@ -2749,71 +1319,71 @@
           "name": "agent.open_page"
          }
         },
-        "child": "b140-text",
+        "child": "b57-text",
         "component": "Button",
-        "id": "b140"
+        "id": "b57"
        },
        {
         "component": "Text",
-        "id": "b140-text",
+        "id": "b57-text",
         "text": "查看并清理"
        },
        {
         "component": "Icon",
-        "id": "i141",
+        "id": "i58",
         "name": "package"
        },
        {
         "component": "Text",
-        "id": "t142",
+        "id": "t59",
         "text": "旧安装包",
         "variant": "strong"
        },
        {
         "component": "Text",
-        "id": "t143",
+        "id": "t60",
         "text": "对应的应用均已安装",
         "variant": "caption"
        },
        {
         "children": [
-         "t142",
-         "t143"
+         "t59",
+         "t60"
         ],
         "component": "Column",
-        "id": "c144"
+        "id": "c61"
        },
        {
         "children": [
-         "i141",
-         "c144"
+         "i58",
+         "c61"
         ],
         "component": "Row",
-        "id": "r145"
+        "id": "r62"
        },
        {
         "component": "Text",
-        "id": "t146",
+        "id": "t63",
         "text": "215.1 MB",
         "variant": "badge"
        },
        {
         "children": [
-         "b140"
+         "b57"
         ],
         "component": "Row",
-        "id": "r147"
+        "id": "r64"
        },
        {
         "children": [
-         "r145",
-         "t146",
-         "r147"
+         "r62",
+         "t63",
+         "r64"
         ],
         "component": "Row",
-        "id": "r148",
+        "id": "r65",
         "justify": "spaceBetween",
-        "open": "b140"
+        "open": "b57"
        },
        {
         "action": {
@@ -2827,71 +1397,64 @@
           "name": "agent.open_page"
          }
         },
-        "child": "b149-text",
+        "child": "b66-text",
         "component": "Button",
-        "id": "b149"
+        "id": "b66"
        },
        {
         "component": "Text",
-        "id": "b149-text",
+        "id": "b66-text",
         "text": "查看并清理"
        },
        {
         "component": "Icon",
-        "id": "i150",
+        "id": "i67",
         "name": "folder"
        },
        {
         "component": "Text",
-        "id": "t151",
+        "id": "t68",
         "text": "残留的临时文件夹",
         "variant": "strong"
        },
        {
         "component": "Text",
-        "id": "t152",
-        "text": "测试工具运行后未删除",
+        "id": "t69",
+        "text": "测试工具运行后未删除，共 131.1 MB",
         "variant": "caption"
        },
        {
         "children": [
-         "t151",
-         "t152"
+         "t68",
+         "t69"
         ],
         "component": "Column",
-        "id": "c153"
+        "id": "c70"
        },
        {
         "children": [
-         "i150",
-         "c153"
+         "i67",
+         "c70"
         ],
         "component": "Row",
-        "id": "r154"
-       },
-       {
-        "component": "Text",
-        "id": "t155",
-        "text": "131.1 MB",
-        "variant": "badge"
+        "id": "r71"
        },
        {
         "children": [
-         "b149"
+         "b66"
         ],
         "component": "Row",
-        "id": "r156"
+        "id": "r72"
        },
        {
         "children": [
-         "r154",
-         "t155",
-         "r156"
+         "r71",
+         "r72"
         ],
         "component": "Row",
-        "id": "r157",
+        "id": "r73",
         "justify": "spaceBetween",
-        "open": "b149"
+        "open": "b66"
        },
        {
         "action": {
@@ -2905,86 +1468,86 @@
           "name": "agent.open_page"
          }
         },
-        "child": "b158-text",
+        "child": "b74-text",
         "component": "Button",
-        "id": "b158"
+        "id": "b74"
        },
        {
         "component": "Text",
-        "id": "b158-text",
+        "id": "b74-text",
         "text": "查看并清理"
        },
        {
         "component": "Icon",
-        "id": "i159",
+        "id": "i75",
         "name": "copy"
        },
        {
         "component": "Text",
-        "id": "t160",
+        "id": "t76",
         "text": "重复文件",
         "variant": "strong"
        },
        {
         "component": "Text",
-        "id": "t161",
+        "id": "t77",
         "text": "其他位置仍保留一份",
         "variant": "caption"
        },
        {
         "children": [
-         "t160",
-         "t161"
+         "t76",
+         "t77"
         ],
         "component": "Column",
-        "id": "c162"
+        "id": "c78"
        },
        {
         "children": [
-         "i159",
-         "c162"
+         "i75",
+         "c78"
         ],
         "component": "Row",
-        "id": "r163"
+        "id": "r79"
        },
        {
         "component": "Text",
-        "id": "t164",
+        "id": "t80",
         "text": "14.7 MB",
         "variant": "badge"
        },
        {
         "children": [
-         "b158"
+         "b74"
         ],
         "component": "Row",
-        "id": "r165"
+        "id": "r81"
        },
        {
         "children": [
-         "r163",
-         "t164",
-         "r165"
+         "r79",
+         "t80",
+         "r81"
         ],
         "component": "Row",
-        "id": "r166",
+        "id": "r82",
         "justify": "spaceBetween",
-        "open": "b158"
+        "open": "b74"
        },
        {
         "children": [
-         "c130",
-         "r139",
-         "r148",
-         "r157",
-         "r166"
+         "c47",
+         "r56",
+         "r65",
+         "r73",
+         "r82"
         ],
         "component": "List",
-        "id": "l167"
+        "id": "l83"
        },
        {
         "component": "Text",
-        "id": "t168",
+        "id": "t84",
         "text": "需确认 · 147 KB",
         "variant": "caption"
        },
@@ -3000,78 +1563,78 @@
           "name": "agent.open_page"
          }
         },
-        "child": "b169-text",
+        "child": "b85-text",
         "component": "Button",
-        "id": "b169"
+        "id": "b85"
        },
        {
         "component": "Text",
-        "id": "b169-text",
+        "id": "b85-text",
         "text": "查看详情"
        },
        {
         "component": "Icon",
-        "id": "i170",
+        "id": "i86",
         "name": "folder-open"
        },
        {
         "component": "Text",
-        "id": "t171",
+        "id": "t87",
         "text": "长期未改动的项目",
         "variant": "strong"
        },
        {
         "component": "Text",
-        "id": "t172",
+        "id": "t88",
         "text": "均已推送或可重新生成",
         "variant": "caption"
        },
        {
         "children": [
-         "t171",
-         "t172"
+         "t87",
+         "t88"
         ],
         "component": "Column",
-        "id": "c173"
+        "id": "c89"
        },
        {
         "children": [
-         "i170",
-         "c173"
+         "i86",
+         "c89"
         ],
         "component": "Row",
-        "id": "r174"
+        "id": "r90"
        },
        {
         "component": "Text",
-        "id": "t175",
+        "id": "t91",
         "text": "147 KB",
         "variant": "badge"
        },
        {
         "children": [
-         "b169"
+         "b85"
         ],
         "component": "Row",
-        "id": "r176"
+        "id": "r92"
        },
        {
         "children": [
-         "r174",
-         "t175",
-         "r176"
+         "r90",
+         "t91",
+         "r92"
         ],
         "component": "Row",
-        "id": "r177",
+        "id": "r93",
         "justify": "spaceBetween",
-        "open": "b169"
+        "open": "b85"
        },
        {
         "children": [
-         "r177"
+         "r93"
         ],
         "component": "List",
-        "id": "l178"
+        "id": "l94"
        }
       ],
       "surfaceId": "luoke-scan/page/overview"
@@ -3090,7 +1653,7 @@
     ],
     "facts": [
      "看文件名、大小、修改时间",
-     "重复文件、散落的密钥、AI 的 skill 和说明文件在本机读内容",
+     "找重复文件时在本机读内容",
      "结果不出这台 Mac"
     ],
     "id": "fda",
@@ -3123,5 +1686,5 @@
  "replies": [],
  "scenario": "crowded",
  "title": "用了很久的 Mac：能清的有几十项",
- "version": "0.3.42"
+ "version": "0.4.0"
 }

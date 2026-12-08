@@ -65,7 +65,7 @@ struct TodayPage: View {
     static let iconSize: CGFloat = 28
 
     /// 认作撤销的按钮上的字：和核心一样（agent.py `UNDO_LABELS`）。「放回」是扫描自己那张卡片上的写法
-    static let undoLabels: Set<String> = ["撤销", "恢复", "放回"]
+    static var undoLabels: Set<String> { ["撤销", "恢复", "放回", T("撤销"), T("恢复"), T("放回")] }
 
     /// 卡片上的「撤销」「恢复」：核心认撤销也只认写着这几个字的按钮（a2ui._reachable）
     static func undoButton(in s: Surface) -> (id: String, label: String, context: JSONValue)? {
@@ -264,15 +264,15 @@ struct TodayStandard: View {
     }
 
     private var header: some View {
-        PageHeader(title: "今天", note: model.dateLine)
+        PageHeader(title: T("今天"), note: model.dateLine)
     }
 
     /// 螺壳没响应：下面的卡片是上次拿到的。窗口每 2 秒自己重连，所以不放「再试一次」；按钮照常能点，做不成会提示。
     /// 第二行说对用户的影响，不描述界面自己会怎样（「点了会提示你」）
     private var offlineNote: some View {
-        let seen = model.lastSeen.map { "，以下为 \(model.seenText($0)) 的内容" } ?? ""
+        let seen = model.lastSeen.map { T("，以下为 \(model.seenText($0)) 的内容") } ?? ""
         return ErrorNote(text: "\(WindowModel.offlineShort)\(seen)",
-                         detail: model.offlineLong ? WindowModel.offlineAdvice : "这些卡片可能已过时，当前无法执行操作")
+                         detail: model.offlineLong ? WindowModel.offlineAdvice : T("这些卡片可能已过时，当前无法执行操作"))
             .lkCard()
             .padding(.bottom, LKSpace.x4)
     }
@@ -306,7 +306,7 @@ struct TodayStandard: View {
                 Button { model.urgentAll = true } label: {
                     HStack(spacing: LKSpace.x2) {
                         LKIcon("chevron-down", size: 13)
-                        Text("还有 \(shown.more) 件急事")
+                        Text(T("还有 \(shown.more) 件急事"))
                         Spacer(minLength: 0)
                     }
                     .font(LKFont.ui(LKType.small))
@@ -324,7 +324,7 @@ struct TodayStandard: View {
     @ViewBuilder private func doneBlock(_ i: Int, railed: Bool) -> some View {
         let rows = DoneRow.merged(model.done)   // 同一组的合成一行（工具协议 §4 `doneGroup`）
         let shown = TodayPage.visibleDone(rows, all: allDone, deciding: !model.cards.isEmpty, railed: railed)
-        LKSection(title: "已自动处理", count: rows.count, countDelay: Motion.counterAt).lkEnter(1 + i * 2)
+        LKSection(title: T("已自动处理"), count: rows.count, countDelay: Motion.counterAt).lkEnter(1 + i * 2)
         VStack(spacing: 0) {
             ForEach(Array(shown.rows.enumerated()), id: \.element.id) { n, d in
                 let fresh = moving && !known.done.contains(d.id)
@@ -338,7 +338,7 @@ struct TodayStandard: View {
                 Button { allDone.toggle() } label: {   // 点开以后同一个位置写「收起」：做了的只是看一眼的记录，不该一直占着「要你决定」上面
                     HStack(spacing: LKSpace.x3) {   // 和摞下面的开关一个画法（⌄ 在字前面）；在卡片里对齐卡片的列：⌄ 在图标列中间
                         LKIcon(allDone ? "chevron-up" : "chevron-down", size: 13).frame(width: 28)
-                        Text(allDone ? "收起" : "还有 \(shown.more) 件")
+                        Text(allDone ? T("收起") : T("还有 \(shown.more) 件"))
                         Spacer(minLength: 0)
                     }
                     .font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
@@ -360,7 +360,7 @@ struct TodayStandard: View {
         // 空的时候：整页只剩这一段（在准备、今天没事）才画状态那一句或插画；页上还有急事、做了的、稍后查看的时候不画
         let alone = model.cards.isEmpty && model.urgent.isEmpty && model.done.isEmpty && model.quiet.isEmpty
         if !model.cards.isEmpty {
-            LKSection(title: "待确认")
+            LKSection(title: T("待确认"))
                 .lkEnter(1 + i * 2)
                 .id(BriefNoteView.decideTarget)   // 简报里点「等」滚到这里
             askDeck.lkEnter(2 + i * 2)
@@ -369,8 +369,8 @@ struct TodayStandard: View {
             HStack(alignment: .top, spacing: LKSpace.x3) {
                 LKBreathing().padding(.top, 5)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("正在准备").font(LKFont.ui(LKType.body))
-                    Text(model.engineReady ? "正在读取各应用的事项" : "螺壳正在准备，完成后在此列出今天的事项")
+                    Text(T("正在准备")).font(LKFont.ui(LKType.body))
+                    Text(model.engineReady ? T("正在读取各应用的事项") : T("螺壳正在准备，完成后在此列出今天的事项"))
                         .font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                 }
             }
@@ -379,14 +379,14 @@ struct TodayStandard: View {
         } else if alone {
             HStack(spacing: LKSpace.x4) {
                 Mascot(width: 56)
-                Text("今天没有待处理的事项").font(LKFont.ui(LKType.body)).foregroundStyle(p.mutedFg)
+                Text(T("今天没有待处理的事项")).font(LKFont.ui(LKType.body)).foregroundStyle(p.mutedFg)
             }
             .padding(.vertical, LKSpace.x3)
             .lkEnter(2 + i * 2)
         }
         // 不急的：有空的时候看看（负责人 11-13：咖啡杯，不写「攒着、之后再问你」）
         if !model.quiet.isEmpty {
-            LKSection(title: "稍后查看", icon: "coffee").lkEnter(3 + i * 2)
+            LKSection(title: T("稍后查看"), icon: "coffee").lkEnter(3 + i * 2)
             quietCards.lkEnter(4 + i * 2)
         }
     }
@@ -419,7 +419,7 @@ struct TodayStandard: View {
                                         .padding(3).contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plainPointer)
-                                .accessibilityLabel("第 \(k + 1) 件")
+                                .accessibilityLabel(T("第 \(k + 1) 件"))
                             }
                         }
                     } else {
@@ -427,24 +427,24 @@ struct TodayStandard: View {
                             .font(LKFont.ui(LKType.caption, .medium))
                             .foregroundStyle(p.mutedFg)
                             .monospacedDigit()
-                            .accessibilityLabel("第 \(n + 1) 件，共 \(cards.count) 件")
+                            .accessibilityLabel(T("第 \(n + 1) 件，共 \(cards.count) 件"))
                     }
                     HStack(spacing: LKSpace.x2) {
                         Button {
                             withAnimation(Motion.enter(Motion.reflow, reduce: reduce)) { deckIndex = (n + cards.count - 1) % cards.count }
                         } label: {
-                            HStack(spacing: 2) { LKIcon("chevron-left", size: 13); Text("上一件") }
+                            HStack(spacing: 2) { LKIcon("chevron-left", size: 13); Text(T("上一件")) }
                         }
                         .buttonStyle(LKButtonStyle(kind: .text, size: .small))
-                        .help("返回上一件")
+                        .help(T("返回上一件"))
                         Spacer(minLength: 0)
                         Button {
                             withAnimation(Motion.enter(Motion.reflow, reduce: reduce)) { deckIndex = (n + 1) % cards.count }
                         } label: {
-                            HStack(spacing: 2) { Text("下一件"); LKIcon("chevron-right", size: 13) }
+                            HStack(spacing: 2) { Text(T("下一件")); LKIcon("chevron-right", size: 13) }
                         }
                         .buttonStyle(LKButtonStyle(kind: .text, size: .small))
-                        .help("跳过，查看下一件")
+                        .help(T("跳过，查看下一件"))
                     }
                 }
                 .padding(.horizontal, LKSpace.x2)
@@ -501,8 +501,8 @@ struct TodayStandard: View {
                             if let a = q.action {
                                 Button(a) { model.upgrade(q.tool) }.buttonStyle(LKButtonStyle())
                             } else {
-                                Button { model.show("这里会打开\(q.tool.name)自己的窗口") } label: { LKIcon("chevron-right") }
-                                    .buttonStyle(LKButtonStyle(kind: .text)).accessibilityLabel("查看")
+                                Button { model.show(T("这里会打开\(q.tool.name)自己的窗口")) } label: { LKIcon("chevron-right") }
+                                    .buttonStyle(LKButtonStyle(kind: .text)).accessibilityLabel(T("查看"))
                             }
                         }
                         .lkRow(first: n == 0)
@@ -528,7 +528,7 @@ struct TodayStandard: View {
                                 withAnimation(Motion.enter(Motion.reflow, reduce: reduce)) { noticesOpen.toggle() }
                             } label: {
                                 HStack(spacing: 4) {
-                                    Text(noticesOpen ? "收起" : "另有 \(rest) 项").font(LKFont.ui(LKType.caption))
+                                    Text(noticesOpen ? T("收起") : T("另有 \(rest) 项")).font(LKFont.ui(LKType.caption))
                                     LKIcon("chevron-right", size: 11).rotationEffect(.degrees(noticesOpen ? 90 : 0))
                                 }
                                 .foregroundStyle(p.mutedFg)
@@ -711,25 +711,25 @@ enum BriefNoteView {
         var out = AttributedString()
         if !note.done.isEmpty {
             out += AttributedString(d.doneList
-                ? "替你做了 \(note.done.count) 件：" + note.done.prefix(3).map(BriefNote.phrase).joined(separator: "、") + (note.done.count > 3 ? "等" : "") + "。"
-                : "替你做了 \(note.done.count) 件。")
+                ? T("替你做了 \(note.done.count) 件：") + note.done.prefix(3).map(BriefNote.phrase).joined(separator: "、") + (note.done.count > 3 ? T("等") : "") + T("。")
+                : T("替你做了 \(note.done.count) 件。"))
         }
         if let u = note.urgent.first {
-            var a = AttributedString(d.urgentName ? BriefNote.phrase(u) + (note.urgent.count > 1 ? "等 \(note.urgent.count) 件急事" : "")
-                                                  : "\(note.urgent.count) 件急事")
+            var a = AttributedString(d.urgentName ? BriefNote.phrase(u) + (note.urgent.count > 1 ? T("等 \(note.urgent.count) 件急事") : "")
+                                                  : T("\(note.urgent.count) 件急事"))
             a.foregroundColor = p.danger
             a.font = LKFont.ui(LKType.lead, .semibold)
             out += a
-            out += AttributedString(note.urgent.count > 1 ? "，先看这些。" : "，先看这件。")
+            out += AttributedString(note.urgent.count > 1 ? T("，先看这些。") : T("，先看这件。"))
         }
         if note.pending.isEmpty {
-            out += AttributedString("要你决定的都处理完了。")
+            out += AttributedString(T("要你决定的都处理完了。"))
         } else {
-            out += AttributedString("还有 \(note.pending.count) 件等你：")
+            out += AttributedString(T("还有 \(note.pending.count) 件等你："))
             let shown = listed(note.pending, limit: d.pending)
             for (n, i) in shown.enumerated() {
                 let item = note.pending[i]
-                if n > 0 { out += AttributedString("、") }
+                if n > 0 { out += AttributedString(T("、")) }
                 var a = AttributedString(BriefNote.phrase(item.title))
                 if open.contains(item.id) {
                     a.link = URL(string: "luoke-brief://card/\(i)")
@@ -743,12 +743,12 @@ enum BriefNoteView {
             if note.pending.count > shown.count {
                 // 没列出来的：「等」能点，跳到「要你决定」那一段
                 out += AttributedString(" ")
-                var more = AttributedString("等")
+                var more = AttributedString(T("等"))
                 more.link = URL(string: "luoke-brief://decide")
                 more.underlineStyle = Text.LineStyle(pattern: .solid, color: p.brandText.opacity(0.45))
                 out += more
             }
-            out += AttributedString("。")
+            out += AttributedString(T("。"))
         }
         return out
     }
@@ -763,7 +763,7 @@ enum BriefNoteView {
             NSAttributedString(string: x, attributes: attrs)
                 .boundingRect(with: NSSize(width: measureWidth, height: 100_000), options: [.usesLineFragmentOrigin, .usesFontLeading]).height
         }
-        let one = height("螺壳 Ag")
+        let one = height(T("螺壳 Ag"))
         return Int(((height(s) + para.lineSpacing) / (one + para.lineSpacing)).rounded())
     }
 }
@@ -874,7 +874,7 @@ struct DoneLine: View {
         .overlay(alignment: .top) { if !first { Rectangle().fill(p.border).frame(height: 1).padding(.horizontal, LKSpace.x5) } }
         .accessibilityElement(children: .contain)
         .accessibilityAction { if expandable { toggle() } }      // 默认动作：AXPress（VoiceOver、自动化）也能展开，不只认鼠标
-        .accessibilityAction(named: open ? "收起" : "展开整张卡片") { if expandable { toggle() } }
+        .accessibilityAction(named: open ? T("收起") : T("展开整张卡片")) { if expandable { toggle() } }
     }
 }
 
@@ -935,7 +935,7 @@ struct UrgentBanner: View {
         }
         .overlay { RoundedRectangle(cornerRadius: p.cardRadius, style: .continuous).strokeBorder(p.danger.opacity(p.dark ? 0.38 : 0.32), lineWidth: 1) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("急事：\(item.title)")
+        .accessibilityLabel(T("急事：\(item.title)"))
     }
 }
 
@@ -1042,7 +1042,7 @@ struct DigestButton: View {
         HStack(spacing: 6) {
             Button(action.label, action: tap).buttonStyle(style).disabled(surface.busy)
             if let site = action.site {
-                Text("会打开 \(site) 网页").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).lineLimit(1).truncationMode(.head)
+                Text(T("会打开 \(site) 网页")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).lineLimit(1).truncationMode(.head)
             }
         }
     }
@@ -1069,7 +1069,7 @@ struct StackToggle: View {
         Button(action: action) {
             HStack(spacing: LKSpace.x2) {
                 LKIcon(open ? "chevron-up" : "chevron-down", size: 13)
-                Text(open ? "收起" : what.map { "还有 \($0)" } ?? "还有 \(more) \(unit)同类的")
+                Text(open ? T("收起") : what.map { T("还有 \($0)") } ?? T("还有 \(more) \(unit)同类的"))
                 Spacer(minLength: 0)
             }
             .font(LKFont.ui(LKType.small))
@@ -1079,7 +1079,7 @@ struct StackToggle: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plainPointer)
-        .accessibilityLabel(open ? "收起" : "展开另外 \(more) \(unit)")
+        .accessibilityLabel(open ? T("收起") : T("展开另外 \(more) \(unit)"))
     }
 }
 
@@ -1142,7 +1142,7 @@ struct TodayHello: View {
 
     static func line(urgent: [UrgentItem], done: [DoneRow], now: Date) -> String? {
         if let u = urgent.first {
-            return urgent.count == 1 ? "有件急事要你看：\(u.title)" : "有 \(urgent.count) 件急事，先看这件：\(u.title)"
+            return urgent.count == 1 ? T("有件急事要你看：\(u.title)") : T("有 \(urgent.count) 件急事，先看这件：\(u.title)")
         }
         // 替你做了什么不再说：下面「已自动处理」写着同一件事（负责人 11-15、11-16：说的和下面那一行是同一件，信息量是 0）。
         // 没有急事就不出气泡，只有吉祥物；从记忆里找话轻轻调侃的那一句（界面规范 §15）要核心用模型写，接上以后在这里说
@@ -1159,13 +1159,13 @@ struct TodayHello: View {
 
     /// 「10:42」→「上午」；不是今天的（「昨天 20:10」）照写「昨天」
     static func when(_ time: String, now: Date) -> String {
-        if time.hasPrefix("昨天") { return "昨天" }
+        if (time.hasPrefix("昨天") || time.hasPrefix(T("昨天"))) { return T("昨天") }
         guard let h = Int(time.split(separator: ":").first ?? "") else { return "" }
         switch h {
         case 0..<6: return "夜里"
         case 6..<12: return "上午"
         case 12..<18: return "下午"
-        default: return "晚上"
+        default: return T("晚上")
         }
     }
 
@@ -1188,7 +1188,7 @@ struct TodayHello: View {
                         .background(BubbleSurface()
                             .shadow(color: p.shadow.opacity(p.dark ? 0 : 0.06), radius: 1, y: 1))
                         .padding(.bottom, LKSpace.x2)
-                        .accessibilityLabel(note.title + "：" + words)
+                        .accessibilityLabel(note.title + T("：") + words)
                 } else if let note = brief {
                     Text(BriefNoteView.text(note, open: Set(model.cards.map(\.id)), p: p))
                         .font(LKFont.ui(LKType.lead))

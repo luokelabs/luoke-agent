@@ -70,9 +70,9 @@ public enum Appearance: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .system: return "跟随系统"
-        case .light: return "浅色"
-        case .dark: return "深色"
+        case .system: return T("跟随系统")
+        case .light: return T("浅色")
+        case .dark: return T("深色")
         }
     }
 }
@@ -112,18 +112,18 @@ public struct BriefNote: Equatable {
     public let pending: [Pending]
 
     /// 「今早的简报」「今晚的简报」
-    public var title: String { (Int(time.prefix(2)) ?? 8) < 12 ? "今早的简报" : "今晚的简报" }
+    public var title: String { (Int(time.prefix(2)) ?? 8) < 12 ? T("今早的简报") : T("今晚的简报") }
 
     /// 一句话（通知、设置里的预览、紧凑的那一行）：和核心发的通知一样的拼法
     public var sentence: String {
         var parts: [String] = []
         if !pending.isEmpty {
-            parts.append("还有 \(pending.count) 件等你：" + pending.prefix(3).map { Self.phrase($0.title) }.joined(separator: "、")
-                         + (pending.count > 3 ? "等" : ""))
+            parts.append(T("还有 \(pending.count) 件等你：") + pending.prefix(3).map { Self.phrase($0.title) }.joined(separator: "、")
+                         + (pending.count > 3 ? T("等") : ""))
         }
-        if let u = urgent.first { parts.append("急事：\(Self.phrase(u))" + (urgent.count > 1 ? "等 \(urgent.count) 件" : "")) }
-        if !done.isEmpty { parts.append("替你做了 \(done.count) 件") }
-        return parts.isEmpty ? "要你决定的都处理完了。" : parts.joined(separator: "；") + "。"
+        if let u = urgent.first { parts.append(T("急事：\(Self.phrase(u))") + (urgent.count > 1 ? T("等 \(urgent.count) 件") : "")) }
+        if !done.isEmpty { parts.append(T("替你做了 \(done.count) 件")) }
+        return parts.isEmpty ? T("要你决定的都处理完了。") : parts.joined(separator: "；") + T("。")
     }
 
     /// 标题拼进句子里：去掉末尾的句号、分号、逗号
@@ -239,16 +239,16 @@ enum TodayStack {
         guard stack.count > 1 else { return nil }
         let unit = unit(stack[0].tool)
         if Set(stack.map { $0.kind ?? "" }).count == 1, let t = stack[0].title, let w = what(t, stack.count - 1, unit: unit) { return w }
-        return "\(stack.count - 1) \(unit)\(stack[0].tool.name)的事"
+        return T("\(stack.count - 1) \(unit)\(stack[0].tool.name)的事")
     }
     static func cards(_ items: [TodayCard]) -> [[TodayCard]] { group(items) { key($0.tool, $0.kind, $0.title) } }
 
     /// 量词：邮件论封，扫描论样（和扫描页一样），别的论件
-    static func unit(_ tool: ToolIcon) -> String { tool == .mail ? "封" : tool == .scan ? "样" : "件" }
+    static func unit(_ tool: ToolIcon) -> String { tool == .mail ? T("封") : tool == .scan ? T("样") : T("件") }
 
     /// 一叠下面「还有 N …」写什么：标题是「一封可疑邮件（…）」这样「一X」开头的，写「4 封可疑邮件」；
     /// 「可疑邮件：某银行…」这样冒号前是一个短的类别的，写「4 封可疑邮件」；别的写不出，nil
-    static func what(_ title: String, _ n: Int, unit: String = "件") -> String? {
+    static func what(_ title: String, _ n: Int, unit: String = T("件")) -> String? {
         guard n > 0 else { return nil }
         var t = title
         if let i = t.firstIndex(of: "（"), t.hasSuffix("）") { t = String(t[..<i]) }   // 括号里是这一封的
@@ -268,7 +268,7 @@ enum TodayStack {
 
     /// 一叠在菜单里的一行：「一封可疑邮件（…）」× 8 →「8 封可疑邮件」；「下载里的「a.com」可能是病毒」× 2 →「下载里 2 样可能是病毒」
     /// （书名号里是那一个的名字，合起来就换成个数）；别的写成「2 件：…」（菜单会截掉长字的尾巴，件数放前面）
-    static func countTitle(_ title: String, _ n: Int, unit: String = "件") -> String {
+    static func countTitle(_ title: String, _ n: Int, unit: String = T("件")) -> String {
         guard n > 1 else { return title }
         if let w = what(title, n, unit: unit) { return w }   // 「可疑邮件：某银行：账户已冻结」× 8 →「8 封可疑邮件」，和一叠下面写的一样
         var t = title
@@ -279,7 +279,7 @@ enum TodayStack {
             if lo > t.startIndex, t[t.index(before: lo)] == "的" { lo = t.index(before: lo) }
             return String(t[..<lo]) + " \(n) \(unit)" + String(t[b.upperBound...])
         }
-        return "\(n) \(unit)：\(t)"
+        return T("\(n) \(unit)：\(t)")
     }
 }
 
@@ -348,7 +348,7 @@ public struct DoneRow: Identifiable, Equatable {
             m.undone = row.members.allSatisfy(\.undone)
             let boxes = Set(row.members.compactMap { $0.group?.badge })
             if g.key.hasPrefix("mailbox|"), boxes.count > 1 {
-                m.group = DoneGroup(key: g.key, text: g.text, n: n, label: nil, badge: "\(boxes.count) 个邮箱")
+                m.group = DoneGroup(key: g.key, text: g.text, n: n, label: nil, badge: T("\(boxes.count) 个邮箱"))
             }
             return m
         }
@@ -411,7 +411,7 @@ public struct NoticeRow: Identifiable, Equatable, Sendable {
 }
 
 extension WindowModel {
-    static let askNotificationsText = "通知未开启，无法收到简报和急事提醒"
+    static var askNotificationsText: String { T("通知未开启，无法收到简报和急事提醒") }
 
     /// 「今天」顶上现在要画的几行：本体的一句、核心的几句、还没开通知
     public var shownNotices: [NoticeRow] {
@@ -427,15 +427,15 @@ extension WindowModel {
         switch n.kind {
         case "stopped":
             guard let host else { return nil }
-            return ("重新启动", { host.perform(app: n.id, action: .restart) })
+            return (T("重新启动"), { host.perform(app: n.id, action: .restart) })
         case "memory_too_new":
             guard let host else { return nil }
-            return ("检查更新", { host.checkForUpdates() })
+            return (T("检查更新"), { host.checkForUpdates() })
         case "notifications":
-            return ("打开系统设置", { [weak self] in self?.openSystemSettings(HostSystemCheck.notificationSettings) })
+            return (T("打开系统设置"), { [weak self] in self?.openSystemSettings(HostSystemCheck.notificationSettings) })
         case "ask_notifications":
             guard let host else { return nil }
-            return ("开启通知", { host.askNotifications() })
+            return (T("开启通知"), { host.askNotifications() })
         default:
             return nil
         }
@@ -814,14 +814,14 @@ public struct SearchAnswer {
     /// 搜完以后结果下面的几行（没搜成、连不上的那一句另外画）。都没答上来的那一句由面板画成带「再试一次」的出错提示
     public var lines: [String] {
         if allFailed { return [] }
-        let missing = failed.map { "\($0)未响应" }
+        let missing = failed.map { T("\($0)未响应") }
         if !cards.isEmpty || !hits.isEmpty || partialNote != nil { return missing }
-        return [failed.isEmpty ? "未找到结果" : "其他应用中未找到结果"] + missing
+        return [failed.isEmpty ? T("未找到结果") : T("其他应用中未找到结果")] + missing
     }
 
     /// 都没答上来时那一句：一个应用不写「都」
     public var allFailedText: String {
-        "\(failed.joined(separator: "、"))未响应，搜索未完成"
+        T("\(failed.joined(separator: "、"))未响应，搜索未完成")
     }
     /// 没搜成时说的一句话：没有能搜的应用、连不上螺壳
     public var note: String?
@@ -1099,6 +1099,7 @@ public final class WindowModel: ObservableObject {
     static let panelShiftedKey = "luoke.window.panelShifted"
     static let appsKey = "luoke.window.appsExpanded"
     static let appearanceKey = "luoke.window.appearance"
+    static let languageKey = "luoke.window.language"
 
     /// defaults：侧栏收起、「应用」展开、「今天」的密度记在哪（nil 就不记）
     public init(defaults: UserDefaults? = nil) {
@@ -1107,6 +1108,8 @@ public final class WindowModel: ObservableObject {
         panelOpen = defaults?.bool(forKey: Self.panelKey) ?? false
         appsExpanded = defaults?.bool(forKey: Self.appsKey) ?? false
         appearance = Appearance(rawValue: defaults?.string(forKey: Self.appearanceKey) ?? "") ?? .system
+        language = LKLanguage(rawValue: defaults?.string(forKey: Self.languageKey) ?? "") ?? .system
+        L10n.choice = language
     }
 
     // MARK: 算出来的
@@ -1122,7 +1125,7 @@ public final class WindowModel: ObservableObject {
     /// 叠着的小图标里亮着的那个；在「应用管理」时这一行亮着、小图标都照常
     public var appsNow: Page? { appsRowLit && page != .apps ? page : nil }
     /// 读屏和悬停时说正在看哪个
-    public var appsNowName: String? { appsRowLit ? (page == .apps ? "应用管理" : page.title) : nil }
+    public var appsNowName: String? { appsRowLit ? (page == .apps ? T("应用管理") : page.title) : nil }
 
     /// 「应用」下面的页：记忆是一级入口，不算（负责人 11-14）
     func isAppPage(_ p: Page) -> Bool { p == .apps || (p != .mem && apps.contains { $0.id == p }) }
@@ -1144,8 +1147,8 @@ public final class WindowModel: ObservableObject {
         return (installedApps ?? []).compactMap { i in
             let tool = AgentFeed.tool(i.accessory)
             guard let to = i.update, tool != .core, seen.insert(tool).inserted else { return nil }
-            return QuietRow(id: Self.updatePrefix + tool.rawValue, tool: tool, text: "\(tool.name)可以升级到 \(to)",
-                            sub: "由螺壳安装，确认后升级", action: "升级")
+            return QuietRow(id: Self.updatePrefix + tool.rawValue, tool: tool, text: T("\(tool.name)可以升级到 \(to)"),
+                            sub: T("由螺壳安装，确认后升级"), action: T("升级"))
         }
     }
 
@@ -1327,7 +1330,8 @@ public final class WindowModel: ObservableObject {
         appBaseTab = nil
         appDialogStack = []
         if let base { appTab = base }
-        loadVisible(onlyMissing: true)
+        // 底下那一页重新取：弹窗里跑完的事（预演规则、清理）它的进度横幅还停在打开弹窗时的样子
+        loadVisible(onlyMissing: false)
     }
 
     /// 设置里换标签
@@ -1393,18 +1397,18 @@ public final class WindowModel: ObservableObject {
         let cal = Calendar.current
         let hm = String(format: "%02d:%02d", cal.component(.hour, from: d), cal.component(.minute, from: d))
         if cal.isDate(d, inSameDayAs: now()) { return hm }
-        return "\(cal.component(.month, from: d))月\(cal.component(.day, from: d))日 \(hm)"
+        return T("\(cal.component(.month, from: d))月\(cal.component(.day, from: d))日 \(hm)")
     }
 
     /// 连不上超过 30 秒：窗口每 2 秒自己重连，到这时多半是螺壳的核心出了事，给用户一件能做的事
     public var offlineLong: Bool { offlineSince.map { now().timeIntervalSince($0) > 30 } ?? false }
-    public static let offlineAdvice = "如仍无法恢复，请从菜单栏的螺壳图标选择「退出螺壳」后重新打开"
+    public static var offlineAdvice: String { T("如仍无法恢复，请从菜单栏的螺壳图标选择「退出螺壳」后重新打开") }
     /// 断开时的说法：一律是「螺壳暂时没响应」，不说「连不上」「重试」这类系统腔（文案经 Gemini 网页版打磨，2026-11-09）
-    public static let offlineShort = "螺壳暂时没响应"
+    public static var offlineShort: String { T("螺壳暂时没响应") }
     /// 页没取到时卡片上的第二行：窗口自己在重取
-    public static let autoRetrying = "正在自动重试"
+    public static var autoRetrying: String { T("正在自动重试") }
     /// 断开时点了按钮
-    public static let offlineFailed = "螺壳暂时没响应，操作未完成"
+    public static var offlineFailed: String { T("螺壳暂时没响应，操作未完成") }
 
     /// `/feed` 的 `apps` 事件：这个应用变了。重新取应用列表；正看着它的页就重新取那一页；正看着权限就重新取权限。
     func agentAppChanged(_ app: String) {
@@ -1417,7 +1421,7 @@ public final class WindowModel: ObservableObject {
     /// 应用缺的权限叫什么（没取到权限就只说几项）
     public func needsText(_ app: AgentApp) -> String {
         let names = app.needs.compactMap { k in agentPermissions?.first { $0.app == app.id && $0.key == k }?.title }
-        return names.count == app.needs.count ? names.joined(separator: "、") : "\(app.needs.count) 项权限"
+        return names.count == app.needs.count ? names.joined(separator: "、") : T("\(app.needs.count) 项权限")
     }
 
     // MARK: 「设置 · 权限」（接上核心时，§10）
@@ -1497,7 +1501,7 @@ public final class WindowModel: ObservableObject {
     func permissionAnswered(app: String, id: String, op: String, text: String, error: Bool) {
         permissionPending["\(app)#\(id)"] = nil
         if op == "request", sheet?.app == app, sheet?.key == id { sheet = nil }
-        if !text.isEmpty { show(text) } else if error { show("修改失败") }
+        if !text.isEmpty { show(text) } else if error { show(T("修改失败")) }
     }
 
     /// 螺壳.app 报它自己的权限（§10 `POST /host`）：启动时报一次，变了再报（例如用户从系统设置回来）。
@@ -1567,7 +1571,7 @@ public final class WindowModel: ObservableObject {
         default: key = "default"
         }
         let a = answers[key] ?? answers["default"] ?? Answer(question: "", text: "")
-        answer = Answer(question: askContext.map { "\($0)：\(a.question)" } ?? a.question, text: a.text, rows: a.rows, primary: a.primary)
+        answer = Answer(question: askContext.map { T("\($0)：\(a.question)") } ?? a.question, text: a.text, rows: a.rows, primary: a.primary)
         askOpen = true
     }
 
@@ -1603,7 +1607,7 @@ public final class WindowModel: ObservableObject {
     }
 
     public func appAbsence(_ tool: ToolIcon) -> AppAbsence {
-        guard let row = appRows.first(where: { $0.tool == tool }) else { return AppAbsence(text: "\(tool.name)尚未接入螺壳", fix: nil) }
+        guard let row = appRows.first(where: { $0.tool == tool }) else { return AppAbsence(text: T("\(tool.name)尚未接入螺壳"), fix: nil) }
         switch row.state {
         case .disabled: return AppAbsence(text: "\(tool.name)已停用", fix: row.actions.contains(.enable) ? .enable : .manage)
         case .installable, .unavailable: return AppAbsence(text: "\(tool.name)尚未安装", fix: .manage)
@@ -1768,7 +1772,7 @@ public final class WindowModel: ObservableObject {
             cards.insert(TodayCard(id: "pin-\(UUID().uuidString.prefix(6))", tool: .core, time: nil, surface: SurfaceModel(surface: s)), at: 0)
         }
         closeAsk()
-        show("已固定到今天")
+        show(T("已固定到今天"))
     }
 
     /// 展开成整页对话
@@ -1783,6 +1787,13 @@ public final class WindowModel: ObservableObject {
 
     /// 外观（设置 · 通用，走查重画稿）：跟随系统、浅色、深色；记在这台 Mac 的这个窗口里
     @Published public private(set) var appearance: Appearance = .system
+    /// 界面语言（beta 2.1）：默认跟系统；改了整个窗口跟着换，核心下次请求起按它出字（Accept-Language）
+    @Published public private(set) var language: LKLanguage = .system
+    public func setLanguage(_ l: LKLanguage) {
+        language = l
+        L10n.choice = l
+        defaults?.set(l.rawValue, forKey: Self.languageKey)
+    }
     public func setAppearance(_ a: Appearance) {
         appearance = a
         defaults?.set(a.rawValue, forKey: Self.appearanceKey)
@@ -1794,8 +1805,8 @@ public final class WindowModel: ObservableObject {
     /// 页标题旁边的日期：「11月4日 星期三」
     public var dateLine: String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "M月d日 EEEE"
+        f.locale = Locale(identifier: L10n.current == .en ? "en_US" : "zh_CN")
+        f.dateFormat = L10n.current == .en ? "EEEE, MMMM d" : T("M月d日 EEEE")
         return f.string(from: now())
     }
 
@@ -1840,14 +1851,14 @@ public final class WindowModel: ObservableObject {
     }
 
     /// 核心没有这一类的名字时写的（luoke_agent/agent.py `_label`）
-    static let unnamedKind = "这一类事"
+    static var unnamedKind: String { T("这一类事") }
 
     // MARK: 今天里的点按
 
     public func handleUrgent(_ id: String, primary: Bool) {
         guard let i = urgent.firstIndex(where: { $0.id == id }) else { return }
         let item = urgent.remove(at: i)
-        show(primary ? "已移到垃圾邮件" : "标成不可疑") { [weak self] in self?.urgent.insert(item, at: min(i, self?.urgent.count ?? 0)) }
+        show(primary ? T("已移到垃圾邮件") : T("标成不可疑")) { [weak self] in self?.urgent.insert(item, at: min(i, self?.urgent.count ?? 0)) }
     }
 
     public func tap(card: TodayCard, name: String, context: JSONValue) {
@@ -1894,7 +1905,7 @@ public final class WindowModel: ObservableObject {
         let c = cards.remove(at: i)
         done.insert(row, at: 0)
         let actID = "act-\(row.id)"
-        activity.insert(ActivityRow(id: actID, day: "今天", time: row.time, tool: row.tool, auto: false, text: row.text,
+        activity.insert(ActivityRow(id: actID, day: T("今天"), time: row.time, tool: row.tool, auto: false, text: row.text,
                                     undoLabel: row.undoLabel, mark: .new), at: 0)
         let restore: () -> Void = { [weak self] in
             guard let self, self.restores[row.id] != nil else { return }
@@ -1910,13 +1921,13 @@ public final class WindowModel: ObservableObject {
     public func undoDone(_ id: String) {
         if let r = restores[id] {
             r()
-            show("已撤销")
+            show(T("已撤销"))
             return
         }
         guard let i = done.firstIndex(where: { $0.id == id }), !done[i].undone else { return }
         done[i].undone = true
-        let label = done[i].undoLabel ?? "撤销"
-        show(label == "放回" || label == "恢复" ? "已恢复" : "已撤销") { [weak self] in
+        let label = done[i].undoLabel ?? T("撤销")
+        show(label.isWord("放回") || label.isWord("恢复") ? T("已恢复") : T("已撤销")) { [weak self] in
             if let j = self?.done.firstIndex(where: { $0.id == id }) { self?.done[j].undone = false }
         }
     }
@@ -1930,7 +1941,7 @@ public final class WindowModel: ObservableObject {
             return
         }
         activity[i].undone = true
-        show(activity[i].undoLabel == "放回" || activity[i].undoLabel == "恢复" ? "已恢复" : "已撤销") { [weak self] in
+        show(activity[i].undoLabel?.isWord("放回") == true || activity[i].undoLabel?.isWord("恢复") == true ? T("已恢复") : T("已撤销")) { [weak self] in
             if let j = self?.activity.firstIndex(where: { $0.id == id }) { self?.activity[j].undone = false }
         }
     }
@@ -1944,12 +1955,12 @@ public final class WindowModel: ObservableObject {
     /// 一切正常、本体也没给时是 nil，左下角只有 logo
     public var sidebarNews: SidebarNews? {
         if !coreReachable {
-            return SidebarNews(light: .off, text: "没响应", help: "螺壳暂时没响应，窗口在等它恢复") { [weak self] in
+            return SidebarNews(light: .off, text: T("没响应"), help: T("螺壳暂时没响应，窗口在等它恢复")) { [weak self] in
                 self?.go(.prefs, tab: self?.hostSettingsTab.rawValue)
             }
         }
         if !engineReady {
-            return SidebarNews(light: .warn, text: "在准备", help: "螺壳在准备，去设置里看") { [weak self] in
+            return SidebarNews(light: .warn, text: T("在准备"), help: T("螺壳在准备，去设置里看")) { [weak self] in
                 self?.go(.prefs, tab: PrefsTab.model.rawValue)
             }
         }
@@ -1961,7 +1972,7 @@ public final class WindowModel: ObservableObject {
         case .error: light = .bad
         }
         return SidebarNews(light: light, text: n.text, help: n.detail ?? n.text, detail: n.detail,
-                           actionLabel: n.actionLabel ?? "去设置里改") { [weak self] in
+                           actionLabel: n.actionLabel ?? T("去设置里改")) { [weak self] in
             if let open = n.open { open() } else { self?.go(.prefs, tab: (n.kind == .downloading ? PrefsTab.model : self?.hostSettingsTab)?.rawValue) }
         }
     }
@@ -2078,7 +2089,7 @@ public final class WindowModel: ObservableObject {
         case .tier(let id):
             for i in s.models.tiers.indices where s.models.tiers[i].id == id {
                 s.models.tiers[i].state = .switching(progress: 0)
-                show("开始下载\(s.models.tiers[i].shownTitle)，完成后自动切换")
+                show(T("开始下载\(s.models.tiers[i].shownTitle)，完成后自动切换"))
             }
         case .localAPI(let on): s.models.advanced.enabled = on
         case .autoCheckUpdates(let on): s.general.autoCheck = on
@@ -2124,7 +2135,7 @@ public final class WindowModel: ObservableObject {
         apps[i].update = nil
         quiet.removeAll { $0.id == "upd-\(tool.rawValue)" }
         if let j = catalog.firstIndex(where: { $0.tool == tool }) { catalog[j].state = .installed }
-        show("\(tool.name)升到 \(to)")
+        show(T("\(tool.name)升到 \(to)"))
     }
 
     /// 本体给的数据变了（`hostAppsChanged`、`hostSettingsChanged`）：页上读 `hostDataTick` 才会重画
@@ -2165,7 +2176,7 @@ public final class WindowModel: ObservableObject {
         if let host { host.perform(app: row.id, action: action); return }
         switch action {
         case .uninstall: uninstall(row.tool)
-        default: show("\(row.name)：\(action.title)")
+        default: show(T("\(row.name)：\(action.title)"))
         }
     }
 
@@ -2177,7 +2188,7 @@ public final class WindowModel: ObservableObject {
     /// 装应用：接着本体时交给它
     public func install(_ row: HostAppRow) {
         if let host { host.install(app: row.id); return }
-        show("装\(row.name)：下载、核对签名、装好、本机试跑")
+        show(T("装\(row.name)：下载、核对签名、装好、本机试跑"))
     }
 
     /// 卸载应用（用户已在应用管理页上确认过）：接着本体时交给它；示例里直接从列表拿掉
@@ -2186,13 +2197,13 @@ public final class WindowModel: ObservableObject {
         apps.removeAll { $0.tool == tool }
         if let j = catalog.firstIndex(where: { $0.tool == tool }) { catalog[j].state = .installable }
         quiet.removeAll { $0.id == "upd-\(tool.rawValue)" }
-        show("卸载了\(tool.name)")
+        show(T("卸载了\(tool.name)"))
     }
 
     /// 「Powered by 螺壳」那一节的「欢迎接入」：去官网的接入介绍。地址由出版方给（`integrationGuideURL`），没给时先说一声
     public var integrationGuideURL: URL? = nil
     public func openIntegrationGuide() {
-        if let u = integrationGuideURL { NSWorkspace.shared.open(u) } else { show("接入介绍在官网上") }
+        if let u = integrationGuideURL { NSWorkspace.shared.open(u) } else { show(T("接入介绍在官网上")) }
     }
 
     /// 截图、测试里不碰系统的剪贴板和系统设置
@@ -2217,8 +2228,8 @@ public final class WindowModel: ObservableObject {
 
     public func requestPermission(_ key: String) {
         guard let row = permissions.first(where: { $0.id == key }) else { return }
-        let facts = key == "calendar" ? ["加入日程时写一个事件", "只在这台 Mac 上"] : ["让它也能搜到", "只在这台 Mac 上"]
-        sheet = PermissionSheet(key: key, owner: row.owner, title: key == "calendar" ? "读写日历" : "读取\(row.title)", facts: facts)
+        let facts = key == "calendar" ? [T("加入日程时写一个事件"), T("只在这台 Mac 上")] : [T("让它也能搜到"), T("只在这台 Mac 上")]
+        sheet = PermissionSheet(key: key, owner: row.owner, title: key == "calendar" ? T("读写日历") : T("读取\(row.title)"), facts: facts)
     }
 
     public func closeSheet() { sheet = nil }
@@ -2241,7 +2252,7 @@ public final class WindowModel: ObservableObject {
         cards.removeAll { $0.id == "perm-\(key)" }
         for i in searchSections.indices where searchSections[i].needsPermission == key { searchSections[i].needsPermission = nil }
         sheet = nil
-        show("已允许")
+        show(T("已允许"))
     }
 
     // MARK: 设置
@@ -2288,7 +2299,7 @@ public final class WindowModel: ObservableObject {
 
     /// 「免打扰」能选的：常用的两档、关，加上现在的（核心里设的可能不在这几档里）
     public var quietOptions: [String] {
-        var o = ["22:00 – 08:00", "23:00 – 07:00", "关"]
+        var o = ["22:00 – 08:00", "23:00 – 07:00", T("关")]
         if !o.contains(quietHours) { o.insert(quietHours, at: 0) }
         return o
     }
@@ -2298,13 +2309,13 @@ public final class WindowModel: ObservableObject {
 
     public func setDelegate(_ id: String, on: Bool) {
         if let i = delegates.firstIndex(where: { $0.id == id }) { delegates[i].on = on }
-        show(on ? "已开启" : "已关闭")
+        show(on ? T("已开启") : T("已关闭"))
     }
 
     public func setTier(_ id: String) {
         guard id != currentTier, let t = tiers.first(where: { $0.id == id }) else { return }
         currentTier = id
-        show("将切换到\(t.title)：空闲时下载，完成后切换")
+        show(T("将切换到\(t.title)：空闲时下载，完成后切换"))
     }
 
     // MARK: 菜单栏图标
@@ -2314,15 +2325,15 @@ public final class WindowModel: ObservableObject {
             let until = pausedUntil == nil ? JSONValue.string(AgentFeed.iso(Date().addingTimeInterval(3600))) : .null
             pausedUntil = pausedUntil == nil ? AgentFeed.hhmm(Date().addingTimeInterval(3600)) : nil
             backend.updateSettings(["paused_until": until])
-            show(pausedUntil != nil ? "提醒已暂停一小时，事项仍会列入「今天」" : "提醒已恢复")
+            show(pausedUntil != nil ? T("提醒已暂停一小时，事项仍会列入「今天」") : T("提醒已恢复"))
             return
         }
         if pausedUntil == nil {
             pausedUntil = "11:02"
-            show("提醒已暂停一小时，事项仍会列入「今天」")
+            show(T("提醒已暂停一小时，事项仍会列入「今天」"))
         } else {
             pausedUntil = nil
-            show("提醒已恢复")
+            show(T("提醒已恢复"))
         }
     }
 

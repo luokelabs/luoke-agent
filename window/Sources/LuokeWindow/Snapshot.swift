@@ -393,10 +393,6 @@ public enum Snapshot {
                 m.go(.mail)
             },
             shipped("today-no-fda", "今天 · 第一次扫描，还没给完全磁盘访问", scan: "first-run-no-fda"),
-            shipped("today-malware", "今天 · 下载里有报毒的文件", scan: "malware"),
-            shipped("today-malware-ignored", "今天 · 在「update.scpt」上点了「不是病毒」（工具答复的那一行，带撤销）", scan: "malware") {
-                answered($0, scan: "malware", "call-scan_ignore.json")
-            },
         ] + mailScenes + [
             shipped("today-brief", "今天 · 点开简报") {
                 $0.briefWords = "有 3 件急事先看：一封冒充银行的邮件，两个下载的文件疑似病毒。另外替你把 2 封邮件标成了已读，还有 1 封等你处理"
@@ -578,9 +574,9 @@ public enum Snapshot {
                 m.engineReady = false
                 m.waitingForFeed = true
             },
-            stress("today-urgent-groups", "今天 · 急事 4 组以上（报毒、可疑邮件、会议、磁盘、登录）") { moreUrgent($0) },
-            renamed(shipped("today", "今天", scan: "malware"), "stress-today-long-name", "压力 · 今天 · 超长文件名"),
-            renamed(shipped("scan", "螺壳扫描", scan: "malware") { $0.go(.scan) }, "stress-scan-long-name", "压力 · 螺壳扫描 · 超长文件名"),
+            stress("today-urgent-groups", "今天 · 急事 4 组以上（可疑邮件、会议、磁盘、登录）") { moreUrgent($0) },
+            renamed(shipped("today", "今天", scan: ToolSample.fullScan), "stress-today-long-name", "压力 · 今天 · 超长文件名"),
+            renamed(shipped("scan", "螺壳扫描", scan: ToolSample.fullScan) { $0.go(.scan) }, "stress-scan-long-name", "压力 · 螺壳扫描 · 超长文件名"),
             stress("scan-unreachable", "螺壳扫描 · 页面一次也没拿到，连不上螺壳超过 30 秒", pages: false) { m in
                 offline(m, since: 17 * 60)
                 m.go(.scan)
@@ -622,9 +618,8 @@ public enum Snapshot {
                 m.cards = []
             },
             end(stress("today-many", "今天 · 邮件的卡片多 5 倍（急事 40 多张）", scale: many)),
-            shipped("stress-today-done-more", "压力 · 今天 · 「已经替你做了」6 行，露 3 行（另 5 行是手写的示意）", scan: "malware") { m in
-                answered(m, scan: "malware", "call-scan_ignore.json")
-                m.done += moreDone
+            shipped("stress-today-done-more", "压力 · 今天 · 「已经替你做了」6 行，露 3 行（另 5 行是手写的示意）", scan: ToolSample.fullScan) { m in
+                                m.done += moreDone
             },
             stress("today-mini-app-stopped", "侧栏收成图标 · 邮件助手没在运行") { m in
                 m.setSidebar(mini: true)
@@ -645,9 +640,8 @@ public enum Snapshot {
                     DoneRow(id: "x-d4", tool: .mail, text: "把 2 封账单放进了「账单」", time: "07:30"),
                 ]
             },
-            shipped("stress-today-done-many", "压力 · 今天 · 「已经替你做了」4 行（点完「不是病毒」，另 3 行是手写的示意）", scan: "malware") { m in
-                answered(m, scan: "malware", "call-scan_ignore.json")
-                m.done += [
+            shipped("stress-today-done-many", "压力 · 今天 · 「已经替你做了」4 行（3 行是手写的示意）", scan: ToolSample.fullScan) { m in
+                                m.done += [
                     DoneRow(id: "x-d1", tool: .mail, text: "把 3 封订阅邮件归档了", time: "09:30", undoLabel: "撤销"),
                     DoneRow(id: "x-d2", tool: .scan, text: "清了 1.2 GB 的工具缓存", time: "08:00"),
                     DoneRow(id: "x-d3", tool: .mail, text: "给王老师的回信草稿写好了", time: "07:45", undoLabel: "撤销"),
@@ -667,26 +661,26 @@ public enum Snapshot {
             // 宽窗口的应用页：侧栏里「这个应用 → 权限」写出等的是哪一项（只有灯时看不出是什么）
             shipped("stress-wide-scan-no-fda", "压力 · 宽窗口 1440×900 · 螺壳扫描 · 没允许完全磁盘访问（侧栏「这个应用 → 权限」）",
                     scan: "first-run-no-fda", size: CGSize(width: 1440, height: 900)) { $0.go(.scan) },
-            // #51：急事 205 件的回放（标准的「今天」）、要你决定 40 件的简报。侧栏「今天」只数要你决定的、急事另一个红点；
+            // #51：急事 203 件的回放（标准的「今天」）、要你决定 40 件的简报。侧栏「今天」只数要你决定的、急事另一个红点；
             // 简报列前 3 件加「等」（点了跳到「要你决定」），最多两行；菜单栏里点一行急事，展开那一叠、收在「还有」后面的先全展开
             shipped("stress-brief-many", "压力 · 简报 · 要你决定 40 件（列前 3 件加「等」，最多两行）",
                     scan: "decide-3", decide: 40) { $0.openBrief(time: "08:00") },
-            stress("urgent-205-brief", "急事 205 件 + 要你决定 40 件 · 简报（侧栏「今天」只数要你决定，急事是红点）",
-                   flood: StressSample.urgentReplay - 5, decide: 40) { m in
+            stress("urgent-205-brief", "急事 203 件 + 要你决定 40 件 · 简报（侧栏「今天」只数要你决定，急事是红点）",
+                   flood: StressSample.urgentReplay - 3, decide: 40) { m in
                 moreUrgent(m)
                 m.openBrief(time: "08:00")
             },
-            stress("urgent-205-mini", "急事 205 件 · 侧栏收成图标（红点在图标左上角）", flood: StressSample.urgentReplay - 5) { m in
+            stress("urgent-205-mini", "急事 203 件 · 侧栏收成图标（红点在图标左上角）", flood: StressSample.urgentReplay - 3) { m in
                 moreUrgent(m)
                 m.setSidebar(mini: true)
             },
-            stress("urgent-205-menu-hidden-whole", "急事 205 件 · 菜单栏里点了「有人在新设备上登录了你的邮箱」（收在「还有 3 件急事」后面：急事先全展开）· 整页",
-                   flood: StressSample.urgentReplay - 5, size: CGSize(width: windowSize.width, height: 1500)) { m in
+            stress("urgent-205-menu-hidden-whole", "急事 203 件 · 菜单栏里点了「有人在新设备上登录了你的邮箱」（收在「还有 3 件急事」后面：急事先全展开）· 整页",
+                   flood: StressSample.urgentReplay - 3, size: CGSize(width: windowSize.width, height: 1500)) { m in
                 moreUrgent(m)
                 if let row = m.statusMenu.items.first(where: { $0.id == "urgent-x-login" }) { m.perform(row.action) }
             },
-            stress("urgent-205-menu-stack-whole", "急事 205 件 · 菜单栏里点了「200 封可疑邮件」（那一叠展开）· 整页",
-                   flood: StressSample.urgentReplay - 5, size: CGSize(width: windowSize.width, height: 1500)) { m in
+            stress("urgent-205-menu-stack-whole", "急事 203 件 · 菜单栏里点了「200 封可疑邮件」（那一叠展开）· 整页",
+                   flood: StressSample.urgentReplay - 3, size: CGSize(width: windowSize.width, height: 1500)) { m in
                 moreUrgent(m)
                 if let row = m.statusMenu.items.first(where: { $0.title == "200 封可疑邮件" }) { m.perform(row.action) }
             },

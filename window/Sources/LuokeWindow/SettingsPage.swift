@@ -11,7 +11,7 @@ struct SettingsPage: View {
     var body: some View {
         let data = model.settingsData
         PageScroll() {
-            PageHeader(title: "设置").lkEnter(0)
+            PageHeader(title: T("设置")).lkEnter(0)
             LKLineTabs(tabs: PrefsTab.shown.map { LKTabs.Tab(id: $0.rawValue, title: $0.title, external: model.prefsTabOpensElsewhere($0)) },
                        selected: model.prefsTab.shownTab.rawValue) {
                 model.selectPrefsTab(PrefsTab(rawValue: $0.id) ?? .general)
@@ -149,48 +149,52 @@ struct GeneralTab: View {
             // 连不上螺壳：说清楚哪些现在改不了（提醒归核心管；外观、登录时启动、能耗这几项不经过它，照样能改），
             // 「提醒」那一组整组变灰（负责人 11-15：显示空卡片和默认值，不说原因）
             if !model.coreReachable {
-                NoticeLine(row: NoticeRow(id: "offline", kind: "info", text: "未连接螺壳，提醒设置暂时无法更改"), action: nil)
+                NoticeLine(row: NoticeRow(id: "offline", kind: "info", text: T("未连接螺壳，提醒设置暂时无法更改")), action: nil)
                     .lkCard().padding(.bottom, LKSpace.x4)
             }
             SettingsGroup {
-                SettingsRow(title: "外观") {
+                SettingsRow(title: T("外观")) {
                     LKSegmented(options: Appearance.allCases.map { .init(value: $0, title: $0.title, symbol: nil) },
-                                value: Binding(get: { model.appearance }, set: { model.setAppearance($0) }), label: "外观")
+                                value: Binding(get: { model.appearance }, set: { model.setAppearance($0) }), label: T("外观"))
+                }
+                SettingsRow(title: T("语言")) {
+                    LKSegmented(options: LKLanguage.allCases.map { .init(value: $0, title: $0.title, symbol: nil) },
+                                value: Binding(get: { model.language }, set: { model.setLanguage($0) }), label: T("语言"))
                 }
                 if let g = data {
                     loginRow(g)
                     updateRow(g)
                     if let auto = g.autoCheck {     // 负责人 11-15：「每天自动检查」的开关在设置里找不到
-                        SettingsRow(title: "自动检查更新", note: "仅提示，不自动安装") {
-                            LKSwitch(on: Binding(get: { auto }, set: { model.applySetting(.autoCheckUpdates($0)) }), label: "自动检查更新")
+                        SettingsRow(title: T("自动检查更新"), note: T("仅提示，不自动安装")) {
+                            LKSwitch(on: Binding(get: { auto }, set: { model.applySetting(.autoCheckUpdates($0)) }), label: T("自动检查更新"))
                         }
                     }
                 }
             }
             if let g = data {
-                SettingsHeading(title: "性能与功耗")
+                SettingsHeading(title: T("性能与功耗"))
                 SettingsGroup {
-                    SettingsRow(title: "能耗模式") {
+                    SettingsRow(title: T("能耗模式")) {
                         LKSegmented(options: HostPowerMode.allCases.map { .init(value: $0, title: $0.title, symbol: nil) },
-                                    value: Binding(get: { g.powerMode }, set: { model.applySetting(.powerMode($0)) }), label: "能耗模式")
+                                    value: Binding(get: { g.powerMode }, set: { model.applySetting(.powerMode($0)) }), label: T("能耗模式"))
                     }
-                    SettingsRow(title: "使用电池时") {
+                    SettingsRow(title: T("使用电池时")) {
                         LKSegmented(options: HostBatteryMode.allCases.map { .init(value: $0, title: $0.title, symbol: nil) },
-                                    value: Binding(get: { g.batteryMode }, set: { model.applySetting(.batteryMode($0)) }), label: "使用电池时")
+                                    value: Binding(get: { g.batteryMode }, set: { model.applySetting(.batteryMode($0)) }), label: T("使用电池时"))
                     }
                     if let pause = g.pauseOnLowPower {
-                        SettingsRow(title: "低电量模式时暂停") {
-                            LKSwitch(on: Binding(get: { pause }, set: { model.applySetting(.pauseOnLowPower($0)) }), label: "低电量模式时暂停")
+                        SettingsRow(title: T("低电量模式时暂停")) {
+                            LKSwitch(on: Binding(get: { pause }, set: { model.applySetting(.pauseOnLowPower($0)) }), label: T("低电量模式时暂停"))
                         }
                     }
                 }
             }
-            SettingsHeading(title: "提醒")
+            SettingsHeading(title: T("提醒"))
             SettingsGroup {
                 // 现在的状态先写出来，各带一个去处（负责人 11-15：暂停提醒的状态看不到、没有恢复入口；通知被系统关了没有去系统设置的入口）
                 if let until = model.pausedUntil {
-                    SettingsRow(title: "提醒已暂停至 \(until)", noteWarns: true) {
-                        Button("恢复") { model.togglePause() }.buttonStyle(LKButtonStyle())
+                    SettingsRow(title: T("提醒已暂停至 \(until)"), noteWarns: true) {
+                        Button(T("恢复")) { model.togglePause() }.buttonStyle(LKButtonStyle())
                     }
                 }
                 ForEach(model.shownNotices.filter { $0.kind == "notifications" || $0.kind == "ask_notifications" }) { n in
@@ -199,8 +203,8 @@ struct GeneralTab: View {
                     }
                 }
                 // 总开关在这一节第一行；关着时下面几行变灰、不能选（负责人 11-15：总开关收在弹窗里，关掉以后外面三类照样亮着能选）
-                SettingsRow(title: "主动提醒", note: "关闭后不发送通知和简报，「今天」不受影响") {
-                    LKSwitch(on: Binding(get: { model.alertsOn }, set: { model.setAlerts($0) }), label: "主动提醒")
+                SettingsRow(title: T("主动提醒"), note: T("关闭后不发送通知和简报，「今天」不受影响")) {
+                    LKSwitch(on: Binding(get: { model.alertsOn }, set: { model.setAlerts($0) }), label: T("主动提醒"))
                 }
                 .disabled(!model.coreReachable)
                 .opacity(model.coreReachable ? 1 : 0.45)
@@ -212,19 +216,19 @@ struct GeneralTab: View {
                                         label: c.title)
                         }
                     }
-                    SettingsRow(title: "简报频率") {
-                        LKSelect(value: model.brief.rawValue, options: BriefMode.allCases.map(\.rawValue), label: "简报频率") {
+                    SettingsRow(title: T("简报频率")) {
+                        LKSelect(value: model.brief.rawValue, options: BriefMode.allCases.map(\.rawValue), label: T("简报频率")) {
                             model.setBrief(BriefMode(rawValue: $0) ?? .morning)
                         }
                     }
-                    SettingsRow(title: "每日简报") {
-                        LKSelect(value: model.briefTime, options: model.briefTimeOptions, label: "每日简报") { model.setBriefTime($0) }
+                    SettingsRow(title: T("每日简报")) {
+                        LKSelect(value: model.briefTime, options: model.briefTimeOptions, label: T("每日简报")) { model.setBriefTime($0) }
                     }
-                    SettingsRow(title: "免打扰") {
-                        LKSelect(value: model.quietHours, options: model.quietOptions, label: "免打扰") { model.setQuiet($0) }
+                    SettingsRow(title: T("免打扰")) {
+                        LKSelect(value: model.quietHours, options: model.quietOptions, label: T("免打扰")) { model.setQuiet($0) }
                     }
                     Button { model.settingsDialog = .alerts } label: {
-                        SettingsRow(title: "按应用分类设置") {
+                        SettingsRow(title: T("按应用分类设置")) {
                             LKIcon("chevron-right", size: 13).foregroundStyle(p.mutedFg)
                         }
                         .contentShape(Rectangle())
@@ -236,8 +240,8 @@ struct GeneralTab: View {
             }
             if data != nil {
                 SettingsLinks(items: [
-                    .init(title: "关于螺壳", action: { model.settingsDialog = .about }),
-                    .init(title: "卸载螺壳", danger: true, action: { model.settingsAction(.uninstall) }),
+                    .init(title: T("关于螺壳"), action: { model.settingsDialog = .about }),
+                    .init(title: T("卸载螺壳"), danger: true, action: { model.settingsAction(.uninstall) }),
                 ])
             }
         }
@@ -246,29 +250,29 @@ struct GeneralTab: View {
     @ViewBuilder private func loginRow(_ g: HostGeneral) -> some View {
         switch g.loginItem {
         case .on, .off:
-            SettingsRow(title: "登录时启动") {
-                LKSwitch(on: Binding(get: { g.loginItem == .on }, set: { model.applySetting(.loginItem($0)) }), label: "登录时启动")
+            SettingsRow(title: T("登录时启动")) {
+                LKSwitch(on: Binding(get: { g.loginItem == .on }, set: { model.applySetting(.loginItem($0)) }), label: T("登录时启动"))
             }
         case .requiresApproval:
-            SettingsRow(title: "登录时启动", note: "需在系统设置的「登录项」中允许", noteWarns: true) {
-                Button("打开系统设置") { model.openLoginItemsSettings() }.buttonStyle(LKButtonStyle(kind: .primary))
+            SettingsRow(title: T("登录时启动"), note: T("需在系统设置的「登录项」中允许"), noteWarns: true) {
+                Button(T("打开系统设置")) { model.openLoginItemsSettings() }.buttonStyle(LKButtonStyle(kind: .primary))
             }
         case .error(let why):
-            SettingsRow(title: "登录时启动", note: why, noteWarns: true) {
-                LKSwitch(on: Binding(get: { false }, set: { model.applySetting(.loginItem($0)) }), label: "登录时启动")
+            SettingsRow(title: T("登录时启动"), note: why, noteWarns: true) {
+                LKSwitch(on: Binding(get: { false }, set: { model.applySetting(.loginItem($0)) }), label: T("登录时启动"))
             }
         }
     }
 
     private func updateRow(_ g: HostGeneral) -> some View {
         // 没查过的不说「已是最新」（负责人 11-15：从没查过也写「当前是最新版」）
-        let checked = g.lastChecked.map { "上次检查：\(model.seenText($0))" }
-        let note = g.latestVersion.map { "有新版本 \($0)" } ?? (checked.map { "已是最新版本 · \($0)" } ?? "尚未检查")
-        return SettingsRow(title: "检查更新", note: note) {
+        let checked = g.lastChecked.map { T("上次检查：\(model.seenText($0))") }
+        let note = g.latestVersion.map { T("有新版本 \($0)") } ?? (checked.map { T("已是最新版本 · \($0)") } ?? T("尚未检查"))
+        return SettingsRow(title: T("检查更新"), note: note) {
             if g.latestVersion != nil {
-                Button("升级") { model.settingsAction(.upgrade) }.buttonStyle(LKButtonStyle(kind: .primary))
+                Button(T("升级")) { model.settingsAction(.upgrade) }.buttonStyle(LKButtonStyle(kind: .primary))
             } else {
-                LKIconButton(symbol: "refresh-cw", label: "检查更新") { model.settingsAction(.checkUpdates) }
+                LKIconButton(symbol: "refresh-cw", label: T("检查更新")) { model.settingsAction(.checkUpdates) }
             }
         }
     }
@@ -289,11 +293,11 @@ struct ModelsTab: View {
                 ForEach(data.tiers) { t in tierRow(t) }
             }
             if data.metered {
-                Text("当前为按流量计费的网络，不自动下载")
+                Text(T("当前为按流量计费的网络，不自动下载"))
                     .font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).padding(.top, LKSpace.x2)
             }
             if !data.catalog.isEmpty {
-                SettingsHeading(title: "模型清单")
+                SettingsHeading(title: T("模型清单"))
                 SettingsGroup {
                     ForEach(data.catalog) { r in
                         SettingsRow(title: r.name, note: r.shownPurpose) {
@@ -303,37 +307,37 @@ struct ModelsTab: View {
                     }
                 }
             }
-            SettingsLinks(links: [("高级（本机接口）", { model.settingsDialog = .advanced })])
+            SettingsLinks(links: [(T("高级（本机接口）"), { model.settingsDialog = .advanced })])
         }
     }
 
     @ViewBuilder private func tierRow(_ t: HostTier) -> some View {
         switch t.state {
         case .inUse:
-            SettingsRow(title: t.shownTitle, note: "\(t.blurb) · \(Self.gb(t.sizeGB))") { LKBadge(text: "使用中") }
+            SettingsRow(title: t.shownTitle, note: "\(t.blurb) · \(Self.gb(t.sizeGB))") { LKBadge(text: T("使用中")) }
                 .help(t.model)
         case .switching(let progress):
             SettingsRow(title: t.shownTitle, note: "\(t.blurb) · \(Self.gb(t.sizeGB))") {
                 // 正在用的这一档在补下模型：照样标「使用中」（负责人 11-15：补下模型时「正在用」标记没了）
-                if t.current { LKBadge(text: "使用中") }
+                if t.current { LKBadge(text: T("使用中")) }
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(progress.map { "下载中 \(Int($0 * 100))%" } ?? "等待下载").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
+                    Text(progress.map { T("下载中 \(Int($0 * 100))%") } ?? T("等待下载")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
                     ProgressCapsule(value: progress ?? 0).frame(width: 120)
                 }
             }
         case .available(let need) where need <= 0:      // 模型都在磁盘上：点了马上换
             SettingsRow(title: t.shownTitle, note: "\(t.blurb) · \(Self.gb(t.sizeGB))") {
-                Button("切换") { model.applySetting(.tier(t.id)) }.buttonStyle(LKButtonStyle())
+                Button(T("切换")) { model.applySetting(.tier(t.id)) }.buttonStyle(LKButtonStyle())
             }
         case .available(let need):
-            SettingsRow(title: t.shownTitle, note: "\(t.blurb) · 需要下载 \(Self.gb(need))") {
-                LKIconButton(symbol: "circle-arrow-down", label: "下载\(t.shownTitle)") { model.applySetting(.tier(t.id)) }
+            SettingsRow(title: t.shownTitle, note: T("\(t.blurb) · 需要下载 \(Self.gb(need))")) {
+                LKIconButton(symbol: "circle-arrow-down", label: T("下载\(t.shownTitle)")) { model.applySetting(.tier(t.id)) }
             }
         case .failed(let reason):
             SettingsRow(title: t.shownTitle, note: reason, noteWarns: true) {
-                if t.current { LKBadge(text: "使用中") }
+                if t.current { LKBadge(text: T("使用中")) }
                 // 再下一次也没用的（磁盘不够）不给「重新下载」（负责人 11-15：磁盘不够也给，点了没用）
-                if t.canRetry { LKIconButton(symbol: "refresh-cw", label: "重新下载") { model.settingsAction(.retryDownloads) } }
+                if t.canRetry { LKIconButton(symbol: "refresh-cw", label: T("重新下载")) { model.settingsAction(.retryDownloads) } }
             }
         }
     }
@@ -356,11 +360,11 @@ struct PrivacyTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SettingsGroup {
-                SettingsRow(title: "数据仅保存在这台 Mac 上", note: data?.dataLine ?? "邮件、记忆、文件索引均不上传") { EmptyView() }
+                SettingsRow(title: T("数据仅保存在这台 Mac 上"), note: data?.dataLine ?? T("邮件、记忆、文件索引均不上传")) { EmptyView() }
             }
             CanUseList(model: model, systemChecks: data?.systemChecks ?? [])
             if data?.canExport ?? false {
-                SettingsLinks(links: [("导出诊断信息", { model.settingsAction(.export) })])
+                SettingsLinks(links: [(T("导出诊断信息"), { model.settingsAction(.export) })])
             }
         }
     }
@@ -383,7 +387,7 @@ struct CanUseList: View {
         case "granted": return (.ok, account ? "已连接" : "已允许")
         case "denied": return account ? (.off, "未连接") : (.warn, "未允许")
         case "ask": return needed ? (.warn, "待允许") : (.off, account ? "未连接" : "未允许")
-        default: return (.off, "未知")
+        default: return (.off, T("未知"))
         }
     }
 
@@ -401,7 +405,7 @@ struct CanUseList: View {
             let accounts = model.agentPermissionRows("account")
             let each = model.agentPermissionRows("each-time")
             if !groups.isEmpty || !extras.isEmpty || !system.isEmpty || !accounts.isEmpty {
-                SettingsHeading(title: "螺壳的权限")
+                SettingsHeading(title: T("螺壳的权限"))
                 SettingsGroup {
                     ForEach(groups) { g in luokeRow(g) }
                     ForEach(Array(extras.enumerated()), id: \.offset) { _, c in systemCheckRow(c) }
@@ -409,10 +413,10 @@ struct CanUseList: View {
                     ForEach(accounts) { r in
                         SettingsRow(title: r.title, note: Self.light(r.kind, r.state, needed: model.isNeeded(r)).1) {
                             if (r.can ?? []).contains("open") {
-                                LKIconButton(symbol: "square-arrow-out-up-right", label: "打开") { model.permissionAction(r, "open") }
+                                LKIconButton(symbol: "square-arrow-out-up-right", label: T("打开")) { model.permissionAction(r, "open") }
                             }
                             if (r.can ?? []).contains("remove") {
-                                Button("移除") { model.permissionAction(r, "remove") }
+                                Button(T("移除")) { model.permissionAction(r, "remove") }
                                     .buttonStyle(LKButtonStyle(kind: .text))
                                     .disabled(model.permissionPending[r.id] != nil)
                             }
@@ -421,10 +425,10 @@ struct CanUseList: View {
                 }
             }
             if !each.isEmpty {
-                SettingsHeading(title: "每次询问")
+                SettingsHeading(title: T("每次询问"))
                 SettingsGroup {
                     ForEach(each) { r in
-                        let why = r.facts.isEmpty ? "每次需手动确认" : r.facts.joined(separator: "；")
+                        let why = r.facts.isEmpty ? T("每次需手动确认") : r.facts.joined(separator: "；")
                         SettingsRow(title: r.title, note: r.tool.name) {
                             LKIcon("lock").foregroundStyle(p.mutedFg).help(why).accessibilityLabel(why)
                         }
@@ -434,27 +438,27 @@ struct CanUseList: View {
         } else {
             let extras = Self.extraChecks(systemChecks, covered: Set(model.permissions.map(\.id)))
             if !model.permissions.isEmpty || !extras.isEmpty || !model.accounts.isEmpty {
-                SettingsHeading(title: "螺壳的权限")
+                SettingsHeading(title: T("螺壳的权限"))
                 SettingsGroup {
                     ForEach(model.permissions) { r in
                         SettingsRow(title: r.title, note: r.sub) {
                             if r.state == .granted {
                                 LKSwitch(on: .constant(true), label: r.title)
                             } else {
-                                Button("允许") { model.requestPermission(r.id) }.buttonStyle(LKButtonStyle(kind: r.state == .waiting ? .primary : .secondary))
+                                Button(T("允许")) { model.requestPermission(r.id) }.buttonStyle(LKButtonStyle(kind: r.state == .waiting ? .primary : .secondary))
                             }
                         }
                     }
                     ForEach(Array(extras.enumerated()), id: \.offset) { _, c in systemCheckRow(c) }
                     ForEach(model.accounts) { r in
                         SettingsRow(title: r.title, note: r.sub) {
-                            Button("移除") { model.show("授权码会从钥匙串里删掉") }.buttonStyle(LKButtonStyle(kind: .text))
+                            Button(T("移除")) { model.show(T("授权码会从钥匙串里删掉")) }.buttonStyle(LKButtonStyle(kind: .text))
                         }
                     }
                 }
             }
             if !model.eachTime.isEmpty {
-                SettingsHeading(title: "每次询问")
+                SettingsHeading(title: T("每次询问"))
                 SettingsGroup {
                     ForEach(model.eachTime) { e in
                         SettingsRow(title: e.title, note: e.tool.name) {
@@ -468,10 +472,10 @@ struct CanUseList: View {
 
     /// 本体检查的系统权限状态（如通知）：正常亮绿灯，未允许亮黄灯（通知未允许时可直接打开系统设置，经连接的 settingsOpener）
     @ViewBuilder private func systemCheckRow(_ c: HostSystemCheck) -> some View {
-        let label = c.ok ? "已允许" : "未允许"
+        let label = c.ok ? T("已允许") : T("未允许")
         SettingsRow(title: c.name, note: c.detail ?? label) {
             if !c.ok && c.key == HostSystemCheck.notifications {
-                Button("打开系统设置") { model.openSystemSettings(HostSystemCheck.notificationSettings) }
+                Button(T("打开系统设置")) { model.openSystemSettings(HostSystemCheck.notificationSettings) }
                     .buttonStyle(LKButtonStyle(kind: .secondary))
             }
             LKLight(state: c.ok ? .ok : .warn, label: label).help(label)
@@ -485,13 +489,13 @@ struct CanUseList: View {
         SettingsRow(title: r.title, note: "\(r.tool.name) · \(label)") {
             ForEach(r.can ?? [], id: \.self) { op in
                 if op == "settings" {
-                    Button { model.permissionAction(r, op) } label: { IconText("打开系统设置", symbol: "settings") }
+                    Button { model.permissionAction(r, op) } label: { IconText(T("打开系统设置"), symbol: "settings") }
                         .buttonStyle(LKButtonStyle(kind: .secondary)).disabled(busy)
                 } else if op == "request" {
-                    Button("允许") { model.permissionAction(r, op) }
+                    Button(T("允许")) { model.permissionAction(r, op) }
                         .buttonStyle(LKButtonStyle(kind: .primary)).disabled(busy)
                 } else if op == "open" {
-                    LKIconButton(symbol: "square-arrow-out-up-right", label: "打开") { model.permissionAction(r, op) }
+                    LKIconButton(symbol: "square-arrow-out-up-right", label: T("打开")) { model.permissionAction(r, op) }
                         .disabled(busy)
                 }
             }
@@ -509,10 +513,10 @@ struct CanUseList: View {
         let missing = Self.light("system", g.state, needed: g.rows.contains { model.isNeeded($0) }).1
         // 没给时也写哪些应用要用（本体的系统检查里同一种权限并进这一行，不再单列一行「照片 · 螺壳搜索要用」）
         let wants = g.rows.reduce(into: [String]()) { out, r in if !out.contains(r.tool.name) { out.append(r.tool.name) } }
-        let wanted = wants.isEmpty ? "" : " · \(wants.joined(separator: "、"))要用"
+        let wanted = wants.isEmpty ? "" : T(" · \(wants.joined(separator: "、"))要用")
         // 完全磁盘访问这类在系统设置里给的：macOS 要螺壳退出再打开才算数，没重开时这里照旧是没允许
-        let note = g.state == "granted" ? (users.isEmpty ? "暂无应用使用" : "\(users.joined(separator: "、")) 使用中")
-            : g.can.first == "settings" ? "\(missing)，允许后需重新打开螺壳\(wanted)" : missing + wanted
+        let note = g.state == "granted" ? (users.isEmpty ? T("暂无应用使用") : T("\(users.joined(separator: "、")) 使用中"))
+            : g.can.first == "settings" ? T("\(missing)，允许后需重新打开螺壳\(wanted)") : missing + wanted
         VStack(alignment: .leading, spacing: 0) {
             SettingsRow(title: g.title, note: note) {
                 if canExpand {
@@ -522,7 +526,7 @@ struct CanUseList: View {
                         }
                     } label: {
                         HStack(spacing: 4) {
-                            Text(isOpen ? "收起" : "按应用").font(LKFont.ui(LKType.caption))
+                            Text(isOpen ? T("收起") : T("按应用")).font(LKFont.ui(LKType.caption))
                             LKIcon("chevron-right", size: 11).rotationEffect(.degrees(isOpen ? 90 : 0))
                         }
                         .foregroundStyle(p.mutedFg)
@@ -530,14 +534,14 @@ struct CanUseList: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plainPointer)
-                    .accessibilityLabel(isOpen ? "收起各应用权限" : "展开各应用权限")
+                    .accessibilityLabel(isOpen ? T("收起各应用权限") : T("展开各应用权限"))
                 }
                 if g.state == "granted" {
                     LKSwitch(on: Binding(get: { !users.isEmpty }, set: { on in
                         for r in g.rows where model.hostPermissionOn(r) != on { model.setHostPermission(r, on: on) }
-                    }), label: "允许螺壳使用\(g.title)")
+                    }), label: T("允许螺壳使用\(g.title)"))
                 } else if let op = g.can.first, let r = g.rows.first(where: { $0.can?.contains(op) == true }) {
-                    Button(op == "settings" ? "打开系统设置" : "允许") { model.permissionAction(r, op) }
+                    Button(op == "settings" ? T("打开系统设置") : T("允许")) { model.permissionAction(r, op) }
                         .buttonStyle(LKButtonStyle(kind: .primary))
                 }
             }
@@ -551,7 +555,7 @@ struct CanUseList: View {
                             Text(r.tool.name).font(LKFont.ui(LKType.small))
                             Spacer(minLength: LKSpace.x3)
                             LKSwitch(on: Binding(get: { on }, set: { model.setHostPermission(r, on: $0) }),
-                                     label: "允许\(r.tool.name)使用\(g.title)")
+                                     label: T("允许\(r.tool.name)使用\(g.title)"))
                         }
                         .padding(.leading, 12).padding(.vertical, 6)
                         .overlay(alignment: .top) { Rectangle().fill(p.border).frame(height: 1).padding(.leading, 12) }
@@ -588,7 +592,7 @@ struct SettingsDialogView: View {
         VStack(alignment: .leading, spacing: 0) {
             if model.kinds.isEmpty {
                 SettingsGroup {
-                    SettingsRow(title: "暂无可单独设置的提醒类别") { EmptyView() }
+                    SettingsRow(title: T("暂无可单独设置的提醒类别")) { EmptyView() }
                 }
             } else {
                 SettingsGroup {
@@ -597,7 +601,7 @@ struct SettingsDialogView: View {
                             AppIcon(tool: k.tool, size: 20)
                             // 名字长的折行，右边那组选项不让位：每行的选项一样宽、靠右，自然对成列（#175：选项被挤成「立即…」、各行错开）
                             // 核心给不出名字的一类（应用清单里没有、但还有开着的事）：写「其他提醒」，前面有应用图标，不写「这一类事」
-                            let title = k.title == WindowModel.unnamedKind ? "其他提醒" : k.title
+                            let title = k.title == WindowModel.unnamedKind ? T("其他提醒") : k.title
                             Text(title).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                             LKSegmented(options: Level.allCases.map { .init(value: $0, title: $0.title, symbol: nil) },
@@ -613,7 +617,7 @@ struct SettingsDialogView: View {
 
     private var about: some View {
         SettingsGroup {
-            SettingsRow(title: "版本") {
+            SettingsRow(title: T("版本")) {
                 Text(model.settingsData?.general.currentVersion ?? "").font(LKFont.mono(LKType.small)).foregroundStyle(p.mutedFg)
                     .textSelection(.enabled)
             }
@@ -629,24 +633,24 @@ struct LocalAPIRows: View {
 
     var body: some View {
         SettingsGroup {
-            SettingsRow(title: "本机接口", note: "允许这台 Mac 上的其他程序使用螺壳的模型") {
-                LKSwitch(on: Binding(get: { api.enabled }, set: { model.applySetting(.localAPI($0)) }), label: "本机接口")
+            SettingsRow(title: T("本机接口"), note: T("允许这台 Mac 上的其他程序使用螺壳的模型")) {
+                LKSwitch(on: Binding(get: { api.enabled }, set: { model.applySetting(.localAPI($0)) }), label: T("本机接口"))
             }
-            if let e = api.error { SettingsRow(title: "开启失败", note: e, noteWarns: true) { EmptyView() } }
+            if let e = api.error { SettingsRow(title: T("开启失败"), note: e, noteWarns: true) { EmptyView() } }
             if api.enabled {
                 let url = "http://\(api.address):\(api.port)/v1"
-                SettingsRow(title: "地址") {
+                SettingsRow(title: T("地址")) {
                     Text(url).font(LKFont.mono(LKType.caption)).foregroundStyle(p.mutedFg).textSelection(.enabled)
-                    LKIconButton(symbol: "copy", label: "复制地址") { model.copy(url, said: "地址已复制") }
+                    LKIconButton(symbol: "copy", label: T("复制地址")) { model.copy(url, said: T("地址已复制")) }
                 }
                 if api.hasKey {
-                    SettingsRow(title: "密钥", note: "不显示，复制后使用") {
-                        LKIconButton(symbol: "copy", label: "复制密钥") { model.settingsAction(.copyKey) }
-                        LKIconButton(symbol: "refresh-cw", label: "更换密钥") { model.settingsAction(.rotateKey) }
+                    SettingsRow(title: T("密钥"), note: T("不显示，复制后使用")) {
+                        LKIconButton(symbol: "copy", label: T("复制密钥")) { model.settingsAction(.copyKey) }
+                        LKIconButton(symbol: "refresh-cw", label: T("更换密钥")) { model.settingsAction(.rotateKey) }
                     }
                 }
                 if !api.models.isEmpty {
-                    SettingsRow(title: "可用模型") {
+                    SettingsRow(title: T("可用模型")) {
                         Text(api.models.joined(separator: "、")).font(LKFont.mono(LKType.caption)).foregroundStyle(p.mutedFg)
                     }
                 }

@@ -1,0 +1,60 @@
+{
+  "reply": {
+    "id": 1009,
+    "jsonrpc": "2.0",
+    "result": {
+      "contents": [
+        {
+          "mimeType": "application/json",
+          "text": {
+            "category": null,
+            "evidence": {
+              "hits": [],
+              "state": "none"
+            },
+            "facts": {
+              "app": null,
+              "client": "/opt/gone/tool",
+              "clientType": "path",
+              "grants": [
+                "录屏"
+              ],
+              "loginItems": null
+            },
+            "finding": "permission.stale-grant/000000000003",
+            "known": true,
+            "modelNotes": [],
+            "path": "/opt/gone/tool",
+            "reveal": "/opt/gone/tool",
+            "rule": "permission.stale-grant",
+            "scanned": {
+              "finished": "2026-10-20T12:00:00Z",
+              "started": "2026-10-20T12:00:00Z"
+            },
+            "schema": 1,
+            "severity": "medium",
+            "urgent": false
+          },
+          "uri": "data/finding?id=permission.stale-grant/000000000003"
+        }
+      ],
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 1009,
+    "jsonrpc": "2.0",
+    "method": "resources/read",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "uri": "data/finding?id=permission.stale-grant/000000000003"
+    }
+  }
+}

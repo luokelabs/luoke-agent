@@ -108,7 +108,7 @@ public struct BrandLockup: View {
             Image(nsImage: image).resizable().interpolation(.high)
                 .aspectRatio(image.size.width / max(image.size.height, 1), contentMode: .fit)
                 .frame(height: height)
-                .accessibilityLabel("螺壳")
+                .accessibilityLabel(T("螺壳"))
         }
     }
 }

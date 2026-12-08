@@ -30,9 +30,10 @@
                 "facts": {
                   "label": "io.example.gone"
                 },
-                "finding": "persistence.launchagent-missing/000000000010",
+                "finding": "persistence.launchagent-missing/000000000009",
                 "group": "launch-agent",
                 "key": "i0",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",

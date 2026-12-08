@@ -19,40 +19,30 @@
                 "components": [
                   {
                     "children": [
+                      "r7",
                       "r10",
-                      "r13",
-                      "d14",
-                      "r18",
-                      "d19",
-                      "t20",
-                      "r24",
-                      "r28",
-                      "r32",
-                      "r36",
-                      "r40",
-                      "r44",
-                      "r48",
-                      "r52",
+                      "d11",
+                      "r15",
+                      "d16",
+                      "t17",
+                      "r21",
+                      "r25",
+                      "r29",
+                      "r33",
+                      "r37",
+                      "r41",
+                      "r45",
+                      "r49",
+                      "t50",
+                      "d51",
+                      "t52",
                       "t53",
-                      "d54",
-                      "t55",
+                      "t54",
+                      "d55",
                       "t56",
-                      "t57",
-                      "d58",
-                      "t59",
+                      "r59",
                       "r62",
-                      "r65",
-                      "t66",
-                      "d67",
-                      "t68",
-                      "r72",
-                      "r76",
-                      "r80",
-                      "r84",
-                      "r88",
-                      "r92",
-                      "t93",
-                      "t94"
+                      "t63"
                     ],
                     "component": "Column",
                     "id": "root"
@@ -98,38 +88,17 @@
                     "id": "s4"
                   },
                   {
-                    "component": "Text",
-                    "id": "t8",
-                    "text": "安全设置（1 项没查成）",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t9",
-                    "text": "1 项没开启",
-                    "variant": "h3"
-                  },
-                  {
-                    "children": [
-                      "t8",
-                      "t9"
-                    ],
-                    "component": "Column",
-                    "id": "s7"
-                  },
-                  {
                     "children": [
                       "s1",
-                      "s4",
-                      "s7"
+                      "s4"
                     ],
                     "component": "Row",
-                    "id": "r10",
+                    "id": "r7",
                     "justify": "spaceEvenly"
                   },
                   {
                     "component": "Text",
-                    "id": "n11",
+                    "id": "n8",
                     "text": "上次扫描：10月20日 20:00",
                     "variant": "caption"
                   },
@@ -140,318 +109,338 @@
                         "name": "scan_now"
                       }
                     },
-                    "child": "b12-text",
+                    "child": "b9-text",
                     "component": "Button",
-                    "id": "b12"
+                    "id": "b9"
                   },
                   {
                     "component": "Text",
-                    "id": "b12-text",
+                    "id": "b9-text",
                     "text": "现在查一下"
                   },
                   {
                     "children": [
-                      "n11",
-                      "b12"
+                      "n8",
+                      "b9"
                     ],
                     "component": "Row",
-                    "id": "r13"
+                    "id": "r10"
                   },
                   {
                     "component": "Divider",
-                    "id": "d14"
+                    "id": "d11"
                   },
                   {
                     "component": "Text",
-                    "id": "t15",
+                    "id": "t12",
                     "text": "硬盘"
                   },
                   {
                     "component": "Text",
-                    "id": "t16",
+                    "id": "t13",
                     "text": "用了 312.0 GB，一共 494.0 GB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p17",
+                    "id": "p14",
                     "value": 0.631578947368421
                   },
                   {
                     "children": [
-                      "t15",
-                      "t16",
-                      "p17"
+                      "t12",
+                      "t13",
+                      "p14"
                     ],
                     "component": "Row",
-                    "id": "r18",
+                    "id": "r15",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Divider",
-                    "id": "d19"
+                    "id": "d16"
                   },
                   {
                     "component": "Text",
-                    "id": "t20",
+                    "id": "t17",
                     "text": "占地方最多的文件夹",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t21",
+                    "id": "t18",
                     "text": "临时文件"
                   },
                   {
                     "component": "Text",
-                    "id": "t22",
+                    "id": "t19",
                     "text": "372.3 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p23",
-                    "value": 0.7991981994654663
+                    "id": "p20",
+                    "value": 0.7992052258160942
                   },
                   {
                     "children": [
-                      "t21",
-                      "t22",
-                      "p23"
+                      "t18",
+                      "t19",
+                      "p20"
                     ],
                     "component": "Row",
-                    "id": "r24",
+                    "id": "r21",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t25",
+                    "id": "t22",
                     "text": "开发工具的缓存"
                   },
                   {
                     "component": "Text",
-                    "id": "t26",
+                    "id": "t23",
                     "text": "64.0 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p27",
-                    "value": 0.1372907581938388
+                    "id": "p24",
+                    "value": 0.1372919652198377
                   },
                   {
                     "children": [
-                      "t25",
-                      "t26",
-                      "p27"
+                      "t22",
+                      "t23",
+                      "p24"
                     ],
                     "component": "Row",
-                    "id": "r28",
+                    "id": "r25",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t29",
+                    "id": "t26",
                     "text": "已经删掉的应用留下的数据（5 个应用）"
                   },
                   {
                     "component": "Text",
-                    "id": "t30",
+                    "id": "t27",
                     "text": "11.5 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p31",
-                    "value": 0.024757349838233224
+                    "id": "p28",
+                    "value": 0.024757567498659257
                   },
                   {
                     "children": [
-                      "t29",
-                      "t30",
-                      "p31"
+                      "t26",
+                      "t27",
+                      "p28"
                     ],
                     "component": "Row",
-                    "id": "r32",
+                    "id": "r29",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t33",
+                    "id": "t30",
                     "text": "下载"
                   },
                   {
                     "component": "Text",
-                    "id": "t34",
+                    "id": "t31",
                     "text": "8.4 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p35",
-                    "value": 0.018014137009424672
+                    "id": "p32",
+                    "value": 0.01800550363538855
                   },
                   {
                     "children": [
-                      "t33",
-                      "t34",
-                      "p35"
+                      "t30",
+                      "t31",
+                      "p32"
                     ],
                     "component": "Row",
-                    "id": "r36",
+                    "id": "r33",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t37",
+                    "id": "t34",
                     "text": "Projects"
                   },
                   {
                     "component": "Text",
-                    "id": "t38",
+                    "id": "t35",
                     "text": "3.4 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p39",
-                    "value": 0.007235546490364327
+                    "id": "p36",
+                    "value": 0.0072356101034788955
                   },
                   {
                     "children": [
-                      "t37",
-                      "t38",
-                      "p39"
+                      "t34",
+                      "t35",
+                      "p36"
                     ],
                     "component": "Row",
-                    "id": "r40",
+                    "id": "r37",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t41",
+                    "id": "t38",
                     "text": "Present 的缓存"
                   },
                   {
                     "component": "Text",
-                    "id": "t42",
+                    "id": "t39",
                     "text": "2.1 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p43",
-                    "value": 0.004501336334224223
+                    "id": "p40",
+                    "value": 0.0045013759088471375
                   },
                   {
                     "children": [
-                      "t41",
-                      "t42",
-                      "p43"
+                      "t38",
+                      "t39",
+                      "p40"
                     ],
                     "component": "Row",
-                    "id": "r44",
+                    "id": "r41",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t45",
+                    "id": "t42",
                     "text": "几个应用共用的数据"
                   },
                   {
                     "component": "Text",
-                    "id": "t46",
+                    "id": "t43",
                     "text": "2.1 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p47",
-                    "value": 0.004501336334224223
+                    "id": "p44",
+                    "value": 0.0045013759088471375
                   },
                   {
                     "children": [
-                      "t45",
-                      "t46",
-                      "p47"
+                      "t42",
+                      "t43",
+                      "p44"
                     ],
                     "component": "Row",
-                    "id": "r48",
+                    "id": "r45",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t49",
+                    "id": "t46",
                     "text": "文稿"
                   },
                   {
                     "component": "Text",
-                    "id": "t50",
+                    "id": "t47",
                     "text": "2.1 MB",
                     "variant": "caption"
                   },
                   {
                     "component": "ProgressBar",
-                    "id": "p51",
-                    "value": 0.004501336334224223
+                    "id": "p48",
+                    "value": 0.0045013759088471375
                   },
                   {
                     "children": [
-                      "t49",
-                      "t50",
-                      "p51"
+                      "t46",
+                      "t47",
+                      "p48"
                     ],
                     "component": "Row",
-                    "id": "r52",
+                    "id": "r49",
                     "justify": "spaceBetween"
                   },
                   {
                     "component": "Text",
-                    "id": "t53",
+                    "id": "t50",
                     "text": "这些加起来约 465 MB。其余是没列出来的小文件夹，以及系统和应用本身。",
                     "variant": "caption"
                   },
                   {
                     "component": "Divider",
-                    "id": "d54"
+                    "id": "d51"
                   },
                   {
                     "component": "Text",
-                    "id": "t55",
+                    "id": "t52",
                     "text": "一年多没打开过的大文件",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t56",
+                    "id": "t53",
                     "text": "1 MB 以上算大文件，按大小排",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t57",
+                    "id": "t54",
                     "text": "没找到一年多没打开过的大文件。",
                     "variant": "caption"
                   },
                   {
                     "component": "Divider",
-                    "id": "d58"
+                    "id": "d55"
                   },
                   {
                     "component": "Text",
-                    "id": "t59",
+                    "id": "t56",
                     "text": "权限",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t60",
+                    "id": "t57",
                     "text": "完全磁盘访问"
                   },
                   {
                     "component": "Text",
-                    "id": "t61",
+                    "id": "t58",
                     "text": "已允许",
+                    "variant": "caption"
+                  },
+                  {
+                    "children": [
+                      "t57",
+                      "t58"
+                    ],
+                    "component": "Row",
+                    "id": "r59",
+                    "justify": "spaceBetween"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t60",
+                    "text": "已经删掉的应用还拿着权限"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t61",
+                    "text": "2 个",
                     "variant": "caption"
                   },
                   {
@@ -466,203 +455,7 @@
                   {
                     "component": "Text",
                     "id": "t63",
-                    "text": "已经删掉的应用还拿着权限"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t64",
-                    "text": "2 个",
-                    "variant": "caption"
-                  },
-                  {
-                    "children": [
-                      "t63",
-                      "t64"
-                    ],
-                    "component": "Row",
-                    "id": "r65",
-                    "justify": "spaceBetween"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t66",
                     "text": "要收回，去「概览」看。",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Divider",
-                    "id": "d67"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t68",
-                    "text": "安全设置",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t69",
-                    "text": "硬盘加密（文件保险箱）"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "i70",
-                    "name": "warning"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t71",
-                    "text": "没开启"
-                  },
-                  {
-                    "children": [
-                      "t69",
-                      "t71",
-                      "i70"
-                    ],
-                    "component": "Row",
-                    "id": "r72",
-                    "justify": "spaceBetween"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t73",
-                    "text": "只打开来路清楚的应用"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "i74",
-                    "name": "question"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t75",
-                    "text": "没查成"
-                  },
-                  {
-                    "children": [
-                      "t73",
-                      "t75",
-                      "i74"
-                    ],
-                    "component": "Row",
-                    "id": "r76",
-                    "justify": "spaceBetween"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t77",
-                    "text": "防火墙"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "i78",
-                    "name": "check"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t79",
-                    "text": "已开启",
-                    "variant": "caption"
-                  },
-                  {
-                    "children": [
-                      "t77",
-                      "t79",
-                      "i78"
-                    ],
-                    "component": "Row",
-                    "id": "r80",
-                    "justify": "spaceBetween"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t81",
-                    "text": "系统完整性保护"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "i82",
-                    "name": "check"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t83",
-                    "text": "已开启",
-                    "variant": "caption"
-                  },
-                  {
-                    "children": [
-                      "t81",
-                      "t83",
-                      "i82"
-                    ],
-                    "component": "Row",
-                    "id": "r84",
-                    "justify": "spaceBetween"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t85",
-                    "text": "锁屏要密码"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "i86",
-                    "name": "check"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t87",
-                    "text": "已开启",
-                    "variant": "caption"
-                  },
-                  {
-                    "children": [
-                      "t85",
-                      "t87",
-                      "i86"
-                    ],
-                    "component": "Row",
-                    "id": "r88",
-                    "justify": "spaceBetween"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t89",
-                    "text": "自动检查系统更新"
-                  },
-                  {
-                    "component": "Icon",
-                    "id": "i90",
-                    "name": "check"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t91",
-                    "text": "已开启",
-                    "variant": "caption"
-                  },
-                  {
-                    "children": [
-                      "t89",
-                      "t91",
-                      "i90"
-                    ],
-                    "component": "Row",
-                    "id": "r92",
-                    "justify": "spaceBetween"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t93",
-                    "text": "没开启的怎么打开，在「概览」的「要你看看的」里有写。",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t94",
-                    "text": "没查成的，下次扫描或点上面的「现在查一下」时会再查。",
                     "variant": "caption"
                   }
                 ],

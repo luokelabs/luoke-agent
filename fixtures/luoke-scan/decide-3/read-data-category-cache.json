@@ -33,9 +33,10 @@
                   "cache": "pip",
                   "tool": "pip"
                 },
-                "finding": "cache.rebuildable.pip/000000000007",
+                "finding": "cache.rebuildable.pip/000000000006",
                 "group": "tool-cache",
                 "key": "i1",
+                "modelNotes": [],
                 "options": [
                   "remove",
                   "keep",

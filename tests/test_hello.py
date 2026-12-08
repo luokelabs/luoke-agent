@@ -95,7 +95,7 @@ class WithHub(unittest.TestCase):
 
 class PromptFilesTest(unittest.TestCase):
     def test_the_task_has_its_files_and_a_fingerprint(self):
-        p = prompt_files.load("hello", ("today", "notes", "recent"))
+        p = prompt_files.load("hello", ("today", "notes", "recent", "en"))
         self.assertEqual(p["files"], ["hello.schema.json", "hello.system.txt", "hello.user.txt"])
         self.assertEqual(len(p["sha256"]), 64)
         self.assertNotIn("{{", p["system"])

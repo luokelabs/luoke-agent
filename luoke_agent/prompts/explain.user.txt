@@ -1,2 +1,4 @@
 要判断的项：
-{{items}}
+{{items}}{{#en}}
+
+The user reads English. Write use in English: one phrase of at most 60 characters, no period, for someone who doesn't know computers. If the path doesn't show what it is, write "Can't tell what this is" and choose careful or keep. Keep app, product and file names as they are written. verdict stays safe, careful or keep; when unsure, careful or keep, never safe. Files the user keeps on the Desktop or in Documents are the user's own, even when named tmp, temp or new folder: careful or keep. All the rules above still apply: only say what it is, never recommend anything (no "recommend", "you should", "safe to delete" or the like).{{/en}}

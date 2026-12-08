@@ -9,7 +9,7 @@ struct ActivityPage: View {
 
     var body: some View {
         PageScroll() {
-            PageHeader(title: "活动", note: "螺壳已完成的事项").lkEnter(0)
+            PageHeader(title: T("活动"), note: T("螺壳已完成的事项")).lkEnter(0)
             let rows = model.activity
             ForEach(Array(days(rows).enumerated()), id: \.element) { i, day in
                 VStack(alignment: .leading, spacing: LKSpace.x1 + 2) {
@@ -72,7 +72,7 @@ struct ActivityLine: View {
             }
         }
         .frame(minHeight: 40)
-        .help(row.auto ? "自动" : "手动")
+        .help(row.auto ? T("自动") : T("手动"))
         .accessibilityElement(children: .combine)
     }
 
@@ -120,7 +120,7 @@ struct AppPage: View {
             }
             if let data {
                 LKTabs(tabs: data.tabs.map { LKTabs.Tab(id: $0.id, title: $0.title, external: $0.external) }, selected: model.appTab) { t in
-                    if t.external { model.show("这里会打开\(tool.name)自己的窗口") } else { model.selectAppTab(t.id) }
+                    if t.external { model.show(T("这里会打开\(tool.name)自己的窗口")) } else { model.selectAppTab(t.id) }
                 }
                 if model.appTab == "overview" {
                     HStack(spacing: 10) {
@@ -141,10 +141,10 @@ struct AppPage: View {
                                 if let b = l.badge { LKBadge(text: b, symbol: "calendar", kind: .brand) }
                                 if let m = l.meta { Text(m).monospacedDigit() }
                                 if let a = l.action {
-                                    Button { model.show("这里会打开\(tool.name)自己的窗口") } label: { IconText(a, symbol: a == "起草" ? "pencil" : nil) }
+                                    Button { model.show(T("这里会打开\(tool.name)自己的窗口")) } label: { IconText(a, symbol: a.isWord("起草") ? "pencil" : nil) }
                                         .buttonStyle(LKButtonStyle())
                                     if let a2 = l.action2 {
-                                        Button(a2) { model.show("这里会打开\(tool.name)自己的窗口") }.buttonStyle(LKButtonStyle())
+                                        Button(a2) { model.show(T("这里会打开\(tool.name)自己的窗口")) }.buttonStyle(LKButtonStyle())
                                     }
                                 } else {
                                     LKIcon("chevron-right", size: 13).foregroundStyle(p.mutedFg)
@@ -206,12 +206,12 @@ struct AppPage: View {
                         Text(WindowModel.offlineShort).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
                         if let t = agent.summary?.text, !t.isEmpty {
                             Text("·").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
-                            Text(model.lastSeen.map { "\(model.seenText($0)) 时看到：\(t)" } ?? "上次看到：\(t)").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).lineLimit(1)
+                            Text(model.lastSeen.map { T("\(model.seenText($0)) 时看到：\(t)") } ?? T("上次看到：\(t)")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).lineLimit(1)
                         }
                     } else if let agent {
                         // 绿点只管「在运行」，挨着它写出来；这一轮找到了什么用「·」隔开，不让绿色读成「一切正常」
-                        LKLight(state: agent.running ? .ok : .off, label: agent.running ? "运行中" : "未运行")
-                        Text(agent.running ? "运行中" : "未运行")
+                        LKLight(state: agent.running ? .ok : .off, label: agent.running ? T("运行中") : T("未运行"))
+                        Text(agent.running ? T("运行中") : T("未运行"))
                             .font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
                         if agent.running, let t = agent.summary?.text, !t.isEmpty {
                             Text("·").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
@@ -252,7 +252,7 @@ struct AgentAppBody: View {
 
     /// 「待允许」那一行读屏念的：缺什么，点了去哪一页。页名照设置里画出来的标签（权限并进了「隐私与权限」）
     static func needsLabel(_ needs: String) -> String {
-        "待允许：\(needs)，前往设置 · \(PrefsTab.permissions.shownTab.title)"
+        T("待允许：\(needs)，前往设置 · \(PrefsTab.permissions.shownTab.title)")
     }
 
     /// 标签只画窗口里的页（`pages`），同一个编号只画一次（编号撞了 SwiftUI 会把一个标签画两遍）。
@@ -317,7 +317,7 @@ struct AgentAppBody: View {
             Button { model.go(.prefs, tab: PrefsTab.permissions.rawValue) } label: {
                 HStack(spacing: 12) {
                     LKIcon("lock").foregroundStyle(p.warning).frame(width: 18)
-                    Text("待允许：\(model.needsText(app))")
+                    Text(T("待允许：\(model.needsText(app))"))
                     Spacer()
                     LKIcon("chevron-right", size: 13).foregroundStyle(p.mutedFg)
                 }
@@ -352,8 +352,8 @@ struct AgentAppBody: View {
                 let urgentN = model.urgent.filter { $0.id.hasPrefix(app.id + "/") }.count
                 let decideN = model.cards.filter { $0.id.hasPrefix(app.id + "/") }.count
                 let elsewhere = urgentN + decideN == 0 ? nil
-                    : decideN == 0 ? "\(urgentN) 件急事在「今天」中"
-                    : "相关的 \(urgentN + decideN) 件在「今天」中"
+                    : decideN == 0 ? T("\(urgentN) 件急事在「今天」中")
+                    : T("相关的 \(urgentN + decideN) 件在「今天」中")
                 let offline = model.agentPages[sid]?.offline == true && model.offlineLong
                 // 不放「重试」：窗口每 3 秒自己再取（`AgentConnection.retryLater`），取到就换成页面
                 let detail = [WindowModel.autoRetrying, elsewhere, offline ? WindowModel.offlineAdvice : nil].compactMap { $0 }
@@ -377,37 +377,37 @@ struct ThisAppSection: View {
     @Environment(\.lk) private var p
 
     var body: some View {
-        LKSection(title: "这个应用")
+        LKSection(title: T("这个应用"))
         LKGroup {
-            settingLine("bell", "提醒", first: true) {
-                Text("急事立即提醒，其余纳入简报")   // 写字：两个小图标看不出意思
+            settingLine("bell", T("提醒"), first: true) {
+                Text(T("急事立即提醒，其余纳入简报"))   // 写字：两个小图标看不出意思
                     .font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
             } action: { model.go(.prefs, tab: PrefsTab.alerts.rawValue) }
-            settingLine("key", "权限", first: false) {
+            settingLine("key", T("权限"), first: false) {
                 // 灯后面写出等的是哪一项（只有灯时看不出是什么）；宽窗口的侧栏里放不下就从尾巴省略，完整的在悬停提示里
                 if let needs {
                     HStack(spacing: 6) {
                         LKLight(state: .warn).accessibilityHidden(true)
-                        Text("待允许：\(needs)").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
+                        Text(T("待允许：\(needs)")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
                             .lineLimit(1).truncationMode(.tail)
                     }
-                    .help("待允许：\(needs)")
+                    .help(T("待允许：\(needs)"))
                 }
             } action: { model.go(.prefs, tab: PrefsTab.permissions.rawValue) }
             HStack(spacing: 12) {
                 LKIcon("package").foregroundStyle(p.mutedFg).frame(width: 18)
-                Text("版本")
+                Text(T("版本"))
                 Spacer()
                 if let up = entry?.update {
                     Text("\(entry?.version ?? "") → \(up)").font(LKFont.mono(LKType.caption)).foregroundStyle(p.mutedFg)
-                    Button("升级") { model.upgrade(tool) }.buttonStyle(LKButtonStyle(kind: .primary))
+                    Button(T("升级")) { model.upgrade(tool) }.buttonStyle(LKButtonStyle(kind: .primary))
                 } else {
                     Text(entry?.version ?? "").font(LKFont.mono(LKType.caption)).foregroundStyle(p.mutedFg)
                     if model.coreReachable {
-                        Label { Text("已是最新版本") } icon: { LKIcon("circle-check", size: 14) }.labelStyle(.titleAndIcon)
+                        Label { Text(T("已是最新版本")) } icon: { LKIcon("circle-check", size: 14) }.labelStyle(.titleAndIcon)
                             .font(LKFont.ui(LKType.caption)).foregroundStyle(p.successText)
                     } else {   // 连不上时查不了：不画绿勾，说是上次查的
-                        Text("上次检查时为最新版本").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
+                        Text(T("上次检查时为最新版本")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
                     }
                 }
             }
@@ -439,7 +439,7 @@ struct SearchPage: View {
 
     var body: some View {
         PageScroll {
-            PageHeader(title: "搜索") {
+            PageHeader(title: T("搜索")) {
                 HStack(spacing: 6) {
                     LKIcon("search").foregroundStyle(p.mutedFg)
                     Text(model.searchQuery)
@@ -450,9 +450,9 @@ struct SearchPage: View {
                 .overlay(RoundedRectangle(cornerRadius: p.controlRadius, style: .continuous).strokeBorder(p.input, lineWidth: 1))
             }
             HStack(spacing: 6) {
-                LKChip(on: model.searchFilter == "all", action: { model.searchFilter = "all" }) { Text("全部") }
-                LKChip(on: model.searchFilter == "files", action: { model.searchFilter = "files" }) { AppIcon(tool: .search); Text("文件") }
-                LKChip(on: model.searchFilter == "photos", action: { model.searchFilter = "photos" }) { AppIcon(tool: .search); Text("照片和视频") }
+                LKChip(on: model.searchFilter == "all", action: { model.searchFilter = "all" }) { Text(T("全部")) }
+                LKChip(on: model.searchFilter == "files", action: { model.searchFilter = "files" }) { AppIcon(tool: .search); Text(T("文件")) }
+                LKChip(on: model.searchFilter == "photos", action: { model.searchFilter = "photos" }) { AppIcon(tool: .search); Text(T("照片和视频")) }
                 LKChip(on: model.searchFilter == "mail", action: { model.searchFilter = "mail" }) { AppIcon(tool: .mail); Text("me@example.com") }
             }
             .padding(.bottom, 4)
@@ -461,8 +461,8 @@ struct SearchPage: View {
                 HStack(spacing: LKSpace.x3) {
                     LKIcon("search").foregroundStyle(p.mutedFg)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("未找到「\(model.searchQuery)」")
-                        Text("可更换关键词或减少字数后重试").font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
+                        Text(T("未找到「\(model.searchQuery)」"))
+                        Text(T("可更换关键词或减少字数后重试")).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                     }
                     Spacer(minLength: 0)
                 }
@@ -474,11 +474,11 @@ struct SearchPage: View {
                     HStack(spacing: 12) {
                         LKIcon("lock").foregroundStyle(p.mutedFg)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("照片搜索未允许")
-                            Text("允许后可搜索照片中的文字和场景").font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
+                            Text(T("照片搜索未允许"))
+                            Text(T("允许后可搜索照片中的文字和场景")).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                         }
                         Spacer()
-                        Button("允许") { model.requestPermission(perm) }.buttonStyle(LKButtonStyle())
+                        Button(T("允许")) { model.requestPermission(perm) }.buttonStyle(LKButtonStyle())
                     }
                     .lkCard(padding: EdgeInsets(top: 11, leading: 14, bottom: 11, trailing: 14))
                 } else {
@@ -494,13 +494,13 @@ struct SearchPage: View {
                                     Text(h.snippet).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg).lineLimit(1)
                                 }
                                 Spacer()
-                                Button("打开") { model.show("用它的默认程序打开（只在你点了以后）") }.buttonStyle(LKButtonStyle())
+                                Button(T("打开")) { model.show(T("用它的默认程序打开（只在你点了以后）")) }.buttonStyle(LKButtonStyle())
                                 if h.reveal {
-                                    Button { model.show("在访达中显示") } label: { LKIcon("folder") }
-                                        .buttonStyle(LKButtonStyle()).accessibilityLabel("在访达中显示")
+                                    Button { model.show(T("在访达中显示")) } label: { LKIcon("folder") }
+                                        .buttonStyle(LKButtonStyle()).accessibilityLabel(T("在访达中显示"))
                                 }
                                 if h.similar {
-                                    Button("查找相似") { model.show("找相似的：新结果画在这一条下面") }.buttonStyle(LKButtonStyle(kind: .text))
+                                    Button(T("查找相似")) { model.show(T("找相似的：新结果画在这一条下面")) }.buttonStyle(LKButtonStyle(kind: .text))
                                 }
                             }
                             .lkRow(first: i == 0)
@@ -546,21 +546,21 @@ struct AddAppsPage: View {
     var body: some View {
         let rows = model.appRows
         PageScroll() {       // 边距、一栏多宽和设置、各应用的页一样（#173：原来照旧的两列卡片稿单独定的，现在是一张列表）
-            PageHeader(title: "应用管理")
+            PageHeader(title: T("应用管理"))
             let s = Self.sections(rows, memory: model.memoryAppRow)
-            group("螺壳出品", s.luoke)
-            group("Powered by 螺壳", s.poweredBy) {
+            group(T("螺壳出品"), s.luoke)
+            group(T("Powered by 螺壳"), s.poweredBy) {
                 // 空的时候：一行「还没有第三方应用」、一句说明，右边「欢迎接入」（走查重画稿）
                 SettingsGroup {
-                    SettingsRow(title: "暂无第三方应用", note: "第三方应用可接入螺壳，使用这台 Mac 上的模型和记忆") {
+                    SettingsRow(title: T("暂无第三方应用"), note: T("第三方应用可接入螺壳，使用这台 Mac 上的模型和记忆")) {
                         // 有接入说明的网址才放按钮，按钮上写去哪个网站（负责人 11-15：「欢迎接入」点了不开网页）
                         if let u = model.integrationGuideURL, let host = u.host {
-                            Button("接入说明（\(host)）") { model.openIntegrationGuide() }.buttonStyle(LKButtonStyle(kind: .secondary))
+                            Button(T("接入说明（\(host)）")) { model.openIntegrationGuide() }.buttonStyle(LKButtonStyle(kind: .secondary))
                         }
                     }
                 }
             }
-            group("核心组件", s.core)
+            group(T("核心组件"), s.core)
             if let n = model.appsNotice { notice(n) }
         }
     }
@@ -648,11 +648,11 @@ struct AppTile: View {
     @ViewBuilder private var details: some View {
         let perms = (model.agentPermissions ?? []).filter { $0.app == row.id }
         VStack(alignment: .leading, spacing: 6) {
-            Text("权限").font(LKFont.ui(LKType.caption, .semibold)).foregroundStyle(p.mutedFg)
+            Text(T("权限")).font(LKFont.ui(LKType.caption, .semibold)).foregroundStyle(p.mutedFg)
             if model.agentPermissions == nil {
-                Text("正在读取").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
+                Text(T("正在读取")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
             } else if perms.isEmpty {
-                Text("未申请权限").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
+                Text(T("未申请权限")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
             }
             ForEach(perms) { r in
                 VStack(alignment: .leading, spacing: 1) {
@@ -669,11 +669,11 @@ struct AppTile: View {
             // 从这里去改：权限在「设置 · 隐私与权限」，应用自己的设置在它的页上（团队 11-18：展开后要能跳到对应应用的设置）
             HStack(spacing: 8) {
                 if !perms.isEmpty {
-                    Button("权限设置") { model.go(.prefs, tab: PrefsTab.permissions.rawValue) }
+                    Button(T("权限设置")) { model.go(.prefs, tab: PrefsTab.permissions.rawValue) }
                         .buttonStyle(LKButtonStyle(kind: .secondary, size: .small))
                 }
                 if let to = model.appSettingsPlace(row.tool) {
-                    Button(to.tab == nil ? "打开应用" : "应用设置") { model.go(to.page, tab: to.tab) }
+                    Button(to.tab == nil ? T("打开应用") : T("应用设置")) { model.go(to.page, tab: to.tab) }
                         .buttonStyle(LKButtonStyle(kind: .secondary, size: .small))
                 }
             }
@@ -686,18 +686,18 @@ struct AppTile: View {
         case "granted", "on": return "已允许"
         case "denied", "off": return "未允许"
         case "ask": return "待允许"
-        default: return "未知"
+        default: return T("未知")
         }
     }
 
     /// 随螺壳这个包装的应用（只有开启和停用，没有卸载，顶层 ADR 0002）：在版本那一行写明，菜单里为什么没有「卸载」
     /// 看得出来（负责人 11-18：不改机制，页上写明）
-    static let bundledWord = "随螺壳安装"
+    static var bundledWord: String { T("随螺壳安装") }
 
     /// 装好的应用名字下面那一行：版本、随螺壳安装、在不在运行
     static func versionLine(_ row: HostAppRow, running: Bool?) -> String {
-        [row.version.isEmpty ? nil : "版本 \(row.version)", row.bundled ? bundledWord : nil,
-         running.map { $0 ? "运行中" : "未运行" }].compactMap { $0 }.joined(separator: " · ")
+        [row.version.isEmpty ? nil : T("版本 \(row.version)"), row.bundled ? bundledWord : nil,
+         running.map { $0 ? T("运行中") : T("未运行") }].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// 名字下面最后一行：装好的写版本，没装的写大小、要哪一档，装不了的写原因，在装的画进度
@@ -712,11 +712,11 @@ struct AppTile: View {
             Text(reason).font(LKFont.ui(LKType.caption)).foregroundStyle(p.warningText)
         case .disabled:
             HStack(spacing: 8) {
-                LKBadge(text: "已停用").fixedSize()
+                LKBadge(text: T("已停用")).fixedSize()
                 if row.bundled { Text(AppTile.bundledWord).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg) }
             }
         case .update(let to):
-            Text("有新版本 \(to)").font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
+            Text(T("有新版本 \(to)")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
         case .installed:
             // 版本和在不在运行（负责人 11-15：看不出装没装好、什么版本、在不在运行）
             Text(AppTile.versionLine(row, running: running))
@@ -729,21 +729,21 @@ struct AppTile: View {
     @ViewBuilder private var trailing: some View {
         switch row.state {
         case .update:
-            Button("升级") { model.upgrade(row.tool) }.buttonStyle(LKButtonStyle(kind: .primary))
+            Button(T("升级")) { model.upgrade(row.tool) }.buttonStyle(LKButtonStyle(kind: .primary))
             tail
         case .installable:
-            Button { model.install(row) } label: { IconText("安装", symbol: "circle-arrow-down") }
+            Button { model.install(row) } label: { IconText(T("安装"), symbol: "circle-arrow-down") }
                 .buttonStyle(LKButtonStyle(kind: .primary))
         case .working, .unavailable:
             EmptyView()
         case .disabled:
             if row.enableOnRow {
-                Button("开启") { model.perform(.enable, on: row) }.buttonStyle(LKButtonStyle(kind: .secondary))
+                Button(T("开启")) { model.perform(.enable, on: row) }.buttonStyle(LKButtonStyle(kind: .secondary))
             }
             tail
         case .installed:
             if running == false {       // 没在运行：给「启动」
-                Button("启动") { model.perform(.restart, on: row) }.buttonStyle(LKButtonStyle(kind: .secondary))
+                Button(T("启动")) { model.perform(.restart, on: row) }.buttonStyle(LKButtonStyle(kind: .secondary))
             }
             tail
         }
@@ -753,7 +753,7 @@ struct AppTile: View {
     /// 示例里先在这里弹确认
     @ViewBuilder private var tail: some View {
         if !row.moreActions.isEmpty {
-            LKIconButton(symbol: "ellipsis", label: "更多") { more = true }
+            LKIconButton(symbol: "ellipsis", label: T("更多")) { more = true }
                 .popover(isPresented: $more, arrowEdge: .bottom) {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(row.moreActions, id: \.self) { a in
@@ -781,14 +781,14 @@ struct AppTile: View {
 
     private var confirmUninstall: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("卸载\(row.name)？").font(LKFont.ui(LKType.body, .medium))
-            Text("它写入记忆的内容和自身数据可以保留，重新安装后恢复")
+            Text(T("卸载\(row.name)？")).font(LKFont.ui(LKType.body, .medium))
+            Text(T("它写入记忆的内容和自身数据可以保留，重新安装后恢复"))
                 .font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
-                Button("取消") { confirming = false }.buttonStyle(LKButtonStyle(kind: .secondary))
-                Button("卸载") { confirming = false; model.perform(.uninstall, on: row) }.buttonStyle(LKButtonStyle(kind: .danger))
+                Button(T("取消")) { confirming = false }.buttonStyle(LKButtonStyle(kind: .secondary))
+                Button(T("卸载")) { confirming = false; model.perform(.uninstall, on: row) }.buttonStyle(LKButtonStyle(kind: .danger))
             }
         }
         .padding(16).frame(width: 280)
@@ -801,9 +801,9 @@ struct ChatPage: View {
 
     var body: some View {
         PageScroll {
-            PageHeader(title: "对话") {
+            PageHeader(title: T("对话")) {
                 Button { model.go(.today) } label: { LKIcon("x") }
-                    .buttonStyle(LKButtonStyle(kind: .text)).accessibilityLabel("关上")
+                    .buttonStyle(LKButtonStyle(kind: .text)).accessibilityLabel(T("关上"))
             }
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(model.chat) { line in

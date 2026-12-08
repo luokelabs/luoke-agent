@@ -41,9 +41,10 @@
                   "sameApp": true,
                   "signed": true
                 },
-                "finding": "leftover.installer/000000000007",
+                "finding": "leftover.installer/000000000006",
                 "group": "installer",
                 "key": "i3",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "keep",

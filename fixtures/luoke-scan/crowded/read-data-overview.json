@@ -8,83 +8,21 @@
           "mimeType": "application/json",
           "text": {
             "attention": {
-              "count": 10,
+              "count": 2,
               "items": [
                 {
-                  "category": "malware",
-                  "finding": "malware.clamav/000000000003",
-                  "path": "~/Downloads/eicar-test.com",
-                  "reveal": "~/Downloads/eicar-test.com",
-                  "rule": "malware.clamav",
-                  "severity": "high",
-                  "urgent": true
-                },
-                {
-                  "category": "malware",
-                  "finding": "malware.yara.luoke_fake_password_dialog/000000000006",
-                  "path": "~/Downloads/update.scpt",
-                  "reveal": "~/Downloads/update.scpt",
-                  "rule": "malware.yara.luoke_fake_password_dialog",
-                  "severity": "high",
-                  "urgent": true
-                },
-                {
                   "category": null,
-                  "finding": "posture.filevault",
-                  "path": null,
-                  "reveal": null,
-                  "rule": "posture.filevault",
-                  "severity": "high",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "apps.unsigned/000000000014",
-                  "path": "~/Applications/Clipper.Pro.app",
-                  "reveal": "~/Applications/Clipper.Pro.app",
-                  "rule": "apps.unsigned",
-                  "severity": "medium",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "apps.unsigned/000000000015",
-                  "path": "~/Applications/Notes Lite.app",
-                  "reveal": "~/Applications/Notes Lite.app",
-                  "rule": "apps.unsigned",
-                  "severity": "medium",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "apps.unsigned/000000000016",
-                  "path": "~/Applications/Snap Tool 2.1.app",
-                  "reveal": "~/Applications/Snap Tool 2.1.app",
-                  "rule": "apps.unsigned",
-                  "severity": "medium",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "apps.unsigned/000000000017",
-                  "path": "~/Applications/Viewer.app",
-                  "reveal": "~/Applications/Viewer.app",
-                  "rule": "apps.unsigned",
-                  "severity": "medium",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "process.deleted-binary/000000000018",
-                  "path": "~/Applications/Gone.app/Contents/MacOS/gone",
-                  "reveal": "~/Applications/Gone.app/Contents/MacOS/gone",
-                  "rule": "process.deleted-binary",
-                  "severity": "medium",
-                  "urgent": false
-                },
-                {
-                  "category": null,
-                  "finding": "permission.stale-grant/000000000019",
+                  "facts": {
+                    "app": null,
+                    "client": "/opt/gone/tool",
+                    "clientType": "path",
+                    "grants": [
+                      "录屏"
+                    ],
+                    "loginItems": null
+                  },
+                  "finding": "permission.stale-grant/000000000003",
+                  "modelNotes": [],
                   "path": "/opt/gone/tool",
                   "reveal": "/opt/gone/tool",
                   "rule": "permission.stale-grant",
@@ -93,7 +31,17 @@
                 },
                 {
                   "category": null,
-                  "finding": "permission.stale-grant/000000000020",
+                  "facts": {
+                    "app": null,
+                    "client": "io.example.removed",
+                    "clientType": "bundle",
+                    "grants": [
+                      "完全磁盘访问"
+                    ],
+                    "loginItems": null
+                  },
+                  "finding": "permission.stale-grant/000000000004",
+                  "modelNotes": [],
                   "path": null,
                   "reveal": null,
                   "rule": "permission.stale-grant",
@@ -101,11 +49,12 @@
                   "urgent": false
                 }
               ],
-              "urgent": 2
+              "urgent": 0
             },
             "autoCleaned": [],
             "autoclean": false,
             "disk": {
+              "available": 182000000000,
               "free": 182000000000,
               "total": 494000000000
             },
@@ -289,48 +238,6 @@
                 "id": "startup",
                 "suggested": 0,
                 "suggestedBytes": 0
-              },
-              {
-                "auto": null,
-                "bytes": 0,
-                "count": 5,
-                "facts": {
-                  "apps": [],
-                  "appsInstalled": 0,
-                  "appsMissing": 0,
-                  "groups": {
-                    "skill": 5
-                  },
-                  "password": 0,
-                  "rebuilds": 0,
-                  "tools": [],
-                  "userFiles": "none"
-                },
-                "files": 5,
-                "id": "ai-plugin",
-                "suggested": 5,
-                "suggestedBytes": 0
-              },
-              {
-                "auto": null,
-                "bytes": 8192,
-                "count": 2,
-                "facts": {
-                  "apps": [],
-                  "appsInstalled": 0,
-                  "appsMissing": 0,
-                  "groups": {
-                    "malware": 2
-                  },
-                  "password": 0,
-                  "rebuilds": 0,
-                  "tools": [],
-                  "userFiles": "none"
-                },
-                "files": 2,
-                "id": "malware",
-                "suggested": 0,
-                "suggestedBytes": 0
               }
             ],
             "scanned": {
@@ -339,11 +246,8 @@
             },
             "scanning": null,
             "schema": 1,
-            "skipped": [],
-            "virusDb": {
-              "date": "2026-10-20",
-              "version": "27000"
-            }
+            "settings": [],
+            "skipped": []
           },
           "uri": "data/overview"
         }

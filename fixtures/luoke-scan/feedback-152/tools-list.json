@@ -10,7 +10,7 @@
             "destructiveHint": false,
             "readOnlyHint": true
           },
-          "description": "上一轮什么时候查的、查出多少、病毒库日期、哪些项没查成",
+          "description": "上一轮什么时候查的、查出多少、哪些项没查成",
           "inputSchema": {
             "properties": {},
             "required": [],
@@ -91,10 +91,17 @@
             "destructiveHint": true,
             "readOnlyHint": false
           },
-          "description": "执行用户在卡片上点过的方案：只做方案里列的、用户选的",
+          "description": "执行用户在卡片上点过的方案：只做方案里列的、用户选的；重复文件可以选留哪一份（keep）",
           "inputSchema": {
             "properties": {
               "choices": {
+                "type": "object"
+              },
+              "keep": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "可选：重复文件留哪一份，{\"<项的键>\": \"<这一组里一份的绝对路径>\"}，路径取自 data/category 那一项的 facts.members；那一项在 choices 里要选 trash，这一组别的几份（含默认留的那份）移到废纸篓",
                 "type": "object"
               },
               "plan_id": {
@@ -201,6 +208,26 @@
           "title": "在访达里显示"
         },
         {
+          "annotations": {
+            "destructiveHint": false,
+            "readOnlyHint": true
+          },
+          "description": "请这台 Mac 上的模型用一两句话解释一条发现（只是说明，不改结论；要几秒到几十秒）",
+          "inputSchema": {
+            "properties": {
+              "finding_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "finding_id"
+            ],
+            "type": "object"
+          },
+          "name": "scan_explain",
+          "title": "让本机模型说说这一项"
+        },
+        {
           "_meta": {
             "ai.luoke/where": "mac"
           },
@@ -208,7 +235,7 @@
             "destructiveHint": false,
             "readOnlyHint": true
           },
-          "description": "打开系统设置里对应的页面（隐私与安全性的某个权限、「登录项」或「电池」），或者打开活动监视器",
+          "description": "打开系统设置里对应的页面（隐私与安全性的某个权限，或「登录项」）",
           "inputSchema": {
             "properties": {
               "grant": {

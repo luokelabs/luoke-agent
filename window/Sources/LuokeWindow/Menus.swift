@@ -63,38 +63,38 @@ extension WindowModel {
     /// 顶部菜单。「前往」是完整入口；菜单只放入口，不写计数和状态。
     public var topMenus: [MenuSpec] {
         [
-            MenuSpec(id: "app", title: "螺壳", items: [
-                .plain("about", "关于螺壳"), .sep("s1"),
-                MenuItemSpec(id: "settings", title: "设置", shortcut: Shortcut(key: ",", modifiers: .command, label: "⌘,"), action: .go(.prefs, nil)),
-                .plain("update", "检查更新"), .sep("s2"),
-                .plain("hide", "隐藏螺壳", "⌘H"), .plain("hideOthers", "隐藏其他", "⌥⌘H"), .plain("showAll", "全部显示"), .sep("s3"),
-                .plain("quit", "退出螺壳", "⌘Q"),
+            MenuSpec(id: "app", title: T("螺壳"), items: [
+                .plain("about", T("关于螺壳")), .sep("s1"),
+                MenuItemSpec(id: "settings", title: T("设置"), shortcut: Shortcut(key: ",", modifiers: .command, label: "⌘,"), action: .go(.prefs, nil)),
+                .plain("update", T("检查更新")), .sep("s2"),
+                .plain("hide", T("隐藏螺壳"), "⌘H"), .plain("hideOthers", T("隐藏其他"), "⌥⌘H"), .plain("showAll", T("全部显示")), .sep("s3"),
+                .plain("quit", T("退出螺壳"), "⌘Q"),
             ]),
-            MenuSpec(id: "edit", title: "编辑", items: [
-                .plain("undo", "撤销", "⌘Z"), .plain("redo", "重做", "⇧⌘Z"), .sep("s1"),
-                .plain("cut", "剪切", "⌘X"), .plain("copy", "拷贝", "⌘C"), .plain("paste", "粘贴", "⌘V"), .plain("all", "全选", "⌘A"),
+            MenuSpec(id: "edit", title: T("编辑"), items: [
+                .plain("undo", T("撤销"), "⌘Z"), .plain("redo", T("重做"), "⇧⌘Z"), .sep("s1"),
+                .plain("cut", T("剪切"), "⌘X"), .plain("copy", T("拷贝"), "⌘C"), .plain("paste", T("粘贴"), "⌘V"), .plain("all", T("全选"), "⌘A"),
             ]),
-            MenuSpec(id: "view", title: "显示", items: [
-                MenuItemSpec(id: "sidebar", title: sidebarMini ? "展开侧栏" : "收起侧栏",
+            MenuSpec(id: "view", title: T("显示"), items: [
+                MenuItemSpec(id: "sidebar", title: sidebarMini ? T("展开侧栏") : T("收起侧栏"),
                              shortcut: Shortcut(key: "s", modifiers: [.control, .command], label: "⌃⌘S"), action: .toggleSidebar),
-                MenuItemSpec(id: "panel", title: panelOpen ? "收起任务与历史" : "显示任务与历史",
+                MenuItemSpec(id: "panel", title: panelOpen ? T("收起任务与历史") : T("显示任务与历史"),
                              shortcut: Shortcut(key: "s", modifiers: [.option, .command], label: "⌥⌘S"), action: .togglePanel),
-                .sep("s1"), .plain("fullscreen", fullScreen ? "退出全屏幕" : "进入全屏幕", "⌃⌘F"),
+                .sep("s1"), .plain("fullscreen", fullScreen ? T("退出全屏幕") : T("进入全屏幕"), "⌃⌘F"),
             ]),
-            MenuSpec(id: "go", title: "前往", items: goItems),
-            MenuSpec(id: "window", title: "窗口", items: [
-                .plain("min", "最小化", "⌘M"), .plain("zoom", "缩放"), .sep("s1"), .plain("front", "前置全部窗口"), .sep("s2"), .plain("win", "✓ 螺壳"),
+            MenuSpec(id: "go", title: T("前往"), items: goItems),
+            MenuSpec(id: "window", title: T("窗口"), items: [
+                .plain("min", T("最小化"), "⌘M"), .plain("zoom", T("缩放")), .sep("s1"), .plain("front", T("前置全部窗口")), .sep("s2"), .plain("win", T("✓ 螺壳")),
             ]),
-            MenuSpec(id: "help", title: "帮助", items: [.plain("checks", "隐私与权限"), .plain("export", "导出诊断信息")]),
+            MenuSpec(id: "help", title: T("帮助"), items: [.plain("checks", T("隐私与权限")), .plain("export", T("导出诊断信息"))]),
         ]
     }
 
     var goItems: [MenuItemSpec] {
         var items: [MenuItemSpec] = [
-            MenuItemSpec(id: "today", title: "今天", icon: .symbol("inbox"), shortcut: Shortcut(key: "1", modifiers: .command, label: "⌘1"), action: .go(.today, nil)),
-            MenuItemSpec(id: "activity", title: "活动", icon: .symbol("history"), shortcut: Shortcut(key: "2", modifiers: .command, label: "⌘2"), action: .go(.activity, nil)),
-            MenuItemSpec(id: "ask", title: features.contains(.ask) ? "搜索或问螺壳" : "搜索", icon: .symbol("sparkle"), shortcut: Shortcut(key: "k", modifiers: .command, label: "⌘K"), action: .ask),
-            .sep("s1"), .header("h-apps", "应用"),
+            MenuItemSpec(id: "today", title: T("今天"), icon: .symbol("inbox"), shortcut: Shortcut(key: "1", modifiers: .command, label: "⌘1"), action: .go(.today, nil)),
+            MenuItemSpec(id: "activity", title: T("活动"), icon: .symbol("history"), shortcut: Shortcut(key: "2", modifiers: .command, label: "⌘2"), action: .go(.activity, nil)),
+            MenuItemSpec(id: "ask", title: features.contains(.ask) ? T("搜索或问螺壳") : T("搜索"), icon: .symbol("sparkle"), shortcut: Shortcut(key: "k", modifiers: .command, label: "⌘K"), action: .ask),
+            .sep("s1"), .header("h-apps", T("应用")),
         ].filter { item in
             switch item.action {
             case .go(let p, _): return shows(p)
@@ -106,16 +106,16 @@ extension WindowModel {
             items.append(MenuItemSpec(id: "app-\(a.tool.rawValue)", title: a.tool.name, icon: .tool(a.tool), action: .go(a.id, nil)))
         }
         // 和侧栏一样：应用管理是包裹；记忆不算应用，是「记忆」加线条图标，在应用管理下面（负责人 11-15）
-        items.append(MenuItemSpec(id: "add", title: "应用管理", icon: .symbol("package"), action: .go(.apps, nil)))
+        items.append(MenuItemSpec(id: "add", title: T("应用管理"), icon: .symbol("package"), action: .go(.apps, nil)))
         if apps.contains(where: { $0.id == .mem }) {
-            items.append(MenuItemSpec(id: "app-mem", title: "记忆", icon: .symbol("brain"), action: .go(.mem, nil)))
+            items.append(MenuItemSpec(id: "app-mem", title: T("记忆"), icon: .symbol("brain"), action: .go(.mem, nil)))
         }
         items += [
             .sep("s2"),
             MenuItemSpec(id: "permissions", title: PrefsTab.privacy.title, icon: .symbol("key"), action: .go(.prefs, PrefsTab.privacy.rawValue)),
             MenuItemSpec(id: "model", title: PrefsTab.model.title, icon: .symbol("sliders-horizontal"), action: .go(.prefs, PrefsTab.model.rawValue)),
             // 「前往」里也有「设置」（负责人 11-15：有「隐私与权限」「模型」，没有「设置」）；⌘, 在应用菜单的「设置」上，这里不重复
-            MenuItemSpec(id: "prefs", title: "设置", icon: .symbol("settings"), action: .go(.prefs, PrefsTab.general.rawValue)),
+            MenuItemSpec(id: "prefs", title: T("设置"), icon: .symbol("settings"), action: .go(.prefs, PrefsTab.general.rawValue)),
         ]
         return items
     }
@@ -123,21 +123,21 @@ extension WindowModel {
     /// 菜单栏图标的菜单：只放必要的。不列应用、活动、设置。
     public var statusMenu: MenuSpec {
         var items: [MenuItemSpec] = [
-            MenuItemSpec(id: "state", title: pausedUntil.map { "螺壳运行中 · 提醒已暂停至 \($0)" } ?? (engineReady ? "螺壳运行中" : "螺壳正在准备"), kind: .plain),
+            MenuItemSpec(id: "state", title: pausedUntil.map { T("螺壳运行中 · 提醒已暂停至 \($0)") } ?? (engineReady ? T("螺壳运行中") : T("螺壳正在准备")), kind: .plain),
             .sep("s1"),
         ]
         if !urgent.isEmpty {
-            items.append(.header("h-urgent", "急事"))
+            items.append(.header("h-urgent", T("急事")))
             items += Self.urgentRows(urgent)
             items.append(.sep("s2"))
         }
         items += [
-            MenuItemSpec(id: "open", title: "打开螺壳", action: .openWindow),
-            MenuItemSpec(id: "pause", title: pausedUntil == nil ? "暂停提醒一小时" : "恢复提醒", icon: .symbol("bell-off"), action: .pause),
+            MenuItemSpec(id: "open", title: T("打开螺壳"), action: .openWindow),
+            MenuItemSpec(id: "pause", title: pausedUntil == nil ? T("暂停提醒一小时") : T("恢复提醒"), icon: .symbol("bell-off"), action: .pause),
             .sep("s3"),
-            .plain("quit", "退出螺壳", "⌘Q"),
+            .plain("quit", T("退出螺壳"), "⌘Q"),
         ]
-        return MenuSpec(id: "status", title: "螺壳", items: items)
+        return MenuSpec(id: "status", title: T("螺壳"), items: items)
     }
 
     /// 菜单里急事最多几行（#51）：一个工具一下报几十件时，「打开螺壳」「暂停提醒」还在菜单里
@@ -153,7 +153,7 @@ extension WindowModel {
         let rest = stacks.dropFirst(room).reduce(0) { $0 + $1.count }
         if rest > 0, let next = stacks.dropFirst(room).first?.first {
             // 点了：「今天」把急事全展开，滚到菜单里没列出的第一叠
-            rows.append(MenuItemSpec(id: "urgent-more", title: "其余 \(rest) 件急事", action: .urgent(next.id)))
+            rows.append(MenuItemSpec(id: "urgent-more", title: T("其余 \(rest) 件急事"), action: .urgent(next.id)))
         }
         return rows
     }
@@ -205,15 +205,15 @@ public struct LuokeCommands: Commands {
 
     public var body: some Commands {
         CommandGroup(replacing: .sidebar) {
-            Button(model.sidebarMini ? "展开侧栏" : "收起侧栏") { model.toggleSidebar() }
+            Button(model.sidebarMini ? T("展开侧栏") : T("收起侧栏")) { model.toggleSidebar() }
                 .keyboardShortcut("s", modifiers: [.control, .command])
                 .disabled(model.hostTakeover != nil)      // 本体的界面占着整个窗口：没有侧栏
-            Button(model.panelOpen ? "收起任务与历史" : "显示任务与历史") { openWindow(); model.togglePanel() }
+            Button(model.panelOpen ? T("收起任务与历史") : T("显示任务与历史")) { openWindow(); model.togglePanel() }
                 .keyboardShortcut("s", modifiers: [.option, .command])
                 .disabled(model.hostTakeover != nil || model.hostPage != nil)
             // 换掉系统的这一组以后，系统自带的全屏那一项也没了（#176：「显示」里没有全屏，⌃⌘F 不起作用）
             Divider()
-            Button(model.fullScreen ? "退出全屏幕" : "进入全屏幕") {
+            Button(model.fullScreen ? T("退出全屏幕") : T("进入全屏幕")) {
                 openWindow()
                 (NSApp.keyWindow ?? NSApp.mainWindow)?.toggleFullScreen(nil)
             }
@@ -221,17 +221,17 @@ public struct LuokeCommands: Commands {
         }
         // 应用菜单「设置」下面：检查更新（负责人 11-15：顶部菜单里没有「检查更新」）
         CommandGroup(after: .appSettings) {
-            Button("检查更新") { openWindow(); model.go(.prefs, tab: PrefsTab.general.rawValue); model.settingsAction(.checkUpdates) }
+            Button(T("检查更新")) { openWindow(); model.go(.prefs, tab: PrefsTab.general.rawValue); model.settingsAction(.checkUpdates) }
                 .disabled(model.host == nil || model.hostTakeover != nil)
         }
         // 「帮助」：放现在就能用的两样（以前是空的）。使用说明、反馈问题要有网址以后再加
         CommandGroup(replacing: .help) {
-            Button("隐私与权限") { openWindow(); model.go(.prefs, tab: PrefsTab.privacy.rawValue) }
+            Button(T("隐私与权限")) { openWindow(); model.go(.prefs, tab: PrefsTab.privacy.rawValue) }
                 .disabled(model.hostTakeover != nil)
-            Button("导出诊断信息") { model.settingsAction(.export) }
+            Button(T("导出诊断信息")) { model.settingsAction(.export) }
                 .disabled(model.host == nil)
         }
-        CommandMenu("前往") {
+        CommandMenu(T("前往")) {
             ForEach(model.goItems) { item in
                 switch item.kind {
                 case .separator: Divider()
@@ -329,7 +329,7 @@ struct MenuBarScene: View {
     var body: some View {
         let menus = model.topMenus
         let titles: [(String, String)] = open == nil
-            ? [("finder", "访达"), ("f", "文件"), ("e", "编辑"), ("v", "显示"), ("g", "前往"), ("w", "窗口"), ("h", "帮助")]
+            ? [("finder", T("访达")), ("f", T("文件")), ("e", T("编辑")), ("v", T("显示")), ("g", T("前往")), ("w", T("窗口")), ("h", T("帮助"))]
             : menus.map { ($0.id, $0.title) }
         ZStack(alignment: .topLeading) {
             // 桌面：纯色（渐变会让每张截图大好几倍）
@@ -348,11 +348,11 @@ struct MenuBarScene: View {
                             .background(RoundedRectangle(cornerRadius: LKRadius.small, style: .continuous).fill(open == nil ? p.fg.opacity(0.14) : .clear))
                         if model.hasUrgent {
                             Circle().fill(Color.hex(0xE0605A)).frame(width: 7, height: 7).offset(x: 2, y: -1)
-                                .accessibilityLabel("有急事")
+                                .accessibilityLabel(T("有急事"))
                         }
                     }
                     LKIcon("search", size: 14).padding(.horizontal, 10)
-                    Text("周一 10:02").font(LKFont.ui(LKType.small)).monospacedDigit()
+                    Text(T("周一 10:02")).font(LKFont.ui(LKType.small)).monospacedDigit()
                 }
                 .padding(.horizontal, 14)
                 .frame(height: 26)
@@ -370,7 +370,7 @@ struct MenuBarScene: View {
                         HStack(spacing: 10) {
                             AppIcon(tool: .core, size: 34)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("螺壳").font(LKFont.ui(LKType.small, .semibold))
+                                Text(T("螺壳")).font(LKFont.ui(LKType.small, .semibold))
                                 Text(u.title).font(LKFont.ui(LKType.small))
                             }
                             Spacer()

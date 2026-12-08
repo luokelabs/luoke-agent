@@ -213,6 +213,21 @@ final class PageAdditionsTests: XCTestCase {
         XCTAssertNil(m.pageArgs["luoke-scan/page/cleaned"], "去别的标签：不留")
     }
 
+    /// 关掉弹窗时底下那一页重新取：弹窗里跑完的事（预演规则、清理），那一页的进度横幅不停在打开弹窗时的样子
+    func testClosingADialogRefetchesThePageUnderIt() throws {
+        let (m, c, wire) = connected()
+        defer { withExtendedLifetime(c) {} }
+        c.feed.applyApps(try scanPages(#"[{"id": "overview", "title": "概览"}, {"id": "item", "title": "一项", "hidden": true}]"#))
+        m.openAgentPage(app: "luoke-scan", page: "overview")
+        let under = { wire.paths("GET").filter { $0.hasPrefix("/apps/luoke-scan/pages/overview") }.count }
+        XCTAssertTrue(wait { m.agentPages["luoke-scan/page/overview"] != nil }, "底下那一页取到了")
+        m.openAgentPage(app: "luoke-scan", page: "item", args: ["id": "f-1"])
+        XCTAssertTrue(wait { m.agentPages["luoke-scan/page/item"] != nil })
+        let before = under()
+        m.closeAppDialog()
+        XCTAssertTrue(wait { under() > before }, "\(wire.paths("GET"))")
+    }
+
     func testNestedAppDialogsKeepReturnStackAndArgs() throws {
         let (m, c, _) = connected()
         defer { withExtendedLifetime(c) {} }

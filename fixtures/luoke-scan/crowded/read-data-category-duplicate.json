@@ -9,6 +9,32 @@
           "text": {
             "auto": "duplicate",
             "bytes": 14680064,
+            "compared": {
+              "finished": true,
+              "maxFiles": 200000,
+              "maxGroups": 20,
+              "minBytes": 1048576,
+              "minWaste": 1048576,
+              "never": [
+                "hidden",
+                "node_modules",
+                "package",
+                "symlink",
+                "hard-link",
+                "icloud-only",
+                "other-volume"
+              ],
+              "noAccess": [],
+              "partial": [],
+              "places": [
+                "Downloads",
+                "Desktop",
+                "Documents",
+                "Movies",
+                "Music",
+                "Pictures"
+              ]
+            },
             "count": 7,
             "facts": {
               "apps": [],
@@ -29,11 +55,16 @@
                 "bytes": 2097152,
                 "facts": {
                   "copies": 1,
-                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-4.v2.pdf"
+                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-4.v2.pdf",
+                  "members": [
+                    "~/Documents/%E9%A6%99%E6%B8%AF-4.v2.pdf",
+                    "~/Downloads/%E9%A6%99%E6%B8%AF-4.v2.pdf"
+                  ]
                 },
-                "finding": "space.duplicates/000000000069",
+                "finding": "space.duplicates/000000000053",
                 "group": "duplicate",
-                "key": "i57",
+                "key": "i50",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "clone",
@@ -46,7 +77,7 @@
                   "~/Downloads/%E9%A6%99%E6%B8%AF-4.v2.pdf"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "copy-kept",
                 "rebuilds": false,
                 "restorable": true,
@@ -59,11 +90,16 @@
                 "bytes": 2097152,
                 "facts": {
                   "copies": 1,
-                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-6.v2.pdf"
+                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-6.v2.pdf",
+                  "members": [
+                    "~/Documents/%E9%A6%99%E6%B8%AF-6.v2.pdf",
+                    "~/Downloads/%E9%A6%99%E6%B8%AF-6.v2.pdf"
+                  ]
                 },
-                "finding": "space.duplicates/000000000070",
+                "finding": "space.duplicates/000000000054",
                 "group": "duplicate",
-                "key": "i58",
+                "key": "i51",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "clone",
@@ -76,7 +112,7 @@
                   "~/Downloads/%E9%A6%99%E6%B8%AF-6.v2.pdf"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "copy-kept",
                 "rebuilds": false,
                 "restorable": true,
@@ -89,11 +125,16 @@
                 "bytes": 2097152,
                 "facts": {
                   "copies": 1,
-                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-2.v2.pdf"
+                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-2.v2.pdf",
+                  "members": [
+                    "~/Documents/%E9%A6%99%E6%B8%AF-2.v2.pdf",
+                    "~/Downloads/%E9%A6%99%E6%B8%AF-2.v2.pdf"
+                  ]
                 },
-                "finding": "space.duplicates/000000000071",
+                "finding": "space.duplicates/000000000055",
                 "group": "duplicate",
-                "key": "i59",
+                "key": "i52",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "clone",
@@ -106,7 +147,7 @@
                   "~/Downloads/%E9%A6%99%E6%B8%AF-2.v2.pdf"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "copy-kept",
                 "rebuilds": false,
                 "restorable": true,
@@ -119,11 +160,16 @@
                 "bytes": 2097152,
                 "facts": {
                   "copies": 1,
-                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-0.v2.pdf"
+                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-0.v2.pdf",
+                  "members": [
+                    "~/Documents/%E9%A6%99%E6%B8%AF-0.v2.pdf",
+                    "~/Downloads/%E9%A6%99%E6%B8%AF-0.v2.pdf"
+                  ]
                 },
-                "finding": "space.duplicates/000000000072",
+                "finding": "space.duplicates/000000000056",
                 "group": "duplicate",
-                "key": "i60",
+                "key": "i53",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "clone",
@@ -136,7 +182,7 @@
                   "~/Downloads/%E9%A6%99%E6%B8%AF-0.v2.pdf"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "copy-kept",
                 "rebuilds": false,
                 "restorable": true,
@@ -149,11 +195,16 @@
                 "bytes": 2097152,
                 "facts": {
                   "copies": 1,
-                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-5.v2.pdf"
+                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-5.v2.pdf",
+                  "members": [
+                    "~/Documents/%E9%A6%99%E6%B8%AF-5.v2.pdf",
+                    "~/Downloads/%E9%A6%99%E6%B8%AF-5.v2.pdf"
+                  ]
                 },
-                "finding": "space.duplicates/000000000073",
+                "finding": "space.duplicates/000000000057",
                 "group": "duplicate",
-                "key": "i61",
+                "key": "i54",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "clone",
@@ -166,7 +217,7 @@
                   "~/Downloads/%E9%A6%99%E6%B8%AF-5.v2.pdf"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "copy-kept",
                 "rebuilds": false,
                 "restorable": true,
@@ -179,11 +230,16 @@
                 "bytes": 2097152,
                 "facts": {
                   "copies": 1,
-                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-3.v2.pdf"
+                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-3.v2.pdf",
+                  "members": [
+                    "~/Documents/%E9%A6%99%E6%B8%AF-3.v2.pdf",
+                    "~/Downloads/%E9%A6%99%E6%B8%AF-3.v2.pdf"
+                  ]
                 },
-                "finding": "space.duplicates/000000000074",
+                "finding": "space.duplicates/000000000058",
                 "group": "duplicate",
-                "key": "i62",
+                "key": "i55",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "clone",
@@ -196,7 +252,7 @@
                   "~/Downloads/%E9%A6%99%E6%B8%AF-3.v2.pdf"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "copy-kept",
                 "rebuilds": false,
                 "restorable": true,
@@ -209,11 +265,16 @@
                 "bytes": 2097152,
                 "facts": {
                   "copies": 1,
-                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-1.v2.pdf"
+                  "keep": "~/Documents/%E9%A6%99%E6%B8%AF-1.v2.pdf",
+                  "members": [
+                    "~/Documents/%E9%A6%99%E6%B8%AF-1.v2.pdf",
+                    "~/Downloads/%E9%A6%99%E6%B8%AF-1.v2.pdf"
+                  ]
                 },
-                "finding": "space.duplicates/000000000075",
+                "finding": "space.duplicates/000000000059",
                 "group": "duplicate",
-                "key": "i63",
+                "key": "i56",
+                "modelNotes": [],
                 "options": [
                   "trash",
                   "clone",
@@ -226,7 +287,7 @@
                   "~/Downloads/%E9%A6%99%E6%B8%AF-1.v2.pdf"
                 ],
                 "pathsMore": 0,
-                "plan": "p-000000000008",
+                "plan": "p-000000000002",
                 "reason": "copy-kept",
                 "rebuilds": false,
                 "restorable": true,

@@ -59,7 +59,7 @@
           "partly": 1,
           "password": false,
           "removed": {
-            "bytes": 119541760,
+            "bytes": 119537664,
             "count": 2
           },
           "restore": null,
@@ -84,7 +84,7 @@
       "_meta": {
         "ai.luoke/user-action": {
           "at": "2026-10-20T20:05:00+08:00",
-          "componentId": "b31",
+          "componentId": "b19",
           "surfaceId": "overview"
         },
         "io.modelcontextprotocol/clientCapabilities": {},
@@ -96,17 +96,17 @@
       },
       "arguments": {
         "choices": {
-          "i13": [
+          "i2": [
             "remove"
           ],
-          "i14": [
+          "i3": [
             "remove"
           ],
-          "i15": [
+          "i4": [
             "remove"
           ]
         },
-        "plan_id": "p-000000000008"
+        "plan_id": "p-000000000002"
       },
       "name": "scan_apply"
     }
