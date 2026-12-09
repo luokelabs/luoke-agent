@@ -217,7 +217,7 @@ struct GeneralTab: View {
                         }
                     }
                     SettingsRow(title: T("简报频率")) {
-                        LKSelect(value: model.brief.rawValue, options: BriefMode.allCases.map(\.rawValue), label: T("简报频率")) {
+                        LKSelect(value: model.brief.rawValue, options: BriefMode.allCases.map(\.rawValue), label: T("简报频率"), display: TData) {
                             model.setBrief(BriefMode(rawValue: $0) ?? .morning)
                         }
                     }
@@ -360,7 +360,7 @@ struct PrivacyTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SettingsGroup {
-                SettingsRow(title: T("数据仅保存在这台 Mac 上"), note: data?.dataLine ?? T("邮件、记忆、文件索引均不上传")) { EmptyView() }
+                SettingsRow(title: T("数据仅保存在这台 Mac 上"), note: data.map { TData($0.dataLine) } ?? T("邮件、记忆、文件索引均不上传")) { EmptyView() }
             }
             CanUseList(model: model, systemChecks: data?.systemChecks ?? [])
             if data?.canExport ?? false {
@@ -384,9 +384,9 @@ struct CanUseList: View {
     static func light(_ kind: String, _ state: String?, needed: Bool) -> (LKLight.State, String) {
         let account = kind == "account"
         switch state {
-        case "granted": return (.ok, account ? "已连接" : "已允许")
-        case "denied": return account ? (.off, "未连接") : (.warn, "未允许")
-        case "ask": return needed ? (.warn, "待允许") : (.off, account ? "未连接" : "未允许")
+        case "granted": return (.ok, account ? T("已连接") : T("已允许"))
+        case "denied": return account ? (.off, T("未连接")) : (.warn, T("未允许"))
+        case "ask": return needed ? (.warn, T("待允许")) : (.off, account ? T("未连接") : T("未允许"))
         default: return (.off, T("未知"))
         }
     }
@@ -411,7 +411,7 @@ struct CanUseList: View {
                     ForEach(Array(extras.enumerated()), id: \.offset) { _, c in systemCheckRow(c) }
                     ForEach(system) { r in appSystemRow(r) }
                     ForEach(accounts) { r in
-                        SettingsRow(title: r.title, note: Self.light(r.kind, r.state, needed: model.isNeeded(r)).1) {
+                        SettingsRow(title: TData(r.title), note: Self.light(r.kind, r.state, needed: model.isNeeded(r)).1) {
                             if (r.can ?? []).contains("open") {
                                 LKIconButton(symbol: "square-arrow-out-up-right", label: T("打开")) { model.permissionAction(r, "open") }
                             }
@@ -428,8 +428,8 @@ struct CanUseList: View {
                 SettingsHeading(title: T("每次询问"))
                 SettingsGroup {
                     ForEach(each) { r in
-                        let why = r.facts.isEmpty ? T("每次需手动确认") : r.facts.joined(separator: "；")
-                        SettingsRow(title: r.title, note: r.tool.name) {
+                        let why = r.facts.isEmpty ? T("每次需手动确认") : r.facts.map(TData).joined(separator: T("；"))
+                        SettingsRow(title: TData(r.title), note: r.tool.title) {
                             LKIcon("lock").foregroundStyle(p.mutedFg).help(why).accessibilityLabel(why)
                         }
                     }
@@ -441,9 +441,9 @@ struct CanUseList: View {
                 SettingsHeading(title: T("螺壳的权限"))
                 SettingsGroup {
                     ForEach(model.permissions) { r in
-                        SettingsRow(title: r.title, note: r.sub) {
+                        SettingsRow(title: TData(r.title), note: r.sub) {
                             if r.state == .granted {
-                                LKSwitch(on: .constant(true), label: r.title)
+                                LKSwitch(on: .constant(true), label: TData(r.title))
                             } else {
                                 Button(T("允许")) { model.requestPermission(r.id) }.buttonStyle(LKButtonStyle(kind: r.state == .waiting ? .primary : .secondary))
                             }
@@ -461,7 +461,7 @@ struct CanUseList: View {
                 SettingsHeading(title: T("每次询问"))
                 SettingsGroup {
                     ForEach(model.eachTime) { e in
-                        SettingsRow(title: e.title, note: e.tool.name) {
+                        SettingsRow(title: TData(e.title), note: e.tool.title) {
                             LKIcon("lock").foregroundStyle(p.mutedFg).help(e.why).accessibilityLabel(e.why)
                         }
                     }
@@ -486,7 +486,7 @@ struct CanUseList: View {
     @ViewBuilder private func appSystemRow(_ r: AgentPermission) -> some View {
         let (_, label) = Self.light(r.kind, r.state, needed: model.isNeeded(r))
         let busy = model.permissionPending[r.id] != nil
-        SettingsRow(title: r.title, note: "\(r.tool.name) · \(label)") {
+        SettingsRow(title: TData(r.title), note: "\(r.tool.title) · \(label)") {
             ForEach(r.can ?? [], id: \.self) { op in
                 if op == "settings" {
                     Button { model.permissionAction(r, op) } label: { IconText(T("打开系统设置"), symbol: "settings") }
@@ -505,20 +505,20 @@ struct CanUseList: View {
     /// 螺壳名下的一项：给了就是开关（关了是不让各应用用，和系统那层无关），支持点击展开单独控制各应用；没给就是「允许」或「打开系统设置」
     @ViewBuilder private func luokeRow(_ g: LuokePermission) -> some View {
         let users = g.rows.filter(model.hostPermissionOn).reduce(into: [String]()) { out, r in
-            if !out.contains(r.tool.name) { out.append(r.tool.name) }
+            if !out.contains(r.tool.title) { out.append(r.tool.title) }
         }
         let appRows = g.rows.filter { $0.kind == "system" }
         let canExpand = g.state == "granted" && appRows.count > 1
         let isOpen = canExpand && expanded.contains(g.id)
         let missing = Self.light("system", g.state, needed: g.rows.contains { model.isNeeded($0) }).1
         // 没给时也写哪些应用要用（本体的系统检查里同一种权限并进这一行，不再单列一行「照片 · 螺壳搜索要用」）
-        let wants = g.rows.reduce(into: [String]()) { out, r in if !out.contains(r.tool.name) { out.append(r.tool.name) } }
-        let wanted = wants.isEmpty ? "" : T(" · \(wants.joined(separator: "、"))要用")
+        let wants = g.rows.reduce(into: [String]()) { out, r in if !out.contains(r.tool.title) { out.append(r.tool.title) } }
+        let wanted = wants.isEmpty ? "" : T(" · \(wants.joined(separator: T("、")))要用")
         // 完全磁盘访问这类在系统设置里给的：macOS 要螺壳退出再打开才算数，没重开时这里照旧是没允许
-        let note = g.state == "granted" ? (users.isEmpty ? T("暂无应用使用") : T("\(users.joined(separator: "、")) 使用中"))
+        let note = g.state == "granted" ? (users.isEmpty ? T("暂无应用使用") : T("\(users.joined(separator: T("、"))) 使用中"))
             : g.can.first == "settings" ? T("\(missing)，允许后需重新打开螺壳\(wanted)") : missing + wanted
         VStack(alignment: .leading, spacing: 0) {
-            SettingsRow(title: g.title, note: note) {
+            SettingsRow(title: TData(g.title), note: note) {
                 if canExpand {
                     Button {
                         withAnimation(.easeOut(duration: 0.15)) {
@@ -539,7 +539,7 @@ struct CanUseList: View {
                 if g.state == "granted" {
                     LKSwitch(on: Binding(get: { !users.isEmpty }, set: { on in
                         for r in g.rows where model.hostPermissionOn(r) != on { model.setHostPermission(r, on: on) }
-                    }), label: T("允许螺壳使用\(g.title)"))
+                    }), label: T("允许螺壳使用\(TData(g.title))"))
                 } else if let op = g.can.first, let r = g.rows.first(where: { $0.can?.contains(op) == true }) {
                     Button(op == "settings" ? T("打开系统设置") : T("允许")) { model.permissionAction(r, op) }
                         .buttonStyle(LKButtonStyle(kind: .primary))
@@ -552,10 +552,10 @@ struct CanUseList: View {
                         HStack(spacing: 10) {
                             AppIcon(tool: r.tool, size: 18)
                             // 关掉的应用不再在名字下面写「未允许」：开关已经是关的
-                            Text(r.tool.name).font(LKFont.ui(LKType.small))
+                            Text(r.tool.title).font(LKFont.ui(LKType.small))
                             Spacer(minLength: LKSpace.x3)
                             LKSwitch(on: Binding(get: { on }, set: { model.setHostPermission(r, on: $0) }),
-                                     label: T("允许\(r.tool.name)使用\(g.title)"))
+                                     label: T("允许\(r.tool.title)使用\(TData(g.title))"))
                         }
                         .padding(.leading, 12).padding(.vertical, 6)
                         .overlay(alignment: .top) { Rectangle().fill(p.border).frame(height: 1).padding(.leading, 12) }

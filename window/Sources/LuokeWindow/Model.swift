@@ -45,12 +45,12 @@ public enum PrefsTab: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .general: return "通用"
-        case .model: return "模型"
-        case .privacy: return "隐私与权限"
-        case .alerts: return "提醒"
-        case .display: return "显示"
-        case .permissions: return "权限"
+        case .general: return T("通用")
+        case .model: return T("模型")
+        case .privacy: return T("隐私与权限")
+        case .alerts: return T("提醒")
+        case .display: return T("显示")
+        case .permissions: return T("权限")
         }
     }
 
@@ -118,7 +118,7 @@ public struct BriefNote: Equatable {
     public var sentence: String {
         var parts: [String] = []
         if !pending.isEmpty {
-            parts.append(T("还有 \(pending.count) 件等你：") + pending.prefix(3).map { Self.phrase($0.title) }.joined(separator: "、")
+            parts.append(T("还有 \(pending.count) 件等你：") + pending.prefix(3).map { Self.phrase($0.title) }.joined(separator: T("、"))
                          + (pending.count > 3 ? T("等") : ""))
         }
         if let u = urgent.first { parts.append(T("急事：\(Self.phrase(u))") + (urgent.count > 1 ? T("等 \(urgent.count) 件") : "")) }
@@ -239,7 +239,7 @@ enum TodayStack {
         guard stack.count > 1 else { return nil }
         let unit = unit(stack[0].tool)
         if Set(stack.map { $0.kind ?? "" }).count == 1, let t = stack[0].title, let w = what(t, stack.count - 1, unit: unit) { return w }
-        return T("\(stack.count - 1) \(unit)\(stack[0].tool.name)的事")
+        return T("\(stack.count - 1) \(unit)\(stack[0].tool.title)的事")
     }
     static func cards(_ items: [TodayCard]) -> [[TodayCard]] { group(items) { key($0.tool, $0.kind, $0.title) } }
 
@@ -454,10 +454,10 @@ public enum Level: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .now: return "立即提醒"
-        case .brief: return "纳入简报"
-        case .window: return "仅在窗口显示"
-        case .off: return "不提醒"
+        case .now: return T("立即提醒")
+        case .brief: return T("纳入简报")
+        case .window: return T("仅在窗口显示")
+        case .off: return T("不提醒")
         }
     }
 }
@@ -475,9 +475,9 @@ public enum AlertClass: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .urgent: return "急事"
-        case .decide: return "待确认"
-        case .done: return "已自动处理"
+        case .urgent: return T("急事")
+        case .decide: return T("待确认")
+        case .done: return T("已自动处理")
         }
     }
 
@@ -496,9 +496,9 @@ public enum AlertTiming: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .now: return "立即提醒"
-        case .brief: return "纳入简报"
-        case .off: return "不提醒"
+        case .now: return T("立即提醒")
+        case .brief: return T("纳入简报")
+        case .off: return T("不提醒")
         }
     }
 }
@@ -821,7 +821,7 @@ public struct SearchAnswer {
 
     /// 都没答上来时那一句：一个应用不写「都」
     public var allFailedText: String {
-        T("\(failed.joined(separator: "、"))未响应，搜索未完成")
+        T("\(failed.joined(separator: T("、")))未响应，搜索未完成")
     }
     /// 没搜成时说的一句话：没有能搜的应用、连不上螺壳
     public var note: String?
@@ -1147,7 +1147,7 @@ public final class WindowModel: ObservableObject {
         return (installedApps ?? []).compactMap { i in
             let tool = AgentFeed.tool(i.accessory)
             guard let to = i.update, tool != .core, seen.insert(tool).inserted else { return nil }
-            return QuietRow(id: Self.updatePrefix + tool.rawValue, tool: tool, text: T("\(tool.name)可以升级到 \(to)"),
+            return QuietRow(id: Self.updatePrefix + tool.rawValue, tool: tool, text: T("\(tool.title)可以升级到 \(to)"),
                             sub: T("由螺壳安装，确认后升级"), action: T("升级"))
         }
     }
@@ -1420,8 +1420,8 @@ public final class WindowModel: ObservableObject {
 
     /// 应用缺的权限叫什么（没取到权限就只说几项）
     public func needsText(_ app: AgentApp) -> String {
-        let names = app.needs.compactMap { k in agentPermissions?.first { $0.app == app.id && $0.key == k }?.title }
-        return names.count == app.needs.count ? names.joined(separator: "、") : T("\(app.needs.count) 项权限")
+        let names = app.needs.compactMap { k in agentPermissions?.first { $0.app == app.id && $0.key == k }.map { TData($0.title) } }
+        return names.count == app.needs.count ? names.joined(separator: T("、")) : T("\(app.needs.count) 项权限")
     }
 
     // MARK: 「设置 · 权限」（接上核心时，§10）
@@ -1607,12 +1607,12 @@ public final class WindowModel: ObservableObject {
     }
 
     public func appAbsence(_ tool: ToolIcon) -> AppAbsence {
-        guard let row = appRows.first(where: { $0.tool == tool }) else { return AppAbsence(text: T("\(tool.name)尚未接入螺壳"), fix: nil) }
+        guard let row = appRows.first(where: { $0.tool == tool }) else { return AppAbsence(text: T("\(tool.title)尚未接入螺壳"), fix: nil) }
         switch row.state {
-        case .disabled: return AppAbsence(text: "\(tool.name)已停用", fix: row.actions.contains(.enable) ? .enable : .manage)
-        case .installable, .unavailable: return AppAbsence(text: "\(tool.name)尚未安装", fix: .manage)
-        case .working: return AppAbsence(text: "\(tool.name)正在安装", fix: .manage)
-        case .installed, .update: return AppAbsence(text: "\(tool.name)未运行", fix: .start)
+        case .disabled: return AppAbsence(text: T("\(tool.title)已停用"), fix: row.actions.contains(.enable) ? .enable : .manage)
+        case .installable, .unavailable: return AppAbsence(text: T("\(tool.title)尚未安装"), fix: .manage)
+        case .working: return AppAbsence(text: T("\(tool.title)正在安装"), fix: .manage)
+        case .installed, .update: return AppAbsence(text: T("\(tool.title)未运行"), fix: .start)
         }
     }
 
@@ -2135,7 +2135,7 @@ public final class WindowModel: ObservableObject {
         apps[i].update = nil
         quiet.removeAll { $0.id == "upd-\(tool.rawValue)" }
         if let j = catalog.firstIndex(where: { $0.tool == tool }) { catalog[j].state = .installed }
-        show(T("\(tool.name)升到 \(to)"))
+        show(T("\(tool.title)升到 \(to)"))
     }
 
     /// 本体给的数据变了（`hostAppsChanged`、`hostSettingsChanged`）：页上读 `hostDataTick` 才会重画
@@ -2176,7 +2176,7 @@ public final class WindowModel: ObservableObject {
         if let host { host.perform(app: row.id, action: action); return }
         switch action {
         case .uninstall: uninstall(row.tool)
-        default: show(T("\(row.name)：\(action.title)"))
+        default: show(T("\(TData(row.name))：\(action.title)"))
         }
     }
 
@@ -2188,7 +2188,7 @@ public final class WindowModel: ObservableObject {
     /// 装应用：接着本体时交给它
     public func install(_ row: HostAppRow) {
         if let host { host.install(app: row.id); return }
-        show(T("装\(row.name)：下载、核对签名、装好、本机试跑"))
+        show(T("装\(TData(row.name))：下载、核对签名、装好、本机试跑"))
     }
 
     /// 卸载应用（用户已在应用管理页上确认过）：接着本体时交给它；示例里直接从列表拿掉
@@ -2197,7 +2197,7 @@ public final class WindowModel: ObservableObject {
         apps.removeAll { $0.tool == tool }
         if let j = catalog.firstIndex(where: { $0.tool == tool }) { catalog[j].state = .installable }
         quiet.removeAll { $0.id == "upd-\(tool.rawValue)" }
-        show(T("卸载了\(tool.name)"))
+        show(T("卸载了\(tool.title)"))
     }
 
     /// 「Powered by 螺壳」那一节的「欢迎接入」：去官网的接入介绍。地址由出版方给（`integrationGuideURL`），没给时先说一声

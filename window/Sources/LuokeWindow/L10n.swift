@@ -107,6 +107,9 @@ public struct LKText: ExpressibleByStringInterpolation, Sendable {
 /// 界面上的字：中文原文进，当前语言的字出
 public func T(_ text: LKText) -> String { L10n.lookup(text.key, text.args, lang: L10n.current) }
 
+/// 别处发来的字（核心给的权限名、说明）：表里有就译，没有照原样
+public func TData(_ text: String) -> String { L10n.lookup(text, [], lang: L10n.current) }
+
 extension String {
     /// 核心发来的字和中文原文比：中文界面时是原文，英文界面时核心已经译过（`luoke_agent/i18n.outgoing`）
     func isWord(_ zh: String) -> Bool { self == zh || self == T(LKText(stringLiteral: zh)) }

@@ -726,12 +726,14 @@ struct LKSelect: View {
     let options: [String]
     /// 读屏念的名字（简报、免打扰）
     var label: String = ""
+    /// 选项显示成什么（值照旧是原文，比如简报频率存中文、显示按界面语言）
+    var display: (String) -> String = { $0 }
     let onPick: (String) -> Void
     @Environment(\.lk) private var p
     @Environment(\.a2uiDrawn) private var drawn
 
     var body: some View {
-        ChoiceBox(options: options.map { ChoiceBox.Option(value: $0, label: $0) }, selected: value, label: label,
+        ChoiceBox(options: options.map { ChoiceBox.Option(value: $0, label: display($0)) }, selected: value, label: label,
                   colors: drawn ?? A2UIDrawn(fg: p.fg, mutedFg: p.mutedFg, card: p.card, muted: p.muted, border: p.border,
                                              input: p.input, primary: p.primary, primaryFg: p.primaryFg),
                   onPick: onPick)

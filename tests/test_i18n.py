@@ -73,3 +73,25 @@ class OutgoingTests(unittest.TestCase):
         for zh, en in i18n.table("en_ui").items():
             used = {int(n) for n in re.findall(r"\{(\d+)\}", en)}
             self.assertTrue(all(n < zh.count("{}") for n in used), zh)
+
+    def test_the_lines_left_in_chinese_on_rc1_are_in_english(self):
+        # 切英文后逐页看过仍是中文的（应用页、Today 上核心拼好送来的句子）
+        i18n.set_lang("en")
+        try:
+            for zh, en in (("3 封，均暂不处理", "3 emails, all set aside for now"),
+                           ("12-05 已过", "Passed 12-05"),
+                           ("已过期（2026-12-05）", "Expired (2026-12-05)"),
+                           ("曾发送可疑邮件，每月 3 封，已读 2 封", "Has sent suspicious mail, 3 a month, 2 read"),
+                           ("关注话题 · 来自输入记录", "Topics · From typing history"),
+                           ("来自 某某商城、周刊。", "From 某某商城, 周刊."),
+                           ("来自 Alice、Bob、Carol 等", "From Alice, Bob, Carol and others"),
+                           ("来自输入记录、邮件助手", "From typing history, Mail Assistant"),
+                           ("整理：归档 1 · 删除 1，来自 某某商城、周刊。", "Sorting: Archive 1 · Delete 1, From 某某商城, 周刊.")):
+                self.assertEqual(i18n.ui(zh), en)
+            # 「来自」后面不是一串名字的，不当成来源列表
+            self.assertEqual(i18n.ui("来自 3 个发件人。"), "来自 3 个发件人。")
+            for zh in ("本周暂无精选", "自然码双拼", "语音输入按键", "需要注意的项目", "残留的临时文件", "自动清理", "搜索设置",
+                       "来自邮件助手", "来自搜索记录", "找重复文件时在本机读内容"):
+                self.assertNotRegex(i18n.ui(zh), "[一-鿿]", zh)
+        finally:
+            i18n.set_lang("zh")

@@ -34,12 +34,12 @@ public struct TaskRow: Identifiable, Equatable {
                 let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: d)).day ?? 0
                 f.dateFormat = days <= 0 ? "HH:mm" : days == 1 ? T("'明天' HH:mm") : T("M月d日 HH:mm")
                 return T("\(f.string(from: d)) 起")
-            case .power: return "接电源时"
-            case .thermal: return "降温后"
-            case .memory: return "内存充足时"
-            case .paused: return "已暂停"
-            case .quiet: return "空闲时"
-            case .busy: return "排队中"
+            case .power: return T("接电源时")
+            case .thermal: return T("降温后")
+            case .memory: return T("内存充足时")
+            case .paused: return T("已暂停")
+            case .quiet: return T("空闲时")
+            case .busy: return T("排队中")
             }
         }
     }
@@ -225,7 +225,7 @@ struct OutputPill: View {
         var parts = m.coreReachable ? [] : [RightPanel.offlineText]
         parts.append(T("今天完成 \(m.tasksDone) 件"))
         if let t = m.outputToday.tokensToday { parts.append(T("生成 \(OutputStats.tokens(t)) token")) }
-        if let r = m.runningTask { parts.append(T("进行中：\(r.title)")) }
+        if let r = m.runningTask { parts.append(T("进行中：\(TData(r.title))")) }
         let queued = m.tasks.filter { if case .queued = $0.state { return true } else { return false } }.count
         if queued > 0 { parts.append(T("排队 \(queued) 件")) }
         return parts.joined(separator: " · ")
@@ -428,7 +428,7 @@ private struct TaskLine: View {
         HStack(spacing: LKSpace.x3) {
             AppIcon(tool: task.tool, size: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(task.title).font(LKFont.ui(LKType.body, .medium)).lineLimit(1)
+                Text(TData(task.title)).font(LKFont.ui(LKType.body, .medium)).lineLimit(1)
                 if let sub { Text(sub).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).lineLimit(1) }
                 if case .running(let f?, _) = task.state {
                     ProgressCapsule(value: f).padding(.top, 4)
@@ -446,8 +446,8 @@ private struct TaskLine: View {
     }
 
     private var sub: String? {
-        var parts = [task.tool.name]
-        if case .running(_, let note?) = task.state { parts.append(note) }
+        var parts = [task.tool.title]
+        if case .running(_, let note?) = task.state { parts.append(TData(note)) }
         return parts.joined(separator: " · ")
     }
 }
@@ -519,7 +519,7 @@ private struct HistoryLine: View {
                             .accessibilityHidden(true)
                     }
                 }
-                Text(([row.time, row.tool.name] + (row.undone ? [T("已撤销")] : [])).joined(separator: " · "))
+                Text(([row.time, row.tool.title] + (row.undone ? [T("已撤销")] : [])).joined(separator: " · "))
                     .font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg).lineLimit(1)
             }
             Spacer(minLength: 0)

@@ -148,6 +148,22 @@ def _format_patterns() -> list:
     return _formats
 
 
+# 「来自 A、B 等。」：应用拼好的一串来源（发件人、记忆的来源）。名字能译的译、别的照原样；
+# 带数字、冒号、括号、逗号的不认（「来自 3 个发件人」「来自邮件：……」各有各的键）
+_FROM = _re.compile(r"^来自 ?([^\d：:，,（(。；]+?)( ?等)?(。)?$")
+
+
+def _from_list(text: str) -> str | None:
+    m = _FROM.match(text)
+    if not m:
+        return None
+    items = [i.strip() for i in m.group(1).split("、") if i.strip()]
+    if not items:
+        return None
+    names = [(_whole(i) or i) if CJK.search(i) else i for i in items]
+    return "From " + ", ".join(names) + (" and others" if m.group(2) else "") + ("." if m.group(3) else "")
+
+
 def _whole(text: str) -> str | None:
     ui_table = table("en_ui")
     if text in ui_table:
@@ -155,6 +171,9 @@ def _whole(text: str) -> str | None:
     key, values = norm(text)
     got = ui_table.get(key) or table("en").get(text)
     if got is None:
+        listed = _from_list(text)
+        if listed is not None:
+            return listed
         for rx, names, en in _format_patterns():
             m = rx.match(text)
             if m:

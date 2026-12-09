@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import base64
+import errno
 import http.client
 import itertools
 import json
@@ -581,7 +582,11 @@ class ToolClient:
             conn.settimeout(timeout)
             try:
                 conn.sendall(body + b"\n")
-                conn.shutdown(socket.SHUT_WR)
+                try:
+                    conn.shutdown(socket.SHUT_WR)
+                except OSError as e:      # 工具已经答完、关了连接（macOS 报「没连着」）：答复还在，接着读
+                    if e.errno != errno.ENOTCONN:
+                        raise
                 lines = _Lines(conn, MAX_BODY)
                 while True:
                     raw = lines.next()

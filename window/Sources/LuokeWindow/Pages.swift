@@ -120,7 +120,7 @@ struct AppPage: View {
             }
             if let data {
                 LKTabs(tabs: data.tabs.map { LKTabs.Tab(id: $0.id, title: $0.title, external: $0.external) }, selected: model.appTab) { t in
-                    if t.external { model.show(T("这里会打开\(tool.name)自己的窗口")) } else { model.selectAppTab(t.id) }
+                    if t.external { model.show(T("这里会打开\(tool.title)自己的窗口")) } else { model.selectAppTab(t.id) }
                 }
                 if model.appTab == "overview" {
                     HStack(spacing: 10) {
@@ -141,10 +141,10 @@ struct AppPage: View {
                                 if let b = l.badge { LKBadge(text: b, symbol: "calendar", kind: .brand) }
                                 if let m = l.meta { Text(m).monospacedDigit() }
                                 if let a = l.action {
-                                    Button { model.show(T("这里会打开\(tool.name)自己的窗口")) } label: { IconText(a, symbol: a.isWord("起草") ? "pencil" : nil) }
+                                    Button { model.show(T("这里会打开\(tool.title)自己的窗口")) } label: { IconText(a, symbol: a.isWord("起草") ? "pencil" : nil) }
                                         .buttonStyle(LKButtonStyle())
                                     if let a2 = l.action2 {
-                                        Button(a2) { model.show(T("这里会打开\(tool.name)自己的窗口")) }.buttonStyle(LKButtonStyle())
+                                        Button(a2) { model.show(T("这里会打开\(tool.title)自己的窗口")) }.buttonStyle(LKButtonStyle())
                                     }
                                 } else {
                                     LKIcon("chevron-right", size: 13).foregroundStyle(p.mutedFg)
@@ -195,7 +195,7 @@ struct AppPage: View {
     @ViewBuilder private func titleRow(_ tool: ToolIcon, _ agent: AgentApp?) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tool.name).font(LKFont.ui(LKType.title, .semibold)).accessibilityAddTraits(.isHeader)
+                Text(tool.title).font(LKFont.ui(LKType.title, .semibold)).accessibilityAddTraits(.isHeader)
                 // 走查重画稿：标题下面不写「在运行 · 一句话」；只有出了事（没在运行、连不上螺壳）才写一行
                 if agent.map({ !$0.running || !model.coreReachable }) ?? false {
                 HStack(spacing: 6) {
@@ -525,11 +525,11 @@ struct AddAppsPage: View {
     /// （负责人 11-17：那几句长、带人称、带句号）。不认得的应用（第三方）照它自己的
     static func line(_ tool: ToolIcon) -> String? {
         switch tool {
-        case .mail: return "整理收件箱"
-        case .mem: return "记录习惯和关注的事"
-        case .scan: return "清理磁盘，查看这台 Mac 的状态"
-        case .search: return "按意思查找文件、邮件和图片"
-        case .ime: return "学习常用说法的输入法"
+        case .mail: return T("整理收件箱")
+        case .mem: return T("记录习惯和关注的事")
+        case .scan: return T("清理磁盘，查看这台 Mac 的状态")
+        case .search: return T("按意思查找文件、邮件和图片")
+        case .ime: return T("学习常用说法的输入法")
         default: return nil
         }
     }
@@ -609,8 +609,8 @@ struct AppTile: View {
                 AppIcon(tool: row.tool, size: AddAppsPage.iconSize)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(row.name).font(LKFont.ui(LKType.body, .semibold))
-                        Text(AddAppsPage.line(row.tool) ?? row.tagline).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg).lineLimit(1)
+                        Text(TData(row.name)).font(LKFont.ui(LKType.body, .semibold))
+                        Text(AddAppsPage.line(row.tool) ?? TData(row.tagline)).font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg).lineLimit(1)
                     }
                     detail
                 }
@@ -626,7 +626,7 @@ struct AppTile: View {
             .onTapGesture { if expandable { withAnimation(.easeOut(duration: 0.15)) { toggle() } } }
             .accessibilityAddTraits(expandable ? .isButton : [])
             // 读屏念出是哪个应用、什么状态（不写的话整行只念「按钮」）
-            .accessibilityLabel([row.name, AddAppsPage.line(row.tool) ?? row.tagline].filter { !$0.isEmpty }.joined(separator: "，"))
+            .accessibilityLabel([TData(row.name), AddAppsPage.line(row.tool) ?? TData(row.tagline)].filter { !$0.isEmpty }.joined(separator: "，"))
             // 读屏的「激活」、辅助功能的按下也要能展开（只挂点按手势的话按下没反应）
             .accessibilityAction { if expandable { toggle() } }
             if open && expandable { details.padding(.leading, AddAppsPage.iconSize + 12).padding(.top, 6).padding(.bottom, 4) }
@@ -657,11 +657,11 @@ struct AppTile: View {
             ForEach(perms) { r in
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
-                        Text(r.title).font(LKFont.ui(LKType.small, .medium))
+                        Text(TData(r.title)).font(LKFont.ui(LKType.small, .medium))
                         Text(AppTile.stateWord(r.state)).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
                     }
                     if !r.facts.isEmpty {
-                        Text(r.facts.joined(separator: "；")).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
+                        Text(r.facts.map(TData).joined(separator: T("；"))).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -683,9 +683,9 @@ struct AppTile: View {
 
     static func stateWord(_ s: String?) -> String {
         switch s {
-        case "granted", "on": return "已允许"
-        case "denied", "off": return "未允许"
-        case "ask": return "待允许"
+        case "granted", "on": return T("已允许")
+        case "denied", "off": return T("未允许")
+        case "ask": return T("待允许")
         default: return T("未知")
         }
     }
@@ -722,7 +722,7 @@ struct AppTile: View {
             Text(AppTile.versionLine(row, running: running))
                 .font(LKFont.ui(LKType.caption)).foregroundStyle(running == false ? p.warningText : p.mutedFg)
         default:
-            if !row.facts.isEmpty { Wrap { ForEach(row.facts, id: \.self) { LKBadge(text: $0).fixedSize() } } }
+            if !row.facts.isEmpty { Wrap { ForEach(row.facts, id: \.self) { LKBadge(text: TData($0)).fixedSize() } } }
         }
     }
 
@@ -781,7 +781,7 @@ struct AppTile: View {
 
     private var confirmUninstall: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("卸载\(row.name)？")).font(LKFont.ui(LKType.body, .medium))
+            Text(T("卸载\(TData(row.name))？")).font(LKFont.ui(LKType.body, .medium))
             Text(T("它写入记忆的内容和自身数据可以保留，重新安装后恢复"))
                 .font(LKFont.ui(LKType.small)).foregroundStyle(p.mutedFg)
                 .fixedSize(horizontal: false, vertical: true)

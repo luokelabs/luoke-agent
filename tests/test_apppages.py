@@ -1187,6 +1187,21 @@ class MailRound3Test(unittest.TestCase):
         self.assertIn("手动", text)
         self.assertNotIn("你点的", text)
 
+    def test_activity_rows_are_english_with_the_subject_kept(self):
+        # 英文界面：时间、做了什么各自译，主题照原样（整句夹着全角空格，整句查不到表）
+        from luoke_agent import i18n
+        d = {"items": [{"log_id": 2, "at": "2026-10-20 09:30:00", "op": "archive", "count": 1, "by": "user",
+                        "mail": {"subject": "周末促销"}}]}
+        i18n.set_lang("en")
+        try:
+            text = json.dumps(i18n.outgoing(mail.build("activity", {}, lambda u: d)), ensure_ascii=False)
+        finally:
+            i18n.set_lang("zh")
+        self.assertIn("Archive 1 (周末促销)", text)
+        self.assertNotIn("归档", text)
+        zh = json.dumps(mail.build("activity", {}, lambda u: d), ensure_ascii=False)
+        self.assertIn("　归档 1 封（周末促销）", zh)
+
     def test_timed_tidy_says_its_result_and_why_it_is_not_running(self):
         d = {"auto": {"enabled": True, "every": 30, "intervals": [15, 30], "next_in_min": 12, "stalled": "removed",
                       "last": {"at": "2026-11-15 08:00", "ok": True, "text": "归档 3 封。"}}}
@@ -1301,8 +1316,8 @@ class MemRound3Test(unittest.TestCase):
 
 class MailRuleKindsTest(unittest.TestCase):
     def test_the_add_form_offers_what_the_mail_app_accepts(self):
-        """邮件助手的规则认发件人、域名、主题包含、发件人包含（12-01 起；邮件列表是它自己记的）"""
-        self.assertEqual([k for k, _ in mail.RULE_ADD_KINDS], ["sender", "domain", "subject", "from"])
+        """邮件助手的规则类型（它的 RULE_KINDS）：发件人、域名、邮件列表、主题包含、发件人包含（后两种 12-01 起）"""
+        self.assertEqual([k for k, _ in mail.RULE_ADD_KINDS], ["sender", "domain", "list", "subject", "from"])
         self.assertEqual([w for _, w in mail.RULE_ADD_KINDS], [mail.RULE_KIND[k] for k, _ in mail.RULE_ADD_KINDS])
 
 
@@ -1547,6 +1562,28 @@ class MailFeaturesBackTest(unittest.TestCase):
             self.assertIn(name, ev)
         self.assertIn("mail_rule_add", self.events(self.page("settings", {"tab": "rules"})))
         self.assertIn("mail_set_own", self.events(self.page("settings", {"tab": "accounts"})))
+
+    def test_rule_form_offers_the_mail_tool_s_rule_kinds(self):
+        """添加规则的五种和邮件助手的规则类型对应（sender、domain、list、subject、from），键名照它的写"""
+        comps = _components(self.page("settings", {"tab": "rules"}))
+        kinds = next(c for c in comps.values() if c["component"] == "ChoicePicker"
+                     and any(o["value"] == "sender" for o in c["options"]))
+        self.assertEqual([(o["value"], o["label"]) for o in kinds["options"]],
+                         [("sender", "发件人是"), ("domain", "发件人域名是"), ("list", "邮件列表是"), ("subject", "主题包含"),
+                          ("from", "发件人包含")])
+        self.assertIn("地址、域名、邮件列表 ID 或关键词", [c.get("label") for c in comps.values() if c["component"] == "TextField"])
+
+    def test_list_rule_takes_the_id_inside_the_brackets(self):
+        """邮件列表的规则：邮件头整行贴进来（「名字 <id>」）只发尖括号里那段，邮件助手照这段比；别的类型照填的发"""
+        ctx = {"account": "a", "kind": ["list"], "value": " Weekly News <news.shop.example> ", "action": ["archive"]}
+        self.assertEqual(mail.action("mail_rule_add", ctx),
+                         ("mail_rule_add", {"account": "a", "kind": "list", "value": "news.shop.example", "action": "archive"}))
+        self.assertEqual(mail.action("mail_rule_add", dict(ctx, value="news.shop.example"))[1]["value"], "news.shop.example")
+        self.assertEqual(mail.action("mail_rule_add", dict(ctx, kind=["sender"], value=" a@shop.example "))[1]["value"],
+                         "a@shop.example")
+        self.assertEqual(mail.action("mail_rule_add", dict(ctx, kind=["from"], value="Shop <a@shop.example>"))[1],
+                         {"account": "a", "kind": "from", "value": "Shop <a@shop.example>", "action": "archive"},
+                         "「发件人包含」照填的发")
 
     def test_change_drops_only_this_one(self):
         self.assertEqual(mail.action("mail_change", {"account": "a", "ids": [1], "action": ["archive"], "remember": ["none"]}),

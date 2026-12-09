@@ -16,6 +16,9 @@ public enum ToolIcon: String, CaseIterable, Sendable {
         }
     }
 
+    /// 显示用的名字（按界面语言）；`name` 是原文，也拿来当键
+    public var title: String { TData(name) }
+
     /// 深色下的点缀色：取自各应用图标的底色、和官网深色里同一应用用的亮色（luoke-brand 11-23）。
     /// 只用在卡片左上角的淡光、细边这类不放字的地方
     var accent: Color {

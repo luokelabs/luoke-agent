@@ -501,7 +501,7 @@ struct TodayStandard: View {
                             if let a = q.action {
                                 Button(a) { model.upgrade(q.tool) }.buttonStyle(LKButtonStyle())
                             } else {
-                                Button { model.show(T("这里会打开\(q.tool.name)自己的窗口")) } label: { LKIcon("chevron-right") }
+                                Button { model.show(T("这里会打开\(q.tool.title)自己的窗口")) } label: { LKIcon("chevron-right") }
                                     .buttonStyle(LKButtonStyle(kind: .text)).accessibilityLabel(T("查看"))
                             }
                         }
@@ -711,7 +711,7 @@ enum BriefNoteView {
         var out = AttributedString()
         if !note.done.isEmpty {
             out += AttributedString(d.doneList
-                ? T("替你做了 \(note.done.count) 件：") + note.done.prefix(3).map(BriefNote.phrase).joined(separator: "、") + (note.done.count > 3 ? T("等") : "") + T("。")
+                ? T("替你做了 \(note.done.count) 件：") + note.done.prefix(3).map(BriefNote.phrase).joined(separator: T("、")) + (note.done.count > 3 ? T("等") : "") + T("。")
                 : T("替你做了 \(note.done.count) 件。"))
         }
         if let u = note.urgent.first {

@@ -130,9 +130,9 @@ public enum HostPowerMode: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .full: return "全速"
-        case .balanced: return "均衡"
-        case .quiet: return "静音"
+        case .full: return T("全速")
+        case .balanced: return T("均衡")
+        case .quiet: return T("静音")
         }
     }
 }
@@ -143,9 +143,9 @@ public enum HostBatteryMode: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .normal: return "照常运行"
-        case .light: return "降低负载"
-        case .noLargeModel: return "不运行大模型"
+        case .normal: return T("照常运行")
+        case .light: return T("降低负载")
+        case .noLargeModel: return T("不运行大模型")
         }
     }
 }
@@ -249,7 +249,7 @@ public struct HostModelRow: Identifiable, Equatable {
     public var shownPurpose: String {
         var words: [String] = base == nil ? [] : [T("邮件"), T("记忆"), T("对话")]
         for a in accessories { if let w = Self.useWords[a], !words.contains(w) { words.append(w) } }
-        return words.isEmpty ? purpose : words.joined(separator: "、")
+        return words.isEmpty ? purpose : words.joined(separator: T("、"))
     }
 }
 

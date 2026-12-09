@@ -103,7 +103,7 @@ extension WindowModel {
             }
         }
         for a in apps where a.id != .mem {
-            items.append(MenuItemSpec(id: "app-\(a.tool.rawValue)", title: a.tool.name, icon: .tool(a.tool), action: .go(a.id, nil)))
+            items.append(MenuItemSpec(id: "app-\(a.tool.rawValue)", title: a.tool.title, icon: .tool(a.tool), action: .go(a.id, nil)))
         }
         // 和侧栏一样：应用管理是包裹；记忆不算应用，是「记忆」加线条图标，在应用管理下面（负责人 11-15）
         items.append(MenuItemSpec(id: "add", title: T("应用管理"), icon: .symbol("package"), action: .go(.apps, nil)))

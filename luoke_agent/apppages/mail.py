@@ -8,7 +8,7 @@ import re
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 
-from .. import a2ui
+from .. import a2ui, i18n
 from . import clock
 from .kit import PageKit
 
@@ -65,7 +65,7 @@ PAGE_ALIASES = {"legacy-settings": "settings", "rules": "settings", "sweep": "cl
 # 带着这个参数去这一页的，换成另一页：卡片只讲一封时「在邮件助手中查看」带 `id` 去收件箱（邮件助手 new-mail、mailbox、due），
 # 直接打开这一封（它可能不在收件箱的任何一组里：已归档的）。带 plan、list 的照旧去收件箱
 ARG_PAGES = {("inbox", "id", ("plan", "list")): "mail"}
-RULE_KIND = {"sender": "发件人是", "domain": "发件人域名是", "list": "邮件列表", "subject": "主题包含", "from": "发件人包含"}
+RULE_KIND = {"sender": "发件人是", "domain": "发件人域名是", "list": "邮件列表是", "subject": "主题包含", "from": "发件人包含"}
 
 # 动作代号 → 做过以后怎么说（「归档了 6 封」）、可选时按钮上的字
 # 做过以后怎么说：{n} 是封数，{w} 是分类的词（「归档了 9 封通知」「给 2 封账单加了星标」）
@@ -1569,8 +1569,7 @@ def activity(args: Dict[str, str], read: Read) -> List[dict]:
         if not any(int(n or 0) > 0 for n in ops.values()):
             continue        # 一封都没动的那一次不列（负责人 11-15：「归档 0 封」是没意义的一行）
         what = " · ".join(f"{WAYS.get(op, op)} {n} 封" for op, n in ops.items() if op and int(n or 0) > 0)
-        if it.get("mail"):
-            what += f"（{it['mail'].get('subject') or ''}）"
+        subject = (it["mail"].get("subject") or "") if it.get("mail") else None
         btns = []
         if it.get("undoable") and not it.get("undone"):
             btns.append(kit.button("撤销", "mail_undo_step", {"account": it.get("account") or account, "log_id": it["log_id"]},
@@ -1587,7 +1586,12 @@ def activity(args: Dict[str, str], read: Read) -> List[dict]:
         # 第二行：谁做的、动了谁的信（旧界面有，负责人 11-15：精简不是删）
         sub = " · ".join(x for x in ("已撤销" if it.get("undone") else "", BY.get(it.get("by"), ""),
                                      "" if it.get("mail") else _names(it.get("senders") or [])) if x)
-        rows.append(kit.item(f"{_when(it.get('at'))}　{what}", sub or None, btns, open=opened))
+        # 英文界面：时间、做了什么各自译（整句里夹着全角空格和主题，整句查不到），主题照原样
+        if i18n.lang() == "en":
+            line = f"{i18n.ui(_when(it.get('at')))}  {i18n.ui(what)}" + (f" ({subject})" if subject is not None else "")
+        else:
+            line = f"{_when(it.get('at'))}　{what}" + (f"（{subject}）" if subject is not None else "")
+        rows.append(kit.item(line, sub or None, btns, open=opened))
     top = [kit.list(rows)] if rows else [kit.text("暂无处理记录", "caption")]
     # 一页最多 ACTIVITY_ROWS 行：多的从这一页最后一行往前翻（邮件助手的 cursor 是一项的 log_id）
     last = items[ACTIVITY_ROWS - 1]["log_id"] if len(items) > ACTIVITY_ROWS else (d.get("cursor") if d.get("more") else None)
@@ -1599,9 +1603,9 @@ def activity(args: Dict[str, str], read: Read) -> List[dict]:
 
 
 SETTINGS_TABS = [("accounts", "账号"), ("rules", "规则"), ("remind", "提醒"), ("more", "更多")]
-# 邮件助手认的四种（还有它自己记的「邮件列表」）。主题包含、发件人包含 11-30 曾因提交被拒从表单去掉，
-# 邮件助手 12-01 起支持，放回
-RULE_ADD_KINDS = [("sender", "发件人是"), ("domain", "发件人域名是"), ("subject", "主题包含"), ("from", "发件人包含")]
+# 和邮件助手的规则类型一一对应（它的 RULE_KINDS）；邮件列表填 List-Id 尖括号里那段，例如 news.example.com
+RULE_ADD_KINDS = [("sender", "发件人是"), ("domain", "发件人域名是"), ("list", "邮件列表是"), ("subject", "主题包含"),
+                  ("from", "发件人包含")]
 RULE_ACTIONS = [("archive", "归档"), ("follow_up", "加星标"), ("ignore", "删除"), ("spam", "移到垃圾邮件"), ("reply", "回复"),
                 ("schedule", "加入日程")]
 FETCH_DAYS = [("7", "最近 7 天"), ("30", "最近 30 天"), ("90", "最近 90 天"), ("365", "最近一年")]
@@ -1673,7 +1677,7 @@ def _rules(kit: PageKit, d: dict, accts: List[dict]) -> List[str]:
             form.append(kit.choice("rule_box", [(a["id"], _box_name(a)) for a in accts], accts[0]["id"], label="邮箱"))
         box = {"path": "/choices/rule_box/0"} if len(accts) > 1 else accts[0]["id"]
         form += [kit.choice("rule_kind", RULE_ADD_KINDS, "sender", label="匹配条件"),
-                 kit.add({"id": kit._id("f"), "component": "TextField", "label": "地址、域名或关键词",
+                 kit.add({"id": kit._id("f"), "component": "TextField", "label": "地址、域名、邮件列表 ID 或关键词",
                           "value": {"path": "/fields/rule_value"}}),
                  kit.choice("rule_action", RULE_ACTIONS, "archive", label="处理方式"),
                  kit.row([kit.button("添加规则", "mail_rule_add",
@@ -1990,6 +1994,10 @@ def action(name: str, ctx: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
             out.pop("remember", None)
         if isinstance(out.get("value"), str):
             out["value"] = out["value"].strip()
+            # 照邮件头整行贴的「名字 <news.example.com>」：邮件助手按尖括号里那段比
+            m = re.search(r"<([^<>]+)>", out["value"]) if name == "mail_rule_add" and out.get("kind") == "list" else None
+            if m:
+                out["value"] = m.group(1).strip()
         return name, out
     return name, ctx
 

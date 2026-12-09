@@ -90,7 +90,7 @@ struct AnswerPanel: View {
                             Text(r.title).font(LKFont.ui(LKType.small))
                             Spacer()
                             if !r.action.isEmpty {
-                                Button(r.action) { model.show(r.action.isWord("打开") ? T("用它的默认程序打开（只在你点了以后）") : T("这里会打开\(r.tool.name)自己的窗口")) }
+                                Button(r.action) { model.show(r.action.isWord("打开") ? T("用它的默认程序打开（只在你点了以后）") : T("这里会打开\(r.tool.title)自己的窗口")) }
                                     .buttonStyle(LKButtonStyle())
                             }
                         }

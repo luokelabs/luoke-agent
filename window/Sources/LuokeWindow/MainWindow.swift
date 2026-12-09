@@ -670,7 +670,7 @@ struct Sidebar: View {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(model.apps.filter { $0.id != .mem }) { a in
                         // 应用没在运行：行尾一个空心圈（和底部「连不上螺壳」同一个记号），收起时也看得出是谁停了
-                        NavRow(model: model, title: a.tool.name, tool: a.tool, page: a.id, sub: true, ns: ns,
+                        NavRow(model: model, title: a.tool.title, tool: a.tool, page: a.id, sub: true, ns: ns,
                                stopped: model.coreReachable && model.agentApp(for: a.id)?.running == false)
                     }
                     // 「应用」那一行是四格，这一行换成包裹：收成一列图标时两个不重复（负责人 11-13）
@@ -989,12 +989,12 @@ struct PermissionSheetView: View {
             Color(red: 20 / 255, green: 12 / 255, blue: 8 / 255).opacity(0.32)
             VStack(alignment: .leading, spacing: 0) {
                 AppIcon(tool: sheet.owner, size: 40)
-                Text(sheet.title).font(LKFont.ui(LKType.lead, .semibold)).padding(.top, LKSpace.x3).padding(.bottom, LKSpace.x4)
+                Text(TData(sheet.title)).font(LKFont.ui(LKType.lead, .semibold)).padding(.top, LKSpace.x3).padding(.bottom, LKSpace.x4)
                 VStack(alignment: .leading, spacing: LKSpace.x3) {
                     ForEach(sheet.facts, id: \.self) { f in
                         HStack(alignment: .top, spacing: LKSpace.x3) {
                             LKIcon("shield-check").foregroundStyle(p.mutedFg)
-                            Text(f).font(LKFont.ui(LKType.small))
+                            Text(TData(f)).font(LKFont.ui(LKType.small))
                         }
                     }
                 }

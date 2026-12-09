@@ -292,6 +292,41 @@ class ToolClientTokenTest(unittest.TestCase):
         self.assertEqual(c.request("ping"), {"ok": 1})
 
 
+class AnsweredAndClosedTest(unittest.TestCase):
+    """工具读到那一行就答、马上关掉连接，赶在核心关写的一头之前：答复已经在连接里，照样拿到，不算工具没开。
+    （macOS 上对方已关时关写的一头会报「没连着」；原来这样会偶尔当成 NotRunning）"""
+
+    class _AfterAnswer:
+        """包着核心这头：写完请求先等工具答完、关掉，再交回给核心关写的一头，次序每次都一样"""
+
+        def __init__(self, conn: socket.socket, done: threading.Event):
+            self._conn, self._done = conn, done
+
+        def sendall(self, data: bytes) -> None:
+            self._conn.sendall(data)
+            self._done.wait(5)
+
+        def __getattr__(self, name):
+            return getattr(self._conn, name)
+
+    def opener(self):
+        mine, theirs = socket.socketpair()
+        done = threading.Event()
+
+        def answer():
+            with theirs, theirs.makefile("rb") as f:
+                req = json.loads(f.readline())
+                theirs.sendall(json.dumps({"jsonrpc": "2.0", "id": req["id"], "result": {"ok": 1}}).encode() + b"\n")
+            done.set()
+        threading.Thread(target=answer, daemon=True).start()
+        return self._AfterAnswer(mine, done)
+
+    def test_answer_already_sent_when_the_tool_closed_first(self):
+        c = ToolClient("stdio:x", opener=self.opener)
+        for _ in range(3):
+            self.assertEqual(c.request("ping"), {"ok": 1})
+
+
 class ExecOpenerTest(unittest.TestCase):
     """开发时没有本体：`--tool 配件=exec:程序` 由核心自己起，每个请求一次。"""
 

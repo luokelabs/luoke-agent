@@ -216,7 +216,7 @@ public enum StatusMenuItems {
         let i: NSImage?
         switch icon {
         case .tool(let t):
-            i = Resources.image(t.imageName) ?? NSImage(systemSymbolName: "app", accessibilityDescription: t.name)
+            i = Resources.image(t.imageName) ?? NSImage(systemSymbolName: "app", accessibilityDescription: t.title)
         case .symbol(let s):   // Lucide 的名字（菜单里的图标和窗口一套）
             i = Lucide.nsImage(s)
         case nil:
