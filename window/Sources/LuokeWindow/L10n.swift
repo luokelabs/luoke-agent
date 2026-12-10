@@ -37,6 +37,9 @@ public enum L10n {
         return preferred.contains { $0.lowercased().hasPrefix("zh") } ? .zh : .en
     }
 
+    /// 拼日期用的区域：月份、星期按界面语言写（中文界面「12月7日」，英文「Dec 7」）
+    public static var dateLocale: Locale { Locale(identifier: current == .en ? "en_US" : "zh_CN") }
+
     /// 给核心的 Accept-Language（核心按它出卡片上的字）
     public static var header: String { current == .en ? "en" : "zh-Hans" }
 

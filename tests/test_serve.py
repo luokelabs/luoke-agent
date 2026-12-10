@@ -17,6 +17,7 @@ import unittest
 from luoke_agent import __main__ as cli
 from luoke_agent import a2ui
 from luoke_agent.agent import Agent
+from luoke_agent import i18n
 from luoke_agent.fake_tool import FakeMail
 from luoke_agent.memsource import MemorySource
 from luoke_agent.runner import Runner
@@ -82,6 +83,57 @@ class ServeTest(unittest.TestCase):
                                              "context": {"ask": 12345, "choice": "no"}})
         self.assertFalse(r["error"], "写死的值只认卡片上的：界面送来的 12345、no 不算")
         self.assertEqual(r["text"], "已确认")
+
+    def test_changing_the_language_refreshes_what_is_on_screen(self):
+        """设置里换语言不用重开螺壳：窗口开着的那条 /feed 马上收到照新语言译的卡片、提示、设置，来回换都行（#206）"""
+        self.addCleanup(i18n.reset)
+
+        def ask(lang):
+            c = cli._Conn(cli.ui_socket(self.home))
+            try:
+                c.request("GET", "/status", headers={"Accept-Language": lang})
+                c.getresponse().read()
+            finally:
+                c.close()
+
+        ask("zh-Hans")
+        self.agent.set_notifications("denied")
+        self.agent._less_card("fake-mail:question", "要你处理的邮件")
+        feed = cli._Conn(cli.ui_socket(self.home))
+        self.addCleanup(feed.close)
+        feed.request("GET", "/feed", headers={"Accept-Language": "zh-Hans"})
+        stream = feed.getresponse()
+
+        def until_feed():
+            """读到下一条 feed 为止：（这一段里各张卡片的消息，feed 的内容，推过哪几种）"""
+            got, kinds = [], []
+            while True:
+                line = stream.readline().decode("utf-8")
+                self.assertTrue(line, "连接断了")
+                if line.startswith("event: "):
+                    kinds.append(line[7:].strip())
+                elif line.startswith("data: "):
+                    if kinds[-1] == "feed":
+                        return json.dumps(got, ensure_ascii=False), json.loads(line[6:]), kinds
+                    got.append(json.loads(line[6:]))
+
+        zh_cards, zh, _ = until_feed()
+        self.assertIn("系统通知已关闭，无法收到简报和急事提醒", zh["notices"])
+        self.assertIn("继续提醒", zh_cards)
+        ask("en")
+        en_cards, en, kinds = until_feed()
+        self.assertEqual(en["order"], zh["order"], "还是那几张")
+        self.assertNotIn("系统通知已关闭，无法收到简报和急事提醒", en["notices"])
+        self.assertEqual([n for n in en["notices"] if i18n.CJK.search(n)], [])
+        self.assertNotIn("继续提醒", en_cards)
+        self.assertIn("settings", kinds, "「设置 · 提醒」里每类的名字也是核心给的")
+        ask("en")                                  # 没变：不再推
+        self.agent._emit("feed", {"same": True})
+        self.assertEqual(until_feed()[1], {"same": True})
+        ask("zh-Hans")
+        back_cards, back, _ = until_feed()
+        self.assertEqual(back["notices"], zh["notices"], "换回来是原来的中文")
+        self.assertIn("继续提醒", back_cards)
 
     def test_presence_window_status(self):
         self.assertEqual(cli._post(self.home, "/presence", {"idle": 1}), {})

@@ -1206,7 +1206,7 @@ def subs(args: Dict[str, str], read: Read, host: str = "subs") -> List[dict]:
         rows.append(kit.row([kit.button(f"全部退订（{len(one_click)}）", "mail_unsubscribe",
                                         {"account": boxes.pop(), "keys": [x["key"] for x in one_click]}, variant="primary",
                                         confirm={"title": f"退订这 {len(one_click)} 个发件人？",
-                                                 "text": _names(one_click, 5) + "。退订后无法在螺壳中撤销；如需重新订阅，需在对方网站操作",
+                                                 "text": _names(one_click, 5) + "。" + i18n.ui("退订后无法在螺壳中撤销；如需重新订阅，需在对方网站操作"),
                                                  "label": "全部退订"})]))
     if rows:
         top.append(kit.list(rows))
@@ -1444,6 +1444,14 @@ JOB_KIND = {"sync": "同步新邮件", "subscriptions": "检查订阅", "old_sca
             "filter_preview": "预览 Gmail 过滤器"}
 
 
+def _rule_line(kind: Optional[str], value: Optional[str], what: str = "") -> str:
+    """一条规则怎么写：「发件人是 a@example.com → 归档」。条件、值、做法是拼的，出口的译表对不上（#206）：英文直接拼，值照原样"""
+    cond = RULE_KIND.get(kind or "", "")
+    if i18n.lang() == "en":
+        cond, what = i18n.ui(cond), i18n.ui(what)
+    return f"{cond} {value or ''}".strip() + (f" → {what}" if what else "")
+
+
 def _preview(kit: PageKit, r: dict) -> List[str]:
     """规则预演成 Gmail 过滤器的结果：这条规则过去一年会拦下几封、其中几封看着不该一起处理；放宽的写法各会拦下几封"""
     ways = [w for w in r.get("ways") or [] if isinstance(w, dict)]
@@ -1467,7 +1475,7 @@ def _preview(kit: PageKit, r: dict) -> List[str]:
     ex = [x for x in first.get("examples") or [] if isinstance(x, str) and x][:3]
     if ex:
         out.append(kit.text("例如：" + "、".join(f"「{x}」" for x in ex), "caption"))
-    rows = [kit.item(f"{RULE_KIND.get(w.get('kind'), '')} {w.get('value') or ''}".strip(),
+    rows = [kit.item(_rule_line(w.get("kind"), w.get("value")),
                      "，".join(x for x in (f"{int(w.get('count') or 0)} 封", risk(w)) if x), strong=False) for w in ways[1:6]]
     if rows:
         out += [kit.heading("更宽松的条件"), kit.list(rows)]
@@ -1641,7 +1649,6 @@ def _rules(kit: PageKit, d: dict, accts: List[dict]) -> List[str]:
     gmails = {a["id"] for a in accts if a.get("provider") == "gmail"}
     rows_by: Dict[str, List[str]] = {}
     for r in rules[:RULE_ROWS]:
-        when = f"{RULE_KIND.get(r.get('kind'), '')} {r.get('who') or r.get('value') or ''}".strip()
         drop = kit.button("删除此规则", "mail_rule_delete", {"account": r.get("account"), "id": r["id"]}, icon="trash-2",
                           variant="borderless")
         btns = [drop]
@@ -1651,7 +1658,7 @@ def _rules(kit: PageKit, d: dict, accts: List[dict]) -> List[str]:
         what = dict(RULE_ACTIONS).get(r.get("action"), WAYS.get(r.get("action"), r.get("action") or ""))
         sub = "，".join(x for x in (f"已使用 {r['hits']} 次" if r.get("hits") else "",
                                     "已导出到 Gmail" if r.get("exported_at") else "") if x)
-        rows.append(kit.item(f"{when} → {what}", sub or None, btns))
+        rows.append(kit.item(_rule_line(r.get("kind"), r.get("who") or r.get("value"), what), sub or None, btns))
         rows_by.setdefault(r.get("account") or "", []).append(rows[-1])
     if rows and len(accts) > 1:
         # 几个邮箱：按邮箱分组，小标题是邮箱的显示名（负责人 11-15：看不出每条规则是哪个邮箱的）

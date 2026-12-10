@@ -1125,7 +1125,7 @@ public final class WindowModel: ObservableObject {
     /// 叠着的小图标里亮着的那个；在「应用管理」时这一行亮着、小图标都照常
     public var appsNow: Page? { appsRowLit && page != .apps ? page : nil }
     /// 读屏和悬停时说正在看哪个
-    public var appsNowName: String? { appsRowLit ? (page == .apps ? T("应用管理") : page.title) : nil }
+    public var appsNowName: String? { appsRowLit ? (page == .apps ? T("应用管理") : TData(page.title)) : nil }
 
     /// 「应用」下面的页：记忆是一级入口，不算（负责人 11-14）
     func isAppPage(_ p: Page) -> Bool { p == .apps || (p != .mem && apps.contains { $0.id == p }) }
@@ -1790,9 +1790,15 @@ public final class WindowModel: ObservableObject {
     /// 界面语言（beta 2.1）：默认跟系统；改了整个窗口跟着换，核心下次请求起按它出字（Accept-Language）
     @Published public private(set) var language: LKLanguage = .system
     public func setLanguage(_ l: LKLanguage) {
+        let before = L10n.current
+        L10n.choice = l             // 先换它：`language` 一变就重画，那时 `T()` 要已经是新的语言
         language = l
-        L10n.choice = l
         defaults?.set(l.rawValue, forKey: Self.languageKey)
+        guard L10n.current != before else { return }        // 「跟随系统」换成同一种语言：没有要换的字
+        // 拼好存着的字（有新版的那几行、核心给的卡片和页、本体给的数据）重新拼、重新取；别的字重画时自己换（`MainWindowView`）
+        quiet = quiet.filter { !$0.id.hasPrefix(Self.updatePrefix) } + updateRows()
+        hostDataTick &+= 1
+        backend?.languageChanged()
     }
     public func setAppearance(_ a: Appearance) {
         appearance = a

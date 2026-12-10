@@ -62,7 +62,7 @@ struct Pill: View {
     private var chipText: String? {
         switch model.page {
         case .today: return model.askContext
-        case .mail, .scan, .mem, .searchApp, .ime, .search, .activity, .prefs, .apps: return model.askContext ?? model.page.title
+        case .mail, .scan, .mem, .searchApp, .ime, .search, .activity, .prefs, .apps: return model.askContext ?? TData(model.page.title)
         case .chat: return nil
         }
     }

@@ -243,7 +243,7 @@ public struct HostModelRow: Identifiable, Equatable {
     }
 
     /// 配件标识 → 模型清单「用途」里的词
-    static let useWords = ["luoke-mail": T("邮件"), "luoke-mem": T("记忆"), "luoke-ime": T("输入法"), "luoke-search": T("搜索"), "luoke-scan": T("扫描")]
+    static var useWords: [String: String] { ["luoke-mail": T("邮件"), "luoke-mem": T("记忆"), "luoke-ime": T("输入法"), "luoke-search": T("搜索"), "luoke-scan": T("扫描")] }
 
     /// 设置 · 模型 · 模型清单的用途（走查重画稿：「邮件、记忆、对话」「搜索」「输入法」）：底座是邮件、记忆、对话，专用的写配件
     public var shownPurpose: String {

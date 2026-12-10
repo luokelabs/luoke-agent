@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import json
 import unittest
 
 from luoke_agent import i18n
@@ -93,5 +94,158 @@ class OutgoingTests(unittest.TestCase):
             for zh in ("本周暂无精选", "自然码双拼", "语音输入按键", "需要注意的项目", "残留的临时文件", "自动清理", "搜索设置",
                        "来自邮件助手", "来自搜索记录", "找重复文件时在本机读内容"):
                 self.assertNotRegex(i18n.ui(zh), "[一-鿿]", zh)
+        finally:
+            i18n.set_lang("zh")
+
+    def test_the_lines_left_in_chinese_on_rc2_are_in_english(self):
+        # beta2.1-rc2 切英文复查时仍是中文、译错的（#206）
+        i18n.set_lang("en")
+        try:
+            for zh, en in (("3 封未分析，将在同步时分析", "3 not analyzed yet; they'll be analyzed at the next sync"),
+                           ("上次检查：今天 19:12", "Last checked: Today 19:12"),
+                           ("上次同步 今天 19:21", "Last synced today 19:21"),
+                           ("正在检查 45%", "Checking 45%"),
+                           ("依据 1 条", "1 piece of evidence"),
+                           ("依据 3 条", "3 pieces of evidence"),
+                           ("今天 19:21 · 手动清理：缓存 1 项", "Today 19:21 · Manual cleanup: 1 cache"),
+                           ("Another copy exists elsewhere，共 2.41 GB", "Another copy exists elsewhere, 2.41 GB in total"),
+                           ("录屏、麦克风、完全磁盘访问", "Screen Recording, Microphone, Full Disk Access"),
+                           ("Bun 缓存", "Bun cache"),
+                           ("移除 me@example.com？", "Remove me@example.com?"),
+                           ("已归档（12月7日）", "Archived (12/7)"),
+                           # 几个邮箱时可疑邮件的标题后面带着邮箱（「今天」顶上那句嵌的就是它）
+                           ("可疑邮件「某银行：账户已冻结」（me@example.com）", "Suspicious email “某银行：账户已冻结” (me@example.com)"),
+                           ("精选尚无来源。在「清理」中选择订阅发件人即可加入",
+                            "Picks has no sources yet. Choose subscription senders in “Cleanup” to add them")):
+                self.assertEqual(i18n.ui(zh), en)
+            for zh in ("螺壳正在准备，应用稍后列出", "螺壳未运行，暂时找不到应用", "此版本未通过螺壳验证，暂时无法使用应用",
+                       "相关记录已较长时间未更新", "已有更新的表述", "右 Alt 无效时请选择右 ⌘", "右 ⌥（Alt）", "暂无规则",
+                       "开启定时整理？", "有待处理邮件时提醒", "此人物已不在记忆中", "程序运行时产生的临时文件",
+                       "检查已开始，通常需要几分钟", "已关闭文件搜索，已读取的内容保留", "使用统计已清零"):
+                self.assertNotRegex(i18n.ui(zh), "[一-鿿]", zh)
+            # 名单整段没有译法时不硬拆：人名、文件名照原样
+            self.assertEqual(i18n.ui("王老师、某银行"), "王老师、某银行")
+            # t() 填进去的应用名也译
+            self.assertEqual(i18n.t("{name}未运行", name="螺壳记忆"), "Luoke Memory is not running")
+        finally:
+            i18n.set_lang("zh")
+
+    def test_a_size_reads_the_same_in_any_unit(self):
+        # 表里只写了一个单位的句子，换成别的单位也译得了，而且写的是原文的单位（internal-1210-2：「释放 2.41 GB」是中文）
+        import re
+        i18n.set_lang("en")
+        keys = [k for k in i18n.table("en_ui") if re.search(r"\{\} (KB|MB|GB|TB)", k)]
+        self.assertGreater(len(keys), 60)
+        for key in keys:
+            for unit in ("KB", "MB", "GB", "TB"):
+                zh = re.sub(r"\{\} (KB|MB|GB|TB)", "{} " + unit, key).replace("「{}」", "「Bank」").replace("{}", "7")
+                en = i18n.ui(zh)
+                self.assertNotRegex(en, "[一-鿿]", zh)
+                self.assertEqual(set(re.findall(r"\b(KB|MB|GB|TB)\b", en)), {unit}, zh)
+        for zh, en in (("释放 2.41 GB", "Free 2.41 GB"),
+                       ("可重建的工具缓存可立即释放 2.41 GB，删除后不影响使用",
+                        "Rebuildable tool caches can free 2.41 GB right away without affecting use"),
+                       # 一句里几个大小，各写各的单位
+                       ("已自动移到废纸篓 3 项（512 KB），清理 1.2 GB 工具缓存",
+                        "Moved 3 items (512 KB) to the Trash automatically and cleaned 1.2 GB of tool caches"),
+                       ("已删除可重建的缓存 1 项（释放 2.41 GB）", "Deleted 1 rebuildable cache (2.41 GB freed)"),
+                       ("共 512 字节", "512 bytes in total")):
+            self.assertEqual(i18n.ui(zh), en)
+
+    def test_the_lines_left_in_chinese_on_internal_1210_2_are_in_english(self):
+        from luoke_agent.apppages import mail, mem, scan
+        i18n.set_lang("en")
+        # 清理页每个发件人一行：频率、读没读、怎么退订
+        for pw, read_n, method in ((4, 1, "one_click"), (0.2, 0, "mailto"), (2, 0, "web"), (1, 3, None)):
+            sub = mail._per({"per_week": pw, "read": read_n}) + "，" + mail.METHOD.get(method, "没有退订方式") + \
+                ("，点击查看步骤" if method == "mailto" else "")
+            self.assertNotRegex(i18n.ui(sub), "[一-鿿]", sub)
+            self.assertNotRegex(i18n.ui(sub.replace("，", " · ")), "[一-鿿]", sub)
+        self.assertEqual(i18n.ui("每周 4 封 · 1 read · 支持一键退订"), "4 a week · 1 read · one-click unsubscribe")
+        # 记忆的提问；里面的一条是用户的内容，照原样，自己带「」的也认得
+        for kind in (*mem.ASK_NOTE, "fact"):
+            for basis in ("guess", "quiet"):
+                said, why = mem._card_words({"type": "note", "basis": basis, "note": {"kind": kind, "text": "在「某公司」上班"}})
+                self.assertIn("“在「某公司」上班”", i18n.ui(said))
+                self.assertNotRegex(i18n.ui(said).replace("在「某公司」上班", ""), "[一-鿿]", said)
+                self.assertNotRegex(i18n.ui(why), "[一-鿿]", why)
+        # 扫描「状态」里每个文件夹的说明：整段有译法的不先按逗号拆
+        for what in (*scan.USAGE_WHAT.values(), scan._usage_what({"kind": "dev-caches"}), scan._usage_what({"kind": "temp"}),
+                     scan._usage_what({"kind": "removed-apps"}), scan.UNSEEN_BIG_NOTE, scan.GAP_BIG_NOTE,
+                     "只有系统能读取的位置，如 Spotlight 索引、本地快照"):
+            line = f"{what} · 2026年10月17日统计，本轮未重新统计 · 近 7 天增加 2.3 GB · 可释放 120 KB"
+            self.assertNotRegex(i18n.ui(line), "[一-鿿]", line)
+        self.assertEqual(i18n.ui("claude 文件夹"), "claude folder")
+        # 右边栏「历史」：卡片点完的结果，记忆的建议
+        for zh, en in (("均暂不处理。", "All set aside for now."),
+                       ("记忆建议：以后「ZA Bank」的「可疑」邮件，都自动归档？",
+                        "Memory suggests: Automatically archive suspicious emails from “ZA Bank”?"),
+                       ("「某商城」的「促销」邮件自动加上标签「购物」", "Automatically label promotional emails from “某商城” as “购物”"),
+                       ("「Bank」的邮件自动标成已读", "Automatically mark emails from “Bank” as read"),
+                       # 「历史」的标题没有问号
+                       ("记忆想问：「PhD」，对吗 · 已确认", "Memory asks: “PhD”, right? · Confirmed"),
+                       ("记忆想问：「A」和「B」是同一个人吗 · 已否定", "Memory asks: Are “A” and “B” the same person? · Rejected"),
+                       ("记忆建议：以后「ZA Bank」的「可疑」邮件，都自动归档 · 已否定",
+                        "Memory suggests: Automatically archive suspicious emails from “ZA Bank” · Rejected"),
+                       ("已手动归档 3 次。同意后邮件助手自动归档并在「今天」中列出，可随时撤销",
+                        "Archived by hand 3 times. If you agree, Mail Assistant archives them automatically and lists them "
+                        "in “Today”; you can undo at any time")):
+            self.assertEqual(i18n.ui(zh), en)
+
+    def test_every_answer_in_history_is_in_english(self):
+        # 「历史」的一行是「问的那件事（去掉问号） · 怎么答的」：每种问法配每种答复
+        from luoke_agent import agent
+        from luoke_agent.apppages import mem
+        i18n.set_lang("en")
+        titles = ("记忆想问：「PhD」，对吗？", "记忆想问：「A」和「B」是同一个人吗？", "记忆建议：「Bank」的「促销」邮件自动归档",
+                  "记忆建议：以后「Bank」的「可疑」邮件，都自动归档？",
+                  "记忆建议：「Bank」的邮件你最近自己整批清掉了 3 次，要不要在邮件助手里退订它？")
+        answers = {*agent.VERDICTS, *agent.REPLY_WORDS, *agent.OLD_VERDICTS, *mem.SAID_REPLY.values(), *mem.SAID_NOTE.values(),
+                   *mem.SAID_PERSON.values(), *(x[1] for x in mem.SAID_ERRORS), *mem.SAID_REASONS.values()}
+        for title in titles:
+            for said in sorted(answers):
+                line = agent.done_line(said, title)
+                self.assertNotRegex(i18n.ui(line), "[一-鿿]", line)
+
+    def test_the_users_own_words_stay_as_written(self):
+        i18n.set_lang("en")
+        for text in ("工作", "个人", "在读研究生，导师是王老师", "王老师发来合同。无需处理。", "「工作，归档」的来信", "发票 3 GB 备份",
+                     "「李四」的「家人」邮件自动归档", "某某商城的促销邮件都归档", "资料 文件夹"):
+            self.assertEqual(i18n.ui(text), text)
+        self.assertEqual(i18n.ui("「通知，归档」是否仍然成立？"), "Is “通知，归档” still true?")
+
+    def test_mail_rule_lines_are_english(self):
+        # 「发件人是 xxx → 归档」：条件、地址、做法是拼起来的，译表对不上（#206）；用户填的值照原样
+        from luoke_agent.apppages import mail
+        from luoke_agent.apppages.kit import PageKit
+        rules = [{"id": i, "account": "a", "kind": k, "value": "账单 shop@example.com", "action": a}
+                 for i, (k, a) in enumerate([(k, "archive") for k in mail.RULE_KIND] + [("sender", a) for a, _ in mail.RULE_ACTIONS])]
+        ways = [{"kind": k, "value": "shop@example.com", "count": 3, "judged": 3, "risky": 1} for k in mail.RULE_KIND]
+
+        def draw():
+            kit = PageKit("settings")
+            mail._rules(kit, {"rules": rules}, [])
+            mail._preview(kit, {"checked": True, "ways": ways})
+            return json.dumps(i18n.outgoing(kit.components), ensure_ascii=False)
+        i18n.set_lang("en")
+        try:
+            got = draw()
+            self.assertIn("Sender is 账单 shop@example.com → Archive", got)
+            self.assertIn("Sender domain is shop@example.com", got)
+            self.assertIn("The on-device model analyzed 3 of them; 1 may not belong", got)
+            for zh in [*mail.RULE_KIND.values(), *dict(mail.RULE_ACTIONS).values()]:
+                self.assertNotIn(zh, got)
+        finally:
+            i18n.set_lang("zh")
+        self.assertIn("发件人是 账单 shop@example.com → 归档", draw())
+
+    def test_scan_lines_built_from_lists_are_english(self):
+        from luoke_agent.apppages import scan
+        i18n.set_lang("en")
+        try:
+            got = scan._summary({"id": "cache", "count": 9, "facts": {"tools": ["Bun", "Cargo", "CocoaPods", "Go"]}})
+            self.assertEqual(got, "Bun, Cargo, CocoaPods and other caches, rebuilt automatically")
+            self.assertEqual(scan._summary({"id": "cache", "count": 1, "facts": {"tools": ["pip"]}}),
+                             "pip cache, rebuilt automatically")
         finally:
             i18n.set_lang("zh")

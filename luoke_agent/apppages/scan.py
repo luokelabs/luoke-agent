@@ -145,6 +145,9 @@ def _summary(c: dict) -> str:
         gap = " " if names and names[-1][-1:].isascii() and not more else ""
         who = "、".join(names) + (" 等" if more else "")
         text = f"{who}{gap}缓存，可自动重建" if who else f"{n} 项缓存，可自动重建"
+        if who and i18n.lang() == "en":     # 名单是拼的，出口的译表对不上（#206）：英文直接拼
+            text = ", ".join(names) + (" and other" if more else "") + (" caches" if len(names) > 1 or more else " cache") \
+                + ", rebuilt automatically"
     elif kind == "installer":
         got = f.get("appsInstalled") or 0
         text = "对应的应用均已安装" if got and got >= n else f"其中 {got} 个对应的应用已安装" if got else "较早下载的安装包"
@@ -462,8 +465,14 @@ def overview(args: Dict[str, str], read: Read) -> List[dict]:
         rows = []
         if not d.get("autoclean"):
             names = "、".join(CAT.get(c["id"], c["id"]) for c in auto)
+            why = f"{names}，清理后不影响使用；移到废纸篓的可在清理记录中恢复"
+            if i18n.lang() == "en":         # 几类拼成的名单，译表只有整句的几种组合（#206）：英文直接拼
+                cats = [i18n.ui(CAT.get(c["id"], c["id"])) for c in auto]
+                cats = [(x[:1].upper() if i == 0 else x[:1].lower()) + x[1:].lower() for i, x in enumerate(cats)]
+                listed = cats[0] if len(cats) == 1 else ", ".join(cats[:-1]) + " and " + cats[-1]
+                why = f"{listed}; cleaning them doesn't affect use. Items moved to the Trash can be restored from the cleanup history"
             rows.append(kit.column([kit.text("均可重建、重新下载或另有一份", "strong"),
-                                    kit.text(f"{names}，清理后不影响使用；移到废纸篓的可在清理记录中恢复", "caption"),
+                                    kit.text(why, "caption"),
                                     kit.row([kit.button("开启自动清理", "scan_autoclean", {"on": True}, variant="primary")])]))
         for c in auto:
             # 行上的数和小标题同一种（建议清理的）：这一类还有别的（正在用的、刚用过的）时，在判断后面写共多少
@@ -1664,6 +1673,8 @@ def cleaned(args: Dict[str, str], read: Read) -> List[dict]:
     rows = []
     for b in batches[(page - 1) * HISTORY_ROWS:page * HISTORY_ROWS]:
         what = "、".join(f"{CAT.get(c['id'], c['id'])} {c.get('count', 0)} 项" for c in b.get("categories") or [])
+        if i18n.lang() == "en":             # 「缓存 3 项、旧安装包 15 项」逐项译，英文用逗号（#206）
+            what = ", ".join(i18n.ui(f"{CAT.get(c['id'], c['id'])} {c.get('count', 0)} 项") for c in b.get("categories") or [])
         title = f"{_when(b.get('at'))} · {'自动清理' if b.get('auto') else '手动清理'}：{what}"
         notes = [size(b.get("bytes"))]
         if b.get("restored"):

@@ -32,6 +32,8 @@ public protocol WindowBackend: AnyObject {
     func reloadActivity()
     /// 窗口换了一页（§11 `POST /window` 的 `page`）
     func windowPageChanged()
+    /// 用户换了界面语言：核心给的字都是照旧语言译的，重新取
+    func languageChanged()
     /// 打开系统设置的一页（通知……）：经连接的 `settingsOpener`，测试里换掉
     func openSystemSettings(_ url: URL)
 }
@@ -49,6 +51,7 @@ public extension WindowBackend {
     func searchHit(search: Int, app: String, hit: String, action: Int) {}
     func reloadActivity() {}
     func windowPageChanged() {}
+    func languageChanged() {}
     func openSystemSettings(_ url: URL) { NSWorkspace.shared.open(url) }
     func cardSurface(_ sid: String) -> SurfaceModel? { nil }
 }
@@ -173,8 +176,8 @@ public final class AgentFeed {
         if Calendar.current.isDateInToday(d) { return T("今天") }
         if Calendar.current.isDateInYesterday(d) { return T("昨天") }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "M月d日"
+        f.locale = L10n.dateLocale
+        f.dateFormat = T("M月d日")
         return f.string(from: d)
     }
 
@@ -203,6 +206,12 @@ public final class AgentFeed {
                 return KindSetting(id: id, tool: Self.tool(k["app"]?.string ?? ""), title: k["label"]?.string ?? id, level: level)
             }
         }
+    }
+
+    /// 换了界面语言：窗口自己拼的字（日期、「关」）照新的语言再拼一遍，核心没连着时也换
+    func languageChanged() {
+        if !settings.isEmpty { applySettings(.object(settings)) }
+        if gotFeed { rebuild() }
     }
 
     /// 卡片或基础页（页上的点按也有 busy、result）
@@ -428,7 +437,7 @@ public final class AgentFeed {
         if Calendar.current.isDateInToday(d) { return hhmm(d) }
         if Calendar.current.isDateInYesterday(d) { return T("昨天 ") + hhmm(d) }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
+        f.locale = L10n.dateLocale
         // 工具给的时间可能是往年的（例如很早收到的信）：不是今年的带上年份
         f.dateFormat = Calendar.current.isDate(d, equalTo: Date(), toGranularity: .year) ? T("M月d日") : T("yyyy年M月d日")
         return f.string(from: d)
@@ -803,6 +812,17 @@ public final class AgentConnection: WindowBackend {
             let (text, error) = Self.answer(status, body)
             if !text.isEmpty { self.model.show(text) } else if error { self.model.show(T("打开失败")) }
         }
+    }
+
+    /// 卡片、提示那几行由核心再推（它从下面这些请求的 Accept-Language 里知道换了语言），别的取过的都重新取一遍。
+    /// 取到之前照旧画着，不空一下
+    public func languageChanged() {
+        feed.languageChanged()
+        reloadSettings()
+        reloadApps()
+        if model.agentPermissions != nil { reloadPermissions() }
+        if !model.activity.isEmpty { reloadActivity() }
+        for p in model.agentPages.values { reloadPage(app: p.app, page: p.page) }
     }
 
     public func reloadActivity() {

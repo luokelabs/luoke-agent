@@ -314,7 +314,7 @@ class Agent:
         连着读不到 UNREAD_NOTICE_AFTER 秒，提一句列着的可能不是最新的；读到一次（或者真没在运行）就换掉。"""
         now = self.clock()
         since = self._unread_since.setdefault(name, now)
-        text = (i18n.t("{name}暂时无法读取新事项", name=getattr(src, 'name', name))
+        text = (i18n.zh("{name}暂时无法读取新事项", name=getattr(src, 'name', name))
                 if now - since >= UNREAD_NOTICE_AFTER else None)
         if self.notices.get(name) != text:
             if text is None:
@@ -387,10 +387,10 @@ class Agent:
             if not gone:   # 暂时没在运行：卡片先收起来，状态不动，回来了照旧
                 name = getattr(src, "name", source)
                 # 界面上的一行提示：短句，不带句号；窗口照 kind 在右边放按钮（界面接口 §3 `notice_rows`）
-                self.notices[source] = i18n.t("{name}未运行", name=name) if source != "memory" else i18n.t("螺壳记忆无法打开")
+                self.notices[source] = i18n.zh("{name}未运行", name=name) if source != "memory" else i18n.zh("螺壳记忆无法打开")
                 self.notice_kinds[source] = "stopped" if source != "memory" else "memory"
                 if source == "memory" and getattr(src, "status", "") == "too_new":
-                    self.notices[source] = i18n.t("螺壳记忆版本较新，需更新螺壳")
+                    self.notices[source] = i18n.zh("螺壳记忆版本较新，需更新螺壳")
                     self.notice_kinds[source] = "memory_too_new"
                 elif source == "memory" and getattr(src, "status", "") == "missing":
                     self.notices.pop(source, None)     # 还没有记忆，不是出了毛病
@@ -776,6 +776,19 @@ class Agent:
     def _emit_feed(self) -> None:
         self._emit("feed", self._feed())
 
+    def language_changed(self) -> None:
+        """窗口换了界面语言：它画着的卡片、那几行提示、设置里的名字都是照旧语言译的，整份再推一遍（存的是中文，出口照新的译）。
+        应用的页、应用列表窗口自己重新取。"""
+        with self._lock:
+            if not self.listeners:
+                return
+            for sid in self.order():
+                self._emit("a2ui", {"version": a2ui.VERSION, "deleteSurface": {"surfaceId": sid}})
+                for m in self._present(sid, self.surfaces[sid][1]):
+                    self._emit("a2ui", m)
+            self._emit_settings()
+            self._emit_feed()
+
     def subscribe(self) -> "queue.Queue[Event]":
         """新的界面连上来：先给它现在的全部卡片，再给之后的变化。"""
         q: "queue.Queue[Event]" = queue.Queue()
@@ -827,7 +840,7 @@ class Agent:
             if status == "not_determined":        # 窗口里有「打开通知」的按钮，用户点了才问（界面接口 §10）
                 self.notices.pop("notifications", None)
             elif not self._can_notify():
-                self.notices["notifications"] = i18n.t("系统通知已关闭，无法收到简报和急事提醒")
+                self.notices["notifications"] = i18n.zh("系统通知已关闭，无法收到简报和急事提醒")
                 self.notice_kinds["notifications"] = "notifications"
             else:
                 self.notices.pop("notifications", None)
@@ -1194,7 +1207,7 @@ class Agent:
             self._emit("a2ui", m)
 
     def _label(self, category: str) -> str:
-        return self.labels.get(category) or i18n.t("这一类事")
+        return self.labels.get(category) or i18n.zh("这一类事")
 
     def set_labels(self, source: str, reports: Any) -> None:
         """清单 `reports` 里每一类的名字（「设置 · 提醒」的每类事、「以后少提醒」用）。有变的再推一次 settings：
@@ -1214,11 +1227,11 @@ class Agent:
     def _less_card(self, category: str, label: str) -> str:
         """"以后少提醒"的卡片；用户点了才收起，核心重启也画回来。卡片上的「还是提醒我」和「设置 · 提醒」里这一类的方式都能改回去。"""
         card = cards.Card("less-" + hashlib.sha256(category.encode()).hexdigest()[:12])
-        card.text(i18n.t("「{label}」近期未查看，已改为仅在此处列出，不再提醒", label=label))
-        card.buttons(cards.button(i18n.t("继续提醒"), "agent.remind", {"category": category}),
-                     cards.button(i18n.t("确定"), "agent.dismiss"))
+        card.text(i18n.zh("「{label}」近期未查看，已改为仅在此处列出，不再提醒", label=label))
+        card.buttons(cards.button(i18n.zh("继续提醒"), "agent.remind", {"category": category}),
+                     cards.button(i18n.zh("确定"), "agent.dismiss"))
         notice = Item(key=f"agent/less/{category}", source="agent", kind="less", urgency="low",
-                      title=i18n.t("已减少提醒：「{label}」", label=label), summary="", why_now="", card=card.messages())
+                      title=i18n.zh("已减少提醒：「{label}」", label=label), summary="", why_now="", card=card.messages())
         self.items[notice.key] = notice
         self.state.remember(notice.key, "agent", "less", "low", self.clock())
         self.state.set_status(notice.key, "seen", self.clock())   # 它自己不发通知，只放窗口

@@ -76,10 +76,19 @@ def table(name: str) -> dict:
         return _tables[name]
 
 
+def zh(text: str, **values) -> str:
+    """要留着的字（notices、卡片）按中文存：出口（`outgoing`）每次照当时的语言译。存译好的，用户换了语言它就换不回来了"""
+    return text.format(**values) if values else text
+
+
 def t(text: str, **values) -> str:
-    """中文原文进，当前语言的字出"""
+    """中文原文进，当前语言的字出（马上就发出去的字用；要留着的用 `zh`）"""
     out = table("en").get(text, text) if lang() == "en" else text
     if values:
+        if out is not text:
+            out = singular(out, lambda k: values.get(k))
+            # 填进去的名字也译（「{name}未运行」的 name 是应用的中文名：#206「螺壳记忆 is not running」）
+            values = {k: ui(v) if isinstance(v, str) and CJK.search(v) else v for k, v in values.items()}
         try:
             return out.format(**values)
         except (KeyError, IndexError, ValueError):
@@ -105,14 +114,48 @@ def contains(text: str, word: str, lang: str) -> bool:
 # ---- 出口：发给窗口的字统一译（各应用页、卡片、工具报的字） ---------------------------------------------------
 # 各页的源码照写中文，不逐行改：核心把要发给窗口的 JSON 交给 `outgoing`，界面是英文时把里面给人看的字译掉。
 # 表 `l10n/en_ui.json` 的键是「归一」后的原文：「」里的内容和数字换成 `{}`（`norm`），译文里 `{0}`、`{1}` 按出现的
-# 顺序填回原值（「」里的值先查一遍表，能译就译，比如「设置」）。整句查不到，按「 · 」「：」「，」「；」拆开逐段查，
-# 每段都查得到才换；查不到的照原文（用户的邮件标题、人名、文件名不会被改）。
+# 顺序填回原值（「」里的值先查一遍表，能译就译，比如「设置」）。大小的单位不分：表里写的是 MB，原文是 GB 也对得上，
+# 译文里照原文的单位写。整句查不到，从大到小拆开（「 · 」「：」「；」「，」「、」）逐段查，一段查得到就不再往下拆；
+# 查不到的照原文（用户的邮件标题、人名、文件名不会被改）。
 import re as _re
 
 CJK = _re.compile(r"[㐀-鿿]")
-_SLOT = _re.compile(r"「([^」]*)」|(\d+(?:\.\d+)?)")
-_SPLIT = _re.compile(r"( · |：|，|；)")
-_PUNCT = {"：": ": ", "，": ", ", "；": "; ", " · ": " · "}
+_QUOTED = r"「(?:[^「」]|「[^「」]*」)*」"          # 里面可以再套一层（记忆的一条里提到「某某」）
+_SLOT = _re.compile(r"「((?:[^「」]|「[^「」]*」)*)」|(\d+(?:\.\d+)?)")
+# 拆一句的先后：先拆大的（「下载的文件，多数可重新获取 · 可释放 2 GB」先按「 · 」分，前半句才对得上表）
+_LEVELS = (" · ", "：", "；", "，", "、")
+_SPLITTERS = [_re.compile(f"({_QUOTED})|({_re.escape(x)})") for x in _LEVELS]
+_SENTENCE = _re.compile(r"(?<=。)(?=.)", _re.S)
+_UNIT = r"(KB|MB|GB|TB|PB|字节)"
+_UNIT_SLOT = _re.compile(r"\{\} " + _UNIT)
+_UNIT_EN = {"字节": "bytes"}
+_PUNCT = {"：": ": ", "，": ", ", "；": "; ", " · ": " · ", "、": ", "}
+
+# 数量是 1 时英文用单数：译文里「{0} items」这样的数后面跟着的名词，值是 1 就换成单数（只换这张表里有的词，别的照写）
+SINGULAR = {"items": "item", "emails": "email", "files": "file", "senders": "sender", "rules": "rule", "times": "time",
+            "caches": "cache", "duplicates": "duplicate", "installers": "installer", "memories": "memory",
+            "records": "record", "apps": "app", "filters": "filter", "minutes": "minute", "hours": "hour", "days": "day",
+            "letters": "letter", "places": "place", "bills": "bill", "notices": "notice", "picks": "pick",
+            "kinds": "kind", "characters": "character", "things": "thing", "pieces": "piece", "groups": "group",
+            "folders": "folder", "bytes": "byte", "people": "person", "matches": "match", "messages": "message", "tasks": "task"}
+_COUNT_NOUN = _re.compile(r"\{(\w+)\} ((?:rebuildable )?)([a-z]+)")
+
+
+def singular(template: str, value) -> str:
+    """译文模板里「{名} 名词」：这个数是 1 时名词换成单数（`value(名)` 取值；位置号是 "0"、"1"……）"""
+    def one(m):
+        word = m.group(3)
+        if word in SINGULAR and str(value(m.group(1))).strip() == "1":
+            return "{" + m.group(1) + "} " + m.group(2) + SINGULAR[word]
+        return m.group(0)
+    return _COUNT_NOUN.sub(one, template)
+
+
+# 拼起来时名字在前的几种（扫描「Bun 缓存」「Docker 数据」）：名字不是中文的，按英文的说法放回去
+_NAMED = [(_re.compile(r"^([^㐀-鿿「」]+?) ?缓存$"), "{0} cache"), (_re.compile(r"^([^㐀-鿿「」]+?) ?数据$"), "{0} data"),
+          (_re.compile(r"^([^㐀-鿿「」]+?) ?文件夹$"), "{0} folder")]
+# 末尾括号里的一段（几个邮箱时标题后面跟的「（me@example.com）」、处理结果后面的「（12月7日）」）：前面照常译，括号里能译就译
+_TAIL = _re.compile(r"^(.*\S)（([^（）]+)）$")
 # 不是给人看的：标识、动作、上下文（点按时原样送回）、数据模型
 SKIP_KEYS = frozenset({"id", "component", "child", "children", "surfaceId", "catalogId", "version", "context", "event",
                        "action", "icon", "url", "path", "variant", "updateDataModel", "key", "ref", "source",
@@ -164,14 +207,54 @@ def _from_list(text: str) -> str | None:
     return "From " + ", ".join(names) + (" and others" if m.group(2) else "") + ("." if m.group(3) else "")
 
 
+# 记忆问「这类邮件以后都自动……？」的几种写法（luoke-mem `learn._habit_offers` 现在的，和它 2026-11-16 以前存下来的）：
+# 发件人照原样，类别和做法是固定的几个。类别不放进表里：「工作」「个人」单独出现时多半是用户自己起的名字
+_HABIT = _re.compile(r"^(?:以后)?「(?P<who>[^「」]+)」的(?:「(?P<cat>[^「」]+)」)?邮件，?(?:都)?自动"
+                     r"(?P<act>归档|标成已读|加上标签「(?P<label>[^「」]+)」)(?P<ask>？)?$")
+_HABIT_KIND = {"工作": "work", "个人": "personal", "财务": "finance", "通知": "notification", "促销": "promotional",
+               "社交": "social", "可疑": "suspicious", "其他": "other"}
+
+
+def _habit(text: str) -> str | None:
+    m = _HABIT.match(text)
+    if not m or (m.group("cat") and m.group("cat") not in _HABIT_KIND):
+        return None
+    mail = (_HABIT_KIND[m.group("cat")] + " " if m.group("cat") else "") + f"emails from “{m.group('who')}”"
+    said = {"归档": f"archive {mail}", "标成已读": f"mark {mail} as read"}.get(
+        m.group("act"), f"label {mail} as “{m.group('label')}”")
+    return f"Automatically {said}" + ("?" if m.group("ask") else "")
+
+
+_unit_keys: dict = {}
+
+
+def _any_unit(key: str) -> str | None:
+    """表里这一句写的是别的大小单位：译文换成原文的单位"""
+    if not _UNIT_SLOT.search(key):
+        return None
+    if not _unit_keys:
+        for zh_key, en in table("en_ui").items():
+            if _UNIT_SLOT.search(zh_key):
+                _unit_keys.setdefault(_UNIT_SLOT.sub("{} ?", zh_key), en)
+    got = _unit_keys.get(_UNIT_SLOT.sub("{} ?", key))
+    if got is None:
+        return None
+    units = [m.group(1) for m in _re.finditer(r"\{\}(?: " + _UNIT + ")?", key)]
+
+    def unit(m):
+        u = units[int(m.group(1))] or m.group(2)
+        return "{" + m.group(1) + "} " + _UNIT_EN.get(u, u)
+    return _re.sub(r"\{(\d+)\} " + _UNIT, unit, got)
+
+
 def _whole(text: str) -> str | None:
     ui_table = table("en_ui")
     if text in ui_table:
         return ui_table[text]
     key, values = norm(text)
-    got = ui_table.get(key) or table("en").get(text)
+    got = ui_table.get(key) or table("en").get(text) or _any_unit(key)
     if got is None:
-        listed = _from_list(text)
+        listed = _from_list(text) or _habit(text)
         if listed is not None:
             return listed
         for rx, names, en in _format_patterns():
@@ -179,10 +262,15 @@ def _whole(text: str) -> str | None:
             if m:
                 vals = {n: (_whole(v) or v) if CJK.search(v) else v for n, v in zip(names, m.groups())}
                 try:
-                    return en.format(**vals)
+                    return singular(en, lambda k: vals.get(k)).format(**vals)
                 except (KeyError, IndexError, ValueError):
                     return None
+        for rx, en in _NAMED:
+            m = rx.match(text)
+            if m:
+                return en.format(m.group(1))
         return None
+    got = singular(got, lambda k: values[int(k)] if k.isdigit() and int(k) < len(values) else None)
     values = [(_whole(v) or v) if CJK.search(v) else v for v in values]
     try:
         return _re.sub(r"\{(\d+)\}", lambda m: values[int(m.group(1))] if int(m.group(1)) < len(values) else "", got)
@@ -193,36 +281,80 @@ def _whole(text: str) -> str | None:
 _cache: dict = {}
 
 
+def _split(text: str, level: int) -> list:
+    """按这一级的分隔符拆成几段，「」里面的不拆"""
+    parts, at = [], 0
+    for m in _SPLITTERS[level].finditer(text):
+        if m.group(2):
+            parts.append(text[at:m.start()])
+            at = m.end()
+    return parts + [text[at:]]
+
+
+def _pieces(text: str, level: int = 0) -> str | None:
+    """从大到小拆开逐段译：整段有译法就用，没有再往下拆；一段都没译成是 None"""
+    while level < len(_LEVELS):
+        parts = _split(text, level)
+        if len(parts) > 1:
+            break
+        level += 1
+    else:
+        return None
+    done, any_done = [], False
+    for p in parts:
+        got = _phrase(p.strip(), level + 1) if CJK.search(p) else None
+        any_done = any_done or got is not None
+        done.append(p if got is None else got)
+    if not any_done:
+        return None
+    # 分隔符：两边都是英文才换成英文的写法
+    sep, out = _LEVELS[level], done[0]
+    for before, after in zip(done, done[1:]):
+        out += (sep if CJK.search(before[-1:] + after[:1]) else _PUNCT[sep]) + after
+    return out
+
+
+def _left(text: str) -> bool:
+    """“”外面还有没有中文（里面的是用户的内容）"""
+    return bool(CJK.search(_re.sub(r"“[^“”]*”", "", text)))
+
+
+def _phrase(text: str, level: int = 0) -> str | None:
+    """一段的译法；译不了是 None。拆开的（「记忆想问：……」「邮件助手 · 11月5日：……」）能译的段换掉，别的段
+    （多是邮件、记忆里的原话）照原样"""
+    got = _whole(text)
+    if got is None and text.endswith("。"):
+        got = _whole(text[:-1])
+        got = got + "." if got else None
+    if got is None and text[-1:] not in "？。":
+        # 右边栏「历史」的标题去掉了问句的问号（「记忆想问：「在读博士」，对吗 · 已确认」）
+        # 译文里的问号留着，英文少了它读不通
+        got = _whole(text + "？")
+    if got is None:
+        # 连着的几句：每一句都译得了才换（邮件摘要、记忆的原话里碰巧有一句认得的，不换成半中半英）
+        said = _SENTENCE.split(text)
+        if len(said) > 1:
+            each = [_phrase(x) or x for x in said]
+            if not any(_left(x) for x in each):
+                got = " ".join(x[:-1] + "." if x.endswith("。") else x for x in each)
+    if got is None:
+        got = _pieces(text, level)
+    if got is None:
+        m = _TAIL.match(text)
+        if m:
+            head, inner = _phrase(m.group(1), level), ui(m.group(2))
+            if head is not None and not CJK.search(inner):
+                got = f"{head} ({inner})"
+    return got
+
+
 def ui(text: str) -> str:
     """给人看的一句：英文界面时能译就译，不能就原样"""
     if lang() != "en" or not isinstance(text, str) or not CJK.search(text):
         return text
     if text in _cache:
         return _cache[text]
-    got = _whole(text)
-    if got is None:
-        # 拼起来的一句（「记忆想问：……」「邮件助手 · 11月5日：……」）：能译的段换掉，别的段（多是邮件、记忆里的原话）照原样
-        parts = _SPLIT.split(text)
-        if len(parts) > 1:
-            done, any_done = [], False
-            for i, p in enumerate(parts):
-                if i % 2:
-                    done.append(p)
-                elif not CJK.search(p) or not p.strip():
-                    done.append(p)
-                else:
-                    w = _whole(p.strip())
-                    any_done = any_done or w is not None
-                    done.append(w if w is not None else p)
-            if any_done:
-                # 分隔符：两边都是英文才换成英文的写法
-                out_parts = []
-                for i, p in enumerate(done):
-                    if i % 2 and p in _PUNCT and not CJK.search(done[i - 1][-1:] + done[i + 1][:1] if i + 1 < len(done) else ""):
-                        out_parts.append(_PUNCT[p])
-                    else:
-                        out_parts.append(p)
-                got = "".join(out_parts)
+    got = _phrase(text)
     out = got if got is not None else text
     if len(_cache) < 20000:
         _cache[text] = out

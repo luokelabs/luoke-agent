@@ -28,7 +28,7 @@ public struct TaskRow: Identifiable, Equatable {
             case .soon: return nil
             case .time(let d):
                 let f = DateFormatter()
-                f.locale = Locale(identifier: "zh_CN")
+                f.locale = L10n.dateLocale
                 f.calendar = calendar
                 f.timeZone = calendar.timeZone
                 let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: d)).day ?? 0

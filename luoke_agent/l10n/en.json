@@ -51,5 +51,9 @@
  "这条结果上没有这个按钮了。": "This result no longer has that button.",
  "这次搜索的结果已经换了，再搜一次。": "The results have changed; search again.",
  "；": "; ",
- "；还有 {n} 件": "; {n} more"
+ "；还有 {n} 件": "; {n} more",
+ "移除 {address}？": "Remove {address}?",
+ "将 {address} 设为螺壳自己的邮箱？": "Make {address} Luoke's own mailbox?",
+ "分析用的本机模型：{model}": "On-device model for analysis: {model}",
+ "已在访达中选中 {path}": "Selected {path} in Finder"
 }

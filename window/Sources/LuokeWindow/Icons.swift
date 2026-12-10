@@ -76,7 +76,7 @@ struct AppIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .accessibilityLabel(tool.name)
+        .accessibilityLabel(tool.title)
     }
 }
 

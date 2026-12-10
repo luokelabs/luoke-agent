@@ -184,7 +184,8 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _language(self) -> None:
         """窗口说的界面语言（Accept-Language），核心之后出的字照它（i18n）"""
-        i18n.set_from_header(self.headers.get("Accept-Language"))
+        if i18n.set_from_header(self.headers.get("Accept-Language")):
+            self.ui.agent.language_changed()      # 窗口已经画着的也要换
 
     def do_GET(self) -> None:
         if self.refused:

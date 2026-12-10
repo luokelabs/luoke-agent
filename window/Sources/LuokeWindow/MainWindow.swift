@@ -10,7 +10,9 @@ public struct MainWindowView: View {
     public init(model: WindowModel) { self.model = model }
 
     public var body: some View {
-        Themed { WindowBody(model: model) }
+        // 换了界面语言：整个窗口重新画。字是画的时候查表的（`T()`），SwiftUI 不知道它变了，只重画数据变了的几块，
+        // 别的（标签、悬停提示、右边栏的任务名）会停在旧的语言
+        Themed { WindowBody(model: model).id(L10n.current) }
             .modifier(AppearanceOverride(appearance: model.appearance))
             // 「显示」菜单里那一项写「进入」还是「退出」全屏幕
             .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { _ in model.fullScreen = true }
@@ -796,7 +798,9 @@ struct NavRow: View {
                     }
                 }
                 if !mini {
+                    // 英文的名字长（Luoke Input Method），选中加粗时宁可略缩小也不截成「…Meth…」
                     Text(title).font(LKFont.ui(sub ? LKType.small : LKType.body, on ? .medium : .regular)).lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                     if mark == .urgent { urgentDot }
                     else if case .count(let count) = mark { LKCount(value: count, delay: Motion.counterAt).font(LKFont.ui(LKType.caption)).foregroundStyle(p.mutedFg) }
