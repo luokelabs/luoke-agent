@@ -54,6 +54,32 @@ final class SpaceBetweenRowTests: XCTestCase {
         }
     }
 
+    /// 右边按钮长时，左边能一个字一行的名字不压成竖排：留不出 96 就折行（#219，扫描的英文界面）
+    func testTheNameIsNotSqueezedIntoAColumn() {
+        let left = AnyView(Text("微信开发者工具的缓存目录").fixedSize(horizontal: false, vertical: true))
+        for width in [400, 260, 200, 160] as [CGFloat] {
+            let f = frames(old: false, left, width: width)
+            guard let l = f.at["left"], let r = f.at["right"], let row = f.at["row"] else { return XCTFail("\(width)：没摆出来") }
+            XCTAssertGreaterThanOrEqual(l.width, 90, "\(width)：名字不竖排")
+            XCTAssertLessThanOrEqual(row.width, width + 0.5)
+            XCTAssertLessThanOrEqual(r.maxX, width + 0.5)
+        }
+    }
+
+    /// 选项很长的下拉框（重复文件的位置）不伸到外面：缩到给的宽，中间省略
+    func testALongChoiceStaysInside() {
+        let path = "~/Library/Containers/com.example.app/Data/Documents/" + String(repeating: "很长的文件夹名/", count: 12) + "a.pdf"
+        let colors = A2UIDrawn(fg: .black, mutedFg: .gray, card: .white, muted: .gray, border: .gray, input: .gray, primary: .red, primaryFg: .white)
+        func width(_ text: String) -> CGFloat {
+            let f = Frames()
+            render(VStack(alignment: .leading) { DrawnChoice(text: text, colors: colors).probe("box", f) }.frame(width: 320, alignment: .leading), width: 320)
+            return f.at["box"]?.width ?? 0
+        }
+        XCTAssertLessThanOrEqual(width(path), 320.5)
+        XCTAssertGreaterThan(width(path), 300)
+        XCTAssertLessThan(width("~/a.pdf"), 120, "短的照它自己宽")
+    }
+
     func testWrapsTheRightPartWhenTheLeftCannotShrink() {
         let left = Self.lefts().first { $0.0 == "不缩的长字" }!.1
         for width in [300, 240, 200] as [CGFloat] {

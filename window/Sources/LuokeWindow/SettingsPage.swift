@@ -1,3 +1,4 @@
+import LuokeA2UI
 import AppKit
 import SwiftUI
 
@@ -38,7 +39,8 @@ struct SettingsRow<Trailing: View>: View {
     @Environment(\.lk) private var p
 
     var body: some View {
-        HStack(spacing: 12) {
+        // 放不下时右边那块折到下一行：压窄的话分段里的字会被截断（英文的字长，#219）
+        SpaceBetweenRow {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(LKFont.ui(LKType.body, .medium))
                 if let note {
@@ -46,8 +48,7 @@ struct SettingsRow<Trailing: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: LKSpace.x3)
-            trailing
+            HStack(spacing: 12) { trailing }
         }
         .frame(minHeight: 34)
     }
@@ -595,22 +596,40 @@ struct SettingsDialogView: View {
                     SettingsRow(title: T("暂无可单独设置的提醒类别")) { EmptyView() }
                 }
             } else {
-                SettingsGroup {
-                    ForEach(model.kinds) { k in
-                        HStack(spacing: 12) {
-                            AppIcon(tool: k.tool, size: 20)
-                            // 名字长的折行，右边那组选项不让位：每行的选项一样宽、靠右，自然对成列（#175：选项被挤成「立即…」、各行错开）
-                            // 核心给不出名字的一类（应用清单里没有、但还有开着的事）：写「其他提醒」，前面有应用图标，不写「这一类事」
-                            let title = k.title == WindowModel.unnamedKind ? T("其他提醒") : k.title
-                            Text(title).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            LKSegmented(options: Level.allCases.map { .init(value: $0, title: $0.title, symbol: nil) },
-                                        value: Binding(get: { k.level }, set: { model.setLevel(k.id, $0) }), radio: true, label: title)
-                                .fixedSize().layoutPriority(1)
+                // 四个选项放得下就摆开；窗口窄、字长（英文）放不下时整组换成下拉，名字和关闭按钮不被挤掉（#219）
+                ViewThatFits(in: .horizontal) {
+                    kinds(spread: true)
+                    kinds(spread: false)
+                }
+            }
+        }
+    }
+
+    private func kinds(spread: Bool) -> some View {
+        SettingsGroup {
+            ForEach(model.kinds) { k in
+                HStack(spacing: 12) {
+                    AppIcon(tool: k.tool, size: 20)
+                    // 核心给不出名字的一类（应用清单里没有、但还有开着的事）：写「其他提醒」，前面有应用图标，不写「这一类事」
+                    let title = k.title == WindowModel.unnamedKind ? T("其他提醒") : k.title
+                    if spread {
+                        // 名字一行写得下才算放得下：每行的选项一样宽、靠右，自然对成列（#175）
+                        Text(title).lineLimit(1).fixedSize()
+                        Spacer(minLength: 0)
+                        LKSegmented(options: Level.allCases.map { .init(value: $0, title: $0.title, symbol: nil) },
+                                    value: Binding(get: { k.level }, set: { model.setLevel(k.id, $0) }), radio: true, label: title)
+                            .fixedSize()
+                    } else {
+                        Text(title).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        LKSelect(value: k.level.rawValue, options: Level.allCases.map(\.rawValue), label: title,
+                                 display: { Level(rawValue: $0)?.title ?? $0 }) { v in
+                            if let l = Level(rawValue: v) { model.setLevel(k.id, l) }
                         }
-                        .frame(minHeight: 34)
+                        .fixedSize().layoutPriority(1)
                     }
                 }
+                .frame(minHeight: 34)
             }
         }
     }

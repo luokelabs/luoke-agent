@@ -365,7 +365,7 @@ struct LKDialog<Content: View, Footer: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: LKSpace.x2) {
                     if let back {
-                        Button(action: back) {
+                        Button { if !A2UIConfirm.takesThisKey { back() } } label: {
                             LKIcon("chevron-left", size: 16).foregroundStyle(p.mutedFg).frame(width: 28, height: 28).contentShape(Rectangle())
                         }
                         .buttonStyle(.plainPointer)
@@ -377,7 +377,7 @@ struct LKDialog<Content: View, Footer: View>: View {
                     Spacer(minLength: LKSpace.x4)
                     if let trailing { trailing }
                     if back == nil {
-                        Button(action: close) {
+                        Button { if !A2UIConfirm.takesThisKey { close() } } label: {       // 上面还开着确认框时，Esc 是给确认框的
                             LKIcon("x").foregroundStyle(p.mutedFg).frame(width: 28, height: 28).contentShape(Rectangle())
                         }
                         .buttonStyle(.plainPointer)
@@ -527,7 +527,7 @@ struct HostCardView: View {
                 HStack(alignment: .center, spacing: LKSpace.x3) {
                     Text(page.title).font(LKFont.ui(LKType.lead, .semibold)).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: LKSpace.x4)
-                    Button { model.leaveHost(page.id) } label: {
+                    Button { if !A2UIConfirm.takesThisKey { model.leaveHost(page.id) } } label: {
                         LKIcon("x").foregroundStyle(p.mutedFg).frame(width: 28, height: 28).contentShape(Rectangle())
                     }
                     .buttonStyle(.plainPointer)

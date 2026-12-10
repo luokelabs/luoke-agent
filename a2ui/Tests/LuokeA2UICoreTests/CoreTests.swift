@@ -393,6 +393,25 @@ final class CoreTests: XCTestCase {
     }
 
     /// 应用页 2026-11-10 加的几样（工具协议 §4）：查询串、文件、refresh、密码框的路径，同 Python 的 page_uri、save_file
+    /// 输入框里的字（页的 /fields）比别处长：长草稿要能改、能存；卡片上和别的路径照旧 2000 字
+    func testLongFieldOnAPage() {
+        func msgs(_ key: String, _ n: Int) -> [JSONValue] {
+            let id: [String: JSONValue] = ["surfaceId": .string("mail")]
+            return [.object(["version": .string("v0.9"), "createSurface": .object(id.merging(["catalogId": .string(Catalog.agent)]) { $1 })]),
+                    .object(["version": .string("v0.9"), "updateComponents": .object(id.merging(["components": .array([
+                        .object(["id": .string("root"), "component": .string("Column"), "children": .array([.string("f")])]),
+                        .object(["id": .string("f"), "component": .string("TextField"), "label": .string("草稿"),
+                                 "value": .object(["path": .string("/\(key)/draft")])])])]) { $1 })]),
+                    .object(["version": .string("v0.9"), "updateDataModel": .object(id.merging([
+                        "path": .string("/"),
+                        "value": .object([key: .object(["draft": .string(String(repeating: "草", count: n))])])]) { $1 })])]
+        }
+        XCTAssertEqual(validate(msgs("fields", 5000), page: true), [])
+        XCTAssertFalse(validate(msgs("fields", A2UI.maxField + 1), page: true).isEmpty)
+        XCTAssertFalse(validate(msgs("fields", 5000)).isEmpty)
+        XCTAssertFalse(validate(msgs("other", 5000), page: true).isEmpty)
+    }
+
     func testPageAdditionsHelpers() throws {
         XCTAssertEqual(A2UI.pageQuery(["q": "发票 x+y/&=", "cursor": "2~a"]), "cursor=2~a&q=%E5%8F%91%E7%A5%A8%20x%2By%2F%26%3D")
         XCTAssertNil(A2UI.pageArgsProblem(.object(["q": .string(String(repeating: "长", count: 200))])))

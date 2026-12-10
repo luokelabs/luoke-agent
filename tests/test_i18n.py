@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
+import re
 import unittest
 
 from luoke_agent import i18n
@@ -23,6 +24,25 @@ class I18nTests(unittest.TestCase):
         import re
         for zh, en in i18n.table("en").items():
             self.assertEqual(sorted(re.findall(r"\{(\w+)\}", zh)), sorted(re.findall(r"\{(\w+)\}", en)), zh)
+
+    def test_rc3_second_round(self):
+        """beta2.1-rc3 英文界面复核又列的几句（#206）"""
+        i18n.set_lang("en")
+        for zh, en in (("可疑邮件，请勿点击链接或转账 · 已加星标", "Suspicious mail: don't click links or transfer money · Starred"),
+                       ("清理所选 {n} 项", "Clean Up {n} Selected"), ("已发送", "Sent"), ("全局：关闭", "Global: Off"),
+                       ("上次整理：今天 09:00，me@x.com：新邮件 1 封；b@y.com：没有新邮件",
+                        "Last sorted: Today 09:00, me@x.com: 1 new email; b@y.com: No new mail")):
+            self.assertEqual(i18n.ui(zh), en)
+
+    def test_a_choice_that_is_off_says_off(self):
+        from luoke_agent.apppages import ime
+        data = {"apps": [{"id": "com.example.a", "name": "A", "settings": [{"key": "apps.com.example.a.predict", "value": "off", "follow": False}]}]}
+        for lang, want in (("en", ["On", "Off"]), ("zh", ["开启", "关闭"])):
+            i18n.set_lang(lang)
+            msgs = ime.build("apps", {}, lambda uri: data)
+            labels = [o["label"] for m in msgs for c in (m.get("updateComponents") or {}).get("components") or []
+                      if c.get("component") == "ChoicePicker" for o in c["options"]]
+            self.assertEqual(labels[1:], want)
 
 
 if __name__ == "__main__":
@@ -127,6 +147,96 @@ class OutgoingTests(unittest.TestCase):
             self.assertEqual(i18n.ui("王老师、某银行"), "王老师、某银行")
             # t() 填进去的应用名也译
             self.assertEqual(i18n.t("{name}未运行", name="螺壳记忆"), "Luoke Memory is not running")
+        finally:
+            i18n.set_lang("zh")
+
+    def test_results_and_history_are_in_english(self):
+        # beta2.1-rc3 切英文后还是中文的：点完的提示、处理记录、清理记录，和应用拼进名字、名单、时间的句子
+        i18n.set_lang("en")
+        try:
+            for zh, en in (("删除 4 封", "Delete 4"), ("加星标 2 封", "Star 2"), ("移到垃圾邮件 1 封", "Move 1 to Junk"),
+                           ("按卡片方案 · Anna、Bob、Carol等", "From a Card · Anna, Bob, Carol and others"),
+                           ("已撤销 · 按规则 · Anna", "Undone · By Rule · Anna"),
+                           ("发给 me@example.com", "To me@example.com"),
+                           ("发给 a@x.com、b@x.com 等 6 人", "To a@x.com, b@x.com and others (6 in total)"),
+                           ("已生成草稿", "Draft created"), ("已开始同步", "Sync started"),
+                           ("手动清理：开机启动项 1 项", "Manual cleanup: 1 login item"),
+                           ("开机启动项 3 项", "3 login items"),
+                           ("已归档 3 封账单", "Archived 3 bills"), ("已删除 1 封推广邮件", "Deleted 1 promotion"),
+                           ("已归档 3 封；1 封没有找到，未作处理", "Archived 3; 1 email not found, left alone"),
+                           ("已将「Shop」的 12 封邮件（约 3.2 MB）移到「已删除」。邮箱会在 30 天后自动清空，在此之前可以撤销。",
+                            "Moved 12 emails from “Shop” to “Deleted” (about 3.2 MB). "
+                            "Your mailbox empties it automatically after 30 days; you can undo until then."),
+                           ("已停止：已归档 3 封（可在「所有邮件」中找到）。可以撤销。",
+                            "Stopped: Archived 3 emails (find them in “All Mail”). You can undo this."),
+                           ("已删除 3 条记录、2 条记忆", "Deleted 3 records and 2 memories"),
+                           ("已归档 3 件，1 件未处理", "Archived 3 items, 1 item not handled"),
+                           ("本周自动清理 4 项旧安装包，释放 1.2 GB",
+                            "4 items cleaned automatically this week (Old installers), 1.2 GB freed"),
+                           ("只比较了「桌面」「下载」中 5 MB 以上的文件", "Only files over 5 MB in “Desktop”, “Downloads” were compared"),
+                           ("安装包：a.dmg、b.dmg 等 3 项", "Installers: a.dmg, b.dmg and others (3 items)"),
+                           ("发件人是「a@x.com」→ 归档", "Sender is “a@x.com” → Archive"),
+                           ("12-07 至 12-09", "12-07 to 12-09"),
+                           ("3 月", "March")):
+                self.assertEqual(i18n.ui(zh), en)
+            # 用户的话、名单照原样：句子里有「等」、几个人名，不当成界面的字
+            for zh in ("王老师、某银行", "关于合同等事项", "明天的会不用等", "苹果等"):
+                self.assertEqual(i18n.ui(zh), zh)
+        finally:
+            i18n.set_lang("zh")
+
+    def test_every_named_entry_fills_in(self):
+        # 带 {名字} 的键：译文用的名字键里都有；照键填一遍都认得回来，填进去的值在译文里
+        import re
+        fill = {"n": "3", "m": "2", "size": "1.2 GB", "used": "2 GB", "total": "494 GB", "when": "12月7日", "w": "账单"}
+        i18n.set_lang("en")
+        try:
+            keys = [k for k in i18n.table("en_ui") if re.search(r"\{[a-z]+\}", k)]
+            self.assertGreater(len(keys), 60)
+            for key in keys:
+                names = re.findall(r"\{([a-z]+)\}", key)
+                self.assertLessEqual(set(re.findall(r"\{([a-z]+)\}", i18n.table("en_ui")[key])), set(names), key)
+                self.assertNotRegex(i18n.ui(re.sub(r"\{([a-z]+)\}", lambda m: fill.get(m.group(1), "Abc"), key)), "[一-鿿]", key)
+        finally:
+            i18n.set_lang("zh")
+
+    def test_every_page_entry_can_be_reached(self):
+        """表里的每个键，填上值以后真查得到（键里写死了「」里的词又带 `{}`，就永远对不上，译文等于没写）"""
+        i18n.set_lang("en")
+        fill = {"names": "Zoom、Slack", "n": "3", "m": "2", "size": "2 GB", "used": "2 GB", "total": "5 GB", "when": "12月7日", "w": "通知"}
+        for key in i18n.table("en_ui"):
+            if "{" not in key:
+                continue
+            said = re.sub(r"\{\}", lambda m: "Zoom" if key[:m.start()].endswith("「") else "3", key)
+            said = re.sub(r"\{([a-z]+)\}", lambda m: fill.get(m.group(1), "Zoom"), said)
+            self.assertFalse(i18n.CJK.search(i18n.ui(said)), f"{key} → {i18n.ui(said)}")
+
+    def test_why_something_was_not_done_is_in_english(self):
+        """扫描、搜索、邮件没做成时原样转出来的原因（agent 不重写它们）"""
+        i18n.set_lang("en")
+        for said in ("npm 的缓存：未能清理，npm 正在跑，等它停了再删", "npm 的缓存：未删完，312 个文件已锁定，剩 8.1 GB",
+                     "安装包 Docker.dmg：未能清理，没能移进废纸篓（没有权限）", "重复的 a.mov：移了 2/5，其余查过以后又改过",
+                     "临时文件夹 foo：未能清理，放它的文件夹要管理员权限才能改，要删得在访达里删（会要密码）",
+                     "不知道删成了没有（等了 280 秒没有答复，可能已经做了一部分）：挪走的会记进清理记录，下一轮再看一遍",
+                     "a.dmg：已经不在废纸篓里了（废纸篓倒过，或被挪走了）", "正在删：npm 的缓存", "没删成：删除那一步出错了",
+                     "macOS 现在不让螺壳读「桌面」，先在系统设置里允许它。", "没有「Movies」这个文件夹。", "已经在搜这块盘了。",
+                     "连接邮箱服务器超时，请检查网络后重试。", "邮箱未能完成归档，请稍后重试。", "模型未按要求返回结果。"):
+            self.assertFalse(i18n.CJK.search(i18n.ui(said)), f"{said} → {i18n.ui(said)}")
+        self.assertEqual(i18n.ui("临时文件：npm 遗留的临时文件夹等 21 项"), "Temporary files: temporary folders left by npm and others (21 items)")
+
+    def test_every_word_the_pages_use_for_a_handling_is_in_english(self):
+        # 处理记录的字是拼的（做法 + 封数、谁做的、分类），少一个就是一行中文
+        from luoke_agent.apppages import mail
+        i18n.set_lang("en")
+        try:
+            for w in [*mail.WAYS.values(), "加标签", "处理"]:
+                for n in (1, 4):
+                    self.assertNotRegex(i18n.ui(f"{w} {n} 封"), "[一-鿿]", w)
+            for w in [*mail.BY.values(), *mail.KIND_WORD.values(), *mail.LIST_WORDS.values(), *mail.SAID_REWORDED.values()]:
+                self.assertNotRegex(i18n.ui(w), "[一-鿿]", w)
+            for op in mail.DONE.values():
+                for w in ["", *mail.KIND_WORD.values()]:
+                    self.assertNotRegex(i18n.ui(op.format(n=4, w=w)), "[一-鿿]", (op, w))
         finally:
             i18n.set_lang("zh")
 

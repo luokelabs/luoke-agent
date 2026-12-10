@@ -338,7 +338,7 @@ struct RightPanel: View {
         let s = model.outputToday
         VStack(alignment: .leading, spacing: LKSpace.x2) {
             HStack(spacing: LKSpace.x2) {
-                stat("\(model.tasksDone)", unit: T("件"), label: T("今天完成"))
+                stat("\(model.tasksDone)", unit: model.tasksDone == 1 && L10n.current == .en ? "item" : T("件"), label: T("今天完成"))
                 if let t = s.tokensToday { stat(OutputStats.tokens(t), unit: "token", label: T("今天生成")) }
             }
             if let total = s.tokensTotal {

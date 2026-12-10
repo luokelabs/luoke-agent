@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 
-from luoke_agent import a2ui, apppages
+from luoke_agent import a2ui, apppages, i18n
 from luoke_agent.apppages import mail, mem, scan, search
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1600,6 +1600,54 @@ def _card_words(card):
     texts = [c["text"] for c in comps.values() if c["component"] == "Text"]
     events = [(c["action"]["event"]["name"], c["action"]["event"]["context"]) for c in comps.values() if c["component"] == "Button"]
     return texts, events
+
+
+class LongMailTest(unittest.TestCase):
+    """正文超过 2000 字的信、长草稿、长摘要（#219）：邮件助手最多给 8000 字，以前整页「此页无法显示」"""
+
+    def page(self, **one):
+        d = {"id": 7, "account": "me@example.com", "subject": "周报", "ways": ["archive"], **one}
+        return a2ui.build(mail.build("mail", {"account": "me@example.com", "id": "7"}, lambda uri: d), page=True)
+
+    @staticmethod
+    def words(surface):
+        out = []
+        for c in surface.components.values():
+            t = c.get("text")
+            if isinstance(t, dict):
+                out.append(a2ui.resolve(t, surface.data))
+        return out
+
+    def test_a_long_body_is_split_and_nothing_is_lost(self):
+        for name, body in (("按段", "\n\n".join(f"第 {i} 段。" + "字" * 300 for i in range(24))), ("一整段", "长" * 8000),
+                           ("英文", "word " * 1600), ("短的", "你好\n\n明天见")):
+            with self.subTest(name):
+                got = self.words(self.page(body_text=body))
+                self.assertTrue(all(len(x) <= a2ui.MAX_TEXT for x in got))
+                self.assertEqual("".join("".join(got).split()), "".join(body.split()))
+        self.assertEqual(len(self.words(self.page(body_text="你好\n\n明天见"))), 1, "短的不拆")
+
+    def test_a_long_draft_can_still_be_edited(self):
+        draft = "草" * 5000
+        s = self.page(body_text="你好", draft_text=draft)
+        self.assertEqual(s.data["fields"]["draft"], draft, "草稿一个字不截：存回去的就是它")
+        with self.assertRaises(a2ui.CardError):
+            self.page(draft_text="草" * (a2ui.MAX_FIELD + 1))
+
+    def test_one_text_too_long_does_not_close_the_page(self):
+        s = self.page(ask_text="问" * 3000)
+        self.assertTrue(any(str(c.get("text")).endswith("问…") for c in s.components.values()))
+
+    def test_the_body_is_not_translated_but_the_tools_note_is(self):
+        self.addCleanup(i18n.set_lang, i18n.lang())
+        i18n.set_lang("en")
+        s = self.page(body_text="好的。已归档，取消。\n" + mail.UNSEEN + "\n设置")
+        sent = a2ui.build(i18n.outgoing(s.messages()), page=True)
+        body = "".join(self.words(sent))
+        self.assertTrue(body.startswith("好的。已归档，取消。"), "别人写的原文不译")
+        self.assertTrue(body.endswith("设置"))
+        self.assertIn("hidden in the mail", body)
+        self.assertNotIn("设为不显示", body)
 
 
 class MailOldPagesTest(unittest.TestCase):

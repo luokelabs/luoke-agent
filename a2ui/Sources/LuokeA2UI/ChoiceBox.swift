@@ -52,12 +52,11 @@ public struct ChoiceBox: View {
                         chevron: SurfaceView.icon("chevron-down", size: 13, hook: iconHook), colors: colors)
         }
         .buttonStyle(.plainPointer)
-        .fixedSize()
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { anchor.frame = $0 }
         .modifier(KeyFocusable(radius: 8))
         .accessibilityLabel(label.isEmpty ? (now?.label ?? "") : label)
         .accessibilityValue(now?.label ?? "")
-        .accessibilityHint("弹出选项")
+        .accessibilityHint(A2UIWords.say("弹出选项"))
         .accessibilityActions {
             // 读屏不打开菜单也能直接换（动作菜单里一项一个）
             ForEach(options, id: \.value) { o in
@@ -139,7 +138,7 @@ public struct ChoiceChips: View {
                 .modifier(KeyFocusable(radius: 8))
                 .help(o.tooltip ?? (iconsOnly ? o.label : ""))
                 .accessibilityLabel(o.label)
-                .accessibilityValue(on ? "已选" : "")
+                .accessibilityValue(on ? A2UIWords.say("已选") : "")
                 .accessibilityAddTraits(on ? [.isSelected] : [])
             }
         }

@@ -26,6 +26,7 @@ MESSAGE_KINDS = ("createSurface", "updateComponents", "updateDataModel", "delete
 MAX_COMPONENTS = 200
 MAX_PAGE_COMPONENTS = 400        # 应用页（§1a page/<id>）的上限，核心认 bigPages（§4，2026-11-10）
 MAX_TEXT = 2000
+MAX_FIELD = 20000                # 应用页上输入框里的字（数据模型的 /fields）：要能改、能存，不能截
 # agent 自己处理的动作（§5），工具的动作名不能以 agent. 开头
 # remind 只用在 agent 自己的卡片上；search（拿 `q` 去窗口底部的搜索里搜）只用在核心拼的页上（搜索的应用页）
 AGENT_EVENTS = frozenset({"agent.open_url", "agent.open_page", "agent.dismiss", "agent.remind", "agent.search",
@@ -428,7 +429,10 @@ class Surface:
                     if p not in problems:
                         problems.append(p)
         problems.extend(_cycles({cid: self.components[cid] for cid in shown}))
-        _check_text_lengths(self.data, "数据模型", problems)
+        fields = self.data.get("fields") if self.page and isinstance(self.data, dict) else None
+        rest = {k: v for k, v in self.data.items() if k != "fields"} if fields is not None else self.data
+        _check_text_lengths(rest, "数据模型", problems)
+        _check_text_lengths(fields, "输入框", problems, MAX_FIELD)
         if problems:
             raise CardError(problems)
 
@@ -595,16 +599,16 @@ def _cycles(components: Dict[str, dict]) -> List[str]:
     return found
 
 
-def _check_text_lengths(value: Any, where: str, problems: List[str]) -> None:
+def _check_text_lengths(value: Any, where: str, problems: List[str], most: int = MAX_TEXT) -> None:
     if isinstance(value, str):
-        if len(value) > MAX_TEXT:
-            problems.append(f"{where} 里有超过 {MAX_TEXT} 字的文字")
+        if len(value) > most:
+            problems.append(f"{where} 里有超过 {most} 字的文字")
     elif isinstance(value, dict):
         for v in value.values():
-            _check_text_lengths(v, where, problems)
+            _check_text_lengths(v, where, problems, most)
     elif isinstance(value, list):
         for v in value:
-            _check_text_lengths(v, where, problems)
+            _check_text_lengths(v, where, problems, most)
 
 
 def _check_group(cid: str, c: dict, problems: List[str]) -> None:

@@ -17,6 +17,7 @@ import re
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 
+from .. import i18n
 from .kit import PageKit
 
 APP = "luoke-ime"
@@ -302,6 +303,7 @@ SAMPLE_VIEWS = {"apps-target": ("apps", {"app": "com.apple.Safari"},
                                 {"data/apps?app=com.apple.Safari": "read-data-apps-target.json"}, "normal"),
                 # 「高级设置」是隐藏页，回放时窗口不读：照录的 data/settings 拼一份，截图时换上去
                 "more": ("more", {}, {"data/settings": "read-data-settings.json"}, "normal")}
+STATE_EN = {"开启": "On", "关闭": "Off"}
 APP_HOW = "在应用中打开输入法菜单，选择「此应用设置」"
 _BUNDLE_ID = re.compile(r"^[A-Za-z0-9.-]{1,255}$")
 APP_ROWS = 10           # 一页最多摊开几个应用（一个约 40 个组件）
@@ -340,9 +342,11 @@ def apps(args: Dict[str, str], read: Read) -> List[dict]:
             what, value = key[len(prefix):], s.get("value")
             if what in APP_CHOICES and value in ("follow", "on", "off"):
                 title, names = APP_CHOICES[what]
+                if i18n.lang() == "en":         # 开着、关着的状态：译表里「关闭」是按钮上的 Close
+                    names = {k: STATE_EN.get(w, w) for k, w in names.items()}
                 # 全局现在是什么写在下面一行小字里：写进选项里太长，三个选项排不下会变成下拉菜单，一组里画法不齐
                 f = s.get("follow")
-                sub = "终端中默认关闭" if s.get("terminal") is True else f"全局：{names['on' if f else 'off']}" if isinstance(f, bool) else None
+                sub = "终端中默认关闭" if s.get("terminal") is True else f"全局：{APP_CHOICES[what][1]['on' if f else 'off']}" if isinstance(f, bool) else None
                 ck = f"a{n}-{what}"
                 pick = kit.button(title, SET, {"key": key, "value": {"path": f"/choices/{ck}/0"}})
                 rows.append(kit.row([kit.column([kit.text(title, "strong")] + ([kit.text(sub, "caption")] if sub else [])),

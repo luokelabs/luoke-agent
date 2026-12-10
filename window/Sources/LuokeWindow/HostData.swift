@@ -43,13 +43,13 @@ public enum HostAppAction: Hashable, Sendable {
 
     public var title: String {
         switch self {
-        case .enable: return "开启"
-        case .disable: return "停用"
-        case .restart: return "重新启动"
-        case .deleteData: return "删除数据"
-        case .uninstall: return "卸载"
-        case .rollback(let v): return "回退到 \(v)"
-        case .openKeyboardSettings: return "打开键盘设置"
+        case .enable: return T("开启")
+        case .disable: return T("停用")
+        case .restart: return T("重新启动")
+        case .deleteData: return T("删除数据")
+        case .uninstall: return T("卸载")
+        case .rollback(let v): return T("回退到 \(v)")
+        case .openKeyboardSettings: return T("打开键盘设置")
         }
     }
 }

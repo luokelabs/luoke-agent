@@ -83,9 +83,9 @@ public enum SettingsDialog: String, Sendable {
 
     public var title: String {
         switch self {
-        case .alerts: return "分类提醒设置"
-        case .about: return "关于螺壳"
-        case .advanced: return "高级（本机接口）"
+        case .alerts: return T("分类提醒设置")
+        case .about: return T("关于螺壳")
+        case .advanced: return T("高级（本机接口）")
         }
     }
 }
@@ -1103,6 +1103,7 @@ public final class WindowModel: ObservableObject {
 
     /// defaults：侧栏收起、「应用」展开、「今天」的密度记在哪（nil 就不记）
     public init(defaults: UserDefaults? = nil) {
+        A2UIWords.say = { TData($0) }           // 画卡片的包自己写的几个字（取消、正在处理……）也跟着界面语言
         self.defaults = defaults
         sidebarMini = defaults?.bool(forKey: Self.sidebarKey) ?? false
         panelOpen = defaults?.bool(forKey: Self.panelKey) ?? false
@@ -1598,9 +1599,9 @@ public final class WindowModel: ObservableObject {
         public let fix: Fix?
         public var button: String? {
             switch fix {
-            case .enable: return "开启"
-            case .start: return "启动"
-            case .manage: return "应用管理"
+            case .enable: return T("开启")
+            case .start: return T("启动")
+            case .manage: return T("应用管理")
             case nil: return nil
             }
         }

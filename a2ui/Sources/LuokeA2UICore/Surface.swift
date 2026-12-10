@@ -8,6 +8,8 @@ public enum A2UI {
     /// 应用页（工具协议 §1a `page/<id>`）的上限，核心认 bigPages（§4，2026-11-10）
     public static let maxPageComponents = 400
     public static let maxText = 2000
+    /// 应用页上输入框里的字（数据模型的 /fields）：要能改、能存，不能截
+    public static let maxField = 20000
     /// `agent.open_page` 的 args（§4 pageArgs）：最多 4 个键，值不超过 200 字（按码位数，同 Python 的 len）
     public static let maxPageArgs = 4
     public static let maxPageArg = 200
@@ -377,7 +379,12 @@ public struct Surface {
             }
         }
         problems += cycles(Set(shown))
-        checkTextLengths(data, &problems)
+        if page, case .object(var o) = data, let fields = o.removeValue(forKey: "fields") {
+            checkTextLengths(.object(o), &problems)
+            checkTextLengths(fields, &problems, "输入框", A2UI.maxField)
+        } else {
+            checkTextLengths(data, &problems)
+        }
         return problems
     }
 
@@ -821,11 +828,11 @@ public struct Surface {
         return found
     }
 
-    func checkTextLengths(_ v: JSONValue, _ problems: inout [String]) {
+    func checkTextLengths(_ v: JSONValue, _ problems: inout [String], _ place: String = "数据模型", _ most: Int = A2UI.maxText) {
         switch v {
-        case .string(let s): if s.count > A2UI.maxText { problems.append("数据模型里有超过 \(A2UI.maxText) 字的文字") }
-        case .array(let a): a.forEach { checkTextLengths($0, &problems) }
-        case .object(let o): o.values.forEach { checkTextLengths($0, &problems) }
+        case .string(let s): if s.count > most { problems.append("\(place)里有超过 \(most) 字的文字") }
+        case .array(let a): a.forEach { checkTextLengths($0, &problems, place, most) }
+        case .object(let o): o.values.forEach { checkTextLengths($0, &problems, place, most) }
         default: break
         }
     }

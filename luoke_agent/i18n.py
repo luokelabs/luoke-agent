@@ -137,8 +137,9 @@ SINGULAR = {"items": "item", "emails": "email", "files": "file", "senders": "sen
             "records": "record", "apps": "app", "filters": "filter", "minutes": "minute", "hours": "hour", "days": "day",
             "letters": "letter", "places": "place", "bills": "bill", "notices": "notice", "picks": "pick",
             "kinds": "kind", "characters": "character", "things": "thing", "pieces": "piece", "groups": "group",
-            "folders": "folder", "bytes": "byte", "people": "person", "matches": "match", "messages": "message", "tasks": "task"}
-_COUNT_NOUN = _re.compile(r"\{(\w+)\} ((?:rebuildable )?)([a-z]+)")
+            "folders": "folder", "bytes": "byte", "people": "person", "matches": "match", "messages": "message", "tasks": "task",
+            "drafts": "draft", "checks": "check", "permissions": "permission", "cleanups": "cleanup"}
+_COUNT_NOUN = _re.compile(r"\{(\w+)\} ((?:(?:rebuildable|login|more|new|old|earlier|automatic|smaller|sent|broken) )*)([a-z]+)")
 
 
 def singular(template: str, value) -> str:
@@ -152,8 +153,11 @@ def singular(template: str, value) -> str:
 
 
 # 拼起来时名字在前的几种（扫描「Bun 缓存」「Docker 数据」）：名字不是中文的，按英文的说法放回去
-_NAMED = [(_re.compile(r"^([^㐀-鿿「」]+?) ?缓存$"), "{0} cache"), (_re.compile(r"^([^㐀-鿿「」]+?) ?数据$"), "{0} data"),
-          (_re.compile(r"^([^㐀-鿿「」]+?) ?文件夹$"), "{0} folder")]
+_NAMED = [(_re.compile(r"^([^㐀-鿿「」]+?) ?的?缓存$"), "{0} cache"), (_re.compile(r"^([^㐀-鿿「」]+?) ?的?数据$"), "{0} data"),
+          (_re.compile(r"^([^㐀-鿿「」]+?) ?的?文件夹$"), "{0} folder"),
+          # 扫描的自动清理记的标题（它的 `autoTitle`）：后面是文件名，照原样
+          (_re.compile(r"^安装包 ([^「」：；]+)$"), "Installer {0}"), (_re.compile(r"^重复的 ([^「」：；]+)$"), "Duplicate of {0}"),
+          (_re.compile(r"^临时文件夹 ([^「」：；]+)$"), "Temporary folder {0}")]
 # 末尾括号里的一段（几个邮箱时标题后面跟的「（me@example.com）」、处理结果后面的「（12月7日）」）：前面照常译，括号里能译就译
 _TAIL = _re.compile(r"^(.*\S)（([^（）]+)）$")
 # 不是给人看的：标识、动作、上下文（点按时原样送回）、数据模型
@@ -189,6 +193,78 @@ def _format_patterns() -> list:
                 rx = "".join(_re.escape(p) + ("(.+?)" if i < len(names) else "") for i, p in enumerate(parts))
                 _formats.append((_re.compile("^" + rx + "$"), names, en))
     return _formats
+
+
+# `en_ui` 里带 {名字} 的键：句子里嵌着名字、名单、时间的（「已加入 {name} …」），整句查不到，照样子认。名字按叫法管认什么：
+# n、m 是数，size、used、total 是大小，when 是时间，w 是分类的词（`_KINDS`）；别的是一小段字，不跨句子
+_KINDS = {"通知": ("notification", "notifications"), "推广邮件": ("promotion", "promotions"), "订阅邮件": ("newsletter", "newsletters"),
+          "账单": ("bill", "bills"), "收据": ("receipt", "receipts"), "社交通知": ("social notification", "social notifications"),
+          "安全提醒": ("security alert", "security alerts"), "快递通知": ("delivery notice", "delivery notices")}
+_SIZE = r"([\d.]+ (?:KB|MB|GB|TB|PB|字节))"
+_SLOT_RX = {"n": r"(\d+)", "m": r"(\d+)", "size": _SIZE, "used": _SIZE, "total": _SIZE, "w": "(" + "|".join(_KINDS) + ")",
+            "when": r"((?:\d+年)?\d+月\d+日(?: \d+:\d+)?|(?:今天|昨天|明天)(?: \d+:\d+)?|[\d-]+)", "word": "([^「」]+?)",
+            "subject": "(.+?)", "why": "(.+?)", "done": "(.+?)"}
+# 一小段字：不跨句子、不跨段（「 · 」「；」）、不跨括号，也不跨前面的小标题（「临时文件：npm 遗留的……」的名字是 npm）
+_ANY = r"((?:(?! · )[^。！？；：（）\n]){1,120}?)"
+_named_keys: list = []
+
+
+def _named_patterns() -> list:
+    """`en_ui` 里带 {名字} 的键做成正则；字多的在前（「{names} 等 {n} 个文件」先于「{names} 等 {n} 处」这类更短的）"""
+    if not _named_keys:
+        found = []
+        for zh_key, en in table("en_ui").items():
+            names = _re.findall(r"\{([a-z]+)\}", zh_key)
+            if names:
+                parts = _re.split(r"\{[a-z]+\}", zh_key)
+                rx = "".join(_re.escape(p) + (_SLOT_RX.get(names[i], _ANY) if i < len(names) else "")
+                             for i, p in enumerate(parts))
+                found.append((len("".join(parts)), _re.compile("^" + rx + "$"), names, en))
+        found.sort(key=lambda x: -x[0])
+        _named_keys.extend(x[1:] for x in found)
+    return _named_keys
+
+
+_QUOTES = _re.compile(r"^(?:「[^「」]+」)+$")
+
+
+def _slot_words(v: str) -> str:
+    """填进句子里的一段：「桌面」「下载」和 A、B 这样的名单逐个译、用英文的逗号连，别的整段译；译不了的照原样"""
+    if _QUOTES.match(v):
+        return ", ".join(f"“{_whole(x) or x}”" for x in _re.findall(r"「([^「」]+)」", v))
+    got = _whole(v) if CJK.search(v) else None
+    if got is None and "、" in v:
+        return ", ".join((_phrase(x) or x) if CJK.search(x) else x for x in v.split("、"))
+    return got or ((_phrase(v) or v) if CJK.search(v) else v)
+
+
+def _named(text: str) -> str | None:
+    for rx, names, en in _named_patterns():
+        m = rx.match(text)
+        if not m:
+            continue
+        vals = dict(zip(names, m.groups()))
+        for k, v in vals.items():
+            if k == "w":
+                vals[k] = _KINDS[v][0 if vals.get("n") == "1" else 1]
+            elif k in ("size", "used", "total"):
+                vals[k] = v.replace("字节", "bytes")
+            else:
+                vals[k] = _slot_words(v)
+        return singular(en, vals.get).format(**vals)
+    return None
+
+
+# 「A、B 等」：没全列出来的一串名字（处理记录的发件人）。要有顿号，或者是英文名字，免得把正文里的「……等」当成名单
+_OTHERS = _re.compile(r"^([^：:，,（(。；！？「」·]+?) ?等$")
+
+
+def _and_others(text: str) -> str | None:
+    m = _OTHERS.match(text)
+    if not m or not ("、" in m.group(1) or m.group(1)[-1].isascii()):
+        return None
+    names = [i.strip() for i in m.group(1).split("、") if i.strip()]
+    return ", ".join((_whole(i) or i) if CJK.search(i) else i for i in names) + " and others"
 
 
 # 「来自 A、B 等。」：应用拼好的一串来源（发件人、记忆的来源）。名字能译的译、别的照原样；
@@ -254,7 +330,7 @@ def _whole(text: str) -> str | None:
     key, values = norm(text)
     got = ui_table.get(key) or table("en").get(text) or _any_unit(key)
     if got is None:
-        listed = _from_list(text) or _habit(text)
+        listed = _from_list(text) or _habit(text) or _named(text) or _and_others(text)
         if listed is not None:
             return listed
         for rx, names, en in _format_patterns():

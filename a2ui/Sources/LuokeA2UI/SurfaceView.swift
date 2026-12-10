@@ -437,7 +437,7 @@ public struct SurfaceView: View {
             }
             .buttonStyle(.plainPointer)
             .accessibilityLabel(summary)
-            .accessibilityValue(open ? "已展开" : "已收起")
+            .accessibilityValue(A2UIWords.say(open ? "已展开" : "已收起"))
             if open { inner }
         })
     }
@@ -759,7 +759,7 @@ public struct SurfaceView: View {
             if let o = c["confirm"]?.object, let title = o["title"]?.string {
                 let ask = ConfirmAsk(title: title, text: o["text"]?.string, label: o["label"]?.string ?? label)
                 return AnyView(ConfirmGate(ask: ask, colors: drawn, run: flip) { open in
-                    AnyView(DrawnSwitch(label: label, on: on, colors: drawn, tap: open).disabled(model.locked).accessibilityHint("要确认"))
+                    AnyView(DrawnSwitch(label: label, on: on, colors: drawn, tap: open).disabled(model.locked).accessibilityHint(A2UIWords.say("要确认")))
                 })
             }
             return AnyView(DrawnSwitch(label: label, on: on, colors: drawn, tap: flip).disabled(model.locked))
@@ -769,7 +769,7 @@ public struct SurfaceView: View {
         let opens = model.surface.opensURL(id)
         let site = model.surface.openSite(id)
         let tip = c["tooltip"]?.string ?? label
-        let help = opens ? "\(tip) · 会打开 \(site ?? "网页")" : tip
+        let help = opens ? "\(tip) · " + A2UIWords.say("会打开") + " " + (site ?? A2UIWords.say("网页")) : tip
         let run = {
             guard let (name, ctx) = try? model.surface.action(id) else { return }
             onAction(id, name, ctx)
@@ -827,7 +827,7 @@ public struct SurfaceView: View {
                 let ask = ConfirmAsk(title: title, text: o["text"]?.string, label: o["label"]?.string ?? label)
                 return AnyView(ConfirmGate(ask: ask, colors: drawn, run: run) { open in
                     AnyView(Button(action: open) { tag }.buttonStyle(.plainPointer).disabled(disabled).help(help).accessibilityLabel(help)
-                        .accessibilityHint("要确认").fixedSize())
+                        .accessibilityHint(A2UIWords.say("要确认")).fixedSize())
                 })
             }
             return AnyView(Button(action: run) { tag }.buttonStyle(.plainPointer).disabled(disabled).help(help).accessibilityLabel(help).fixedSize())
@@ -836,7 +836,7 @@ public struct SurfaceView: View {
         if let o = c["confirm"]?.object, let title = o["title"]?.string, !opens {
             let ask = ConfirmAsk(title: title, text: o["text"]?.string, label: o["label"]?.string ?? label)
             return AnyView(ConfirmGate(ask: ask, colors: drawn, run: run) { open in
-                let b = Button(action: open) { content }.disabled(disabled).help(help).accessibilityLabel(help).accessibilityHint("要确认")
+                let b = Button(action: open) { content }.disabled(disabled).help(help).accessibilityLabel(help).accessibilityHint(A2UIWords.say("要确认"))
                 return plainIcon ? AnyView(b.buttonStyle(.plainPointer).fixedSize()) : AnyView(styledButton(b, variant).fixedSize())
             })
         }
@@ -957,6 +957,11 @@ public struct SurfaceView: View {
         })
     }
 
+    /// 说明里写着搜、找的框（核心可能已经把说明译成英文）
+    static func asksToSearch(_ label: String) -> Bool {
+        ["搜", "找", "search", "find", "looking for"].contains { label.range(of: $0, options: .caseInsensitive) != nil }
+    }
+
     private func field(_ c: [String: JSONValue]) -> AnyView {
         let path = c["value"]?.bindingPath
         let binding = Binding<String>(
@@ -965,7 +970,7 @@ public struct SurfaceView: View {
         // 密码框（工具协议 §4 secureField，只在应用页上）：填的字画成圆点
         let secure = model.surface.page && c["component"]?.string == "TextField" && c["variant"]?.string == "obscured"
         // 回车就搜的框（§4 fieldSubmit）：画成搜索框，前面一个放大镜，高一点、圆一点（走查重画稿「搜记忆」「搜人物」「告诉螺壳你要找什么」）
-        let search = c["component"]?.string == "TextField" && c["submit"] != nil && !secure && (text(c["label"]).contains("搜") || text(c["label"]).contains("找"))
+        let search = c["component"]?.string == "TextField" && c["submit"] != nil && !secure && Self.asksToSearch(text(c["label"]))
         if let d = drawn, search {
             let input: AnyView = d.staticFields
                 ? AnyView(Text(binding.wrappedValue.isEmpty ? text(c["label"]) : binding.wrappedValue)
@@ -1153,22 +1158,34 @@ struct FlowLayout: Layout {
 /// `HStack(spacing: 12) { 左; Spacer(minLength: 8); 右 }` 一样：左边给的宽是整行减去右边和中间的 32。
 /// 左边压到最窄也排不下时，右边那块折到下一行、靠右，整行不比给的宽更宽：原来的 HStack 这时把卡片连带整页撑宽，左边被切掉。
 /// 量和摆都按父视图提的宽来定排不排得下（同 `FlowLayout`）。
-struct SpaceBetweenRow: Layout {
+public struct SpaceBetweenRow: Layout {
     /// 一行时中间至少空这么多：原来 HStack 的间距 12、Spacer 的 8、再一个 12
     static let gap: CGFloat = 32
     /// 折成两行时，两行之间
     static let lineSpacing: CGFloat = 8
+    /// 一行时左边至少留这么宽（它自己没这么宽就照它自己）：能一个字一行的名字压得到一个字宽，右边按钮长时名字成了竖排（#219）
+    static let leastLeft: CGFloat = 96
+
+    public init() {}
 
     private func oneRow(_ width: CGFloat?, _ left: LayoutSubview, _ right: CGSize) -> Bool {
         guard let width else { return true }
-        return left.sizeThatFits(ProposedViewSize(width: 0, height: nil)).width + Self.gap + right.width <= width
+        let least = max(left.sizeThatFits(ProposedViewSize(width: 0, height: nil)).width,
+                        min(left.sizeThatFits(.unspecified).width, Self.leastLeft))
+        return least + Self.gap + right.width <= width
+    }
+
+    /// 折到下一行的那块：比整行还宽时按整行的宽再量（能缩的缩、能折的折）
+    private func second(_ width: CGFloat, _ subviews: Subviews, _ ideal: CGSize) -> CGSize {
+        guard subviews.count > 1, ideal.width > width else { return ideal }
+        return subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil))
     }
 
     private func leftProposal(_ proposal: ProposedViewSize, _ right: CGSize) -> ProposedViewSize {
         ProposedViewSize(width: proposal.width.map { $0 - Self.gap - right.width }, height: proposal.height)
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let left = subviews.first else { return .zero }
         let r = subviews.count > 1 ? subviews[1].sizeThatFits(.unspecified) : .zero
         if oneRow(proposal.width, left, r) {
@@ -1177,10 +1194,10 @@ struct SpaceBetweenRow: Layout {
         }
         let width = proposal.width ?? 0
         let l = left.sizeThatFits(ProposedViewSize(width: width, height: nil))
-        return CGSize(width: width, height: l.height + Self.lineSpacing + r.height)
+        return CGSize(width: width, height: l.height + Self.lineSpacing + second(width, subviews, r).height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard let left = subviews.first else { return }
         let right = subviews.count > 1 ? subviews[1] : nil
         let r = right?.sizeThatFits(.unspecified) ?? .zero
@@ -1191,10 +1208,11 @@ struct SpaceBetweenRow: Layout {
         }
         let lp = ProposedViewSize(width: proposal.width ?? 0, height: nil)
         let l = left.sizeThatFits(lp)
+        let under = second(proposal.width ?? 0, subviews, r)
         left.place(at: bounds.origin, anchor: .topLeading, proposal: lp)
         // 右边那块比整行还宽时从左边起，不往左边外面画
-        right?.place(at: CGPoint(x: max(bounds.maxX, bounds.minX + r.width), y: bounds.minY + l.height + Self.lineSpacing),
-                     anchor: .topTrailing, proposal: ProposedViewSize(r))
+        right?.place(at: CGPoint(x: max(bounds.maxX, bounds.minX + under.width), y: bounds.minY + l.height + Self.lineSpacing),
+                     anchor: .topTrailing, proposal: ProposedViewSize(under))
     }
 }
 
@@ -1210,7 +1228,7 @@ struct BusySpinner: View {
             .rotationEffect(.degrees(turning ? 360 : 0))
             .animation(still ? nil : .linear(duration: 0.9).repeatForever(autoreverses: false), value: turning)
             .onAppear { turning = true }
-            .accessibilityLabel("正在处理")
+            .accessibilityLabel(A2UIWords.say("正在处理"))
     }
 }
 
@@ -1244,7 +1262,7 @@ struct ConfirmGate: View {
                     }
                     HStack(spacing: 8) {
                         Spacer(minLength: 0)
-                        styled(Button("取消") { open = false }, nil)
+                        styled(Button(A2UIWords.say("取消")) { open = false }, nil)
                             .keyboardShortcut(.cancelAction)
                         // 宿主给了按钮样式（螺壳的窗口）就照它画成红的危险按钮，和别处的确认框一样；没给用系统的
                         if styles != nil {
@@ -1258,6 +1276,8 @@ struct ConfirmGate: View {
                 }
                 .padding(16)
                 .frame(width: 280)
+                .onAppear { A2UIConfirm.opened() }
+                .onDisappear { A2UIConfirm.closed() }
             }
     }
 
@@ -1375,7 +1395,7 @@ struct OpenRow<Content: View>: View {
                             bottom: -(edge?.bottom ?? bleed), trailing: -(edge?.trailing ?? 8)))
         .onHover { hover = $0 }
         .accessibilityElement(children: .contain)
-        .accessibilityAction(named: label.isEmpty ? "打开" : label) { if !disabled { run() } }
+        .accessibilityAction(named: label.isEmpty ? A2UIWords.say("打开") : label) { if !disabled { run() } }
     }
 
     private var whole: some View {
@@ -1404,7 +1424,7 @@ struct OpenRow<Content: View>: View {
         .accessibilityAddTraits(.isButton)
         // 默认动作也是打开：读屏的「激活」、辅助功能的按下都走这里（以前只有带名字的动作，按下没反应）
         .accessibilityAction { if !disabled { run() } }
-        .accessibilityAction(named: label.isEmpty ? "打开" : label) { if !disabled { run() } }
+        .accessibilityAction(named: label.isEmpty ? A2UIWords.say("打开") : label) { if !disabled { run() } }
         .help(label)
     }
 }

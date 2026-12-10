@@ -11,8 +11,21 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from ..a2ui import MAX_TEXT
+
 VERSION = "v0.9"
 CATALOG = "ai.luoke/a2ui/agent/1"
+
+
+def _parts(text: str, most: int = MAX_TEXT) -> List[str]:
+    """长文字分段：先找空行，再找换行、句末、空格，都没有才硬切；太靠前的断点不用，免得分得太碎。换段处的空行不留"""
+    out = []
+    while len(text) > most:
+        head = text[:most]
+        cut = next((at + len(sep) for sep in ("\n\n", "\n", "。", ". ", " ") if (at := head.rfind(sep)) >= most // 2), most)
+        out.append(text[:cut].rstrip("\n"))
+        text = text[cut:].lstrip("\n")
+    return [p for p in out + [text] if p.strip()]
 
 
 class PageKit:
@@ -37,6 +50,16 @@ class PageKit:
         if variant:
             comp["variant"] = variant
         return self.add(comp)
+
+    def long(self, text: str) -> List[str]:
+        """别人写的长文字（邮件正文、摘要）：一段最多 MAX_TEXT 字（§4），长的在换行、句末处分成几段，一个字不少；返回每一段的编号。
+        字放在数据模型里，不写在组件上：发给窗口时照界面语言译的只有组件上的字，别人写的原文不译"""
+        out = []
+        for part in _parts(text):
+            kept = self.data.setdefault("long", [])
+            kept.append(part)
+            out.append(self.add({"id": self._id("t"), "component": "Text", "text": {"path": f"/long/{len(kept) - 1}"}}))
+        return out
 
     def heading(self, text: str) -> str:
         """卡片上面的小标题（灰的小字）：「替你处理了 · 今天」「待确认 · 1」"""
@@ -169,6 +192,9 @@ class PageKit:
     def messages(self, top: Sequence[str], refresh: Optional[int] = None) -> List[dict]:
         """`refresh`：页看得见时过几秒再读（§4 pageRefresh，2 到 60），给后台在跑的任务看进度"""
         root: Dict[str, Any] = {"id": "root", "component": "Column", "children": list(top)}
+        for c in self.components:       # 一处字太长不该让整页打不开；要看全文的用 long()
+            if isinstance(c.get("text"), str) and len(c["text"]) > MAX_TEXT:
+                c["text"] = c["text"][:MAX_TEXT - 1] + "…"
         if refresh:
             root["refresh"] = refresh
         out = [{"version": VERSION, "createSurface": {"surfaceId": self.surface_id, "catalogId": CATALOG}},

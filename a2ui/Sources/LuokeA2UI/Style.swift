@@ -240,7 +240,7 @@ struct DrawnProgress: View {
             }
         }
         .frame(width: 160)
-        .accessibilityLabel("进度")
+        .accessibilityLabel(A2UIWords.say("进度"))
         .accessibilityValue("\(Int((min(max(value, 0), 1) * 100).rounded()))%")
     }
 }
@@ -263,7 +263,7 @@ struct DrawnSwitch: View {
             }
             .buttonStyle(.plainPointer)
             .accessibilityLabel(label)
-            .accessibilityValue(on ? "开" : "关")
+            .accessibilityValue(A2UIWords.say(on ? "开" : "关"))
         } else {
             Toggle(label, isOn: Binding(get: { on }, set: { _ in tap() })).labelsHidden()
                 #if os(macOS)
@@ -283,7 +283,7 @@ struct DrawnChoice: View {
     var body: some View {
         HStack(spacing: 4) {
             if let icon { icon.foregroundStyle(colors.mutedFg) }
-            Text(text).lineLimit(1)
+            Text(text).lineLimit(1).truncationMode(.middle)     // 选项是文件位置时两头都要看得到
             Group {
                 if let chevron { chevron } else { Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)) }
             }
@@ -296,7 +296,6 @@ struct DrawnChoice: View {
         .frame(height: 28)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(colors.card))
         .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(colors.input, lineWidth: 1))
-        .fixedSize()
         .contentShape(Rectangle())
     }
 }

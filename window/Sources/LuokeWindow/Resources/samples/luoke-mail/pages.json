@@ -4283,7 +4283,9 @@
        {
         "component": "Text",
         "id": "t4",
-        "text": "你好，下周的评审想约在周三或周四下午，你哪天方便？"
+        "text": {
+         "path": "/long/0"
+        }
        },
        {
         "component": "Text",
@@ -4487,6 +4489,18 @@
        }
       ],
       "surfaceId": "luoke-mail/page/mail"
+     },
+     "version": "v0.9"
+    },
+    {
+     "updateDataModel": {
+      "path": "/",
+      "surfaceId": "luoke-mail/page/mail",
+      "value": {
+       "long": [
+        "你好，下周的评审想约在周三或周四下午，你哪天方便？"
+       ]
+      }
      },
      "version": "v0.9"
     }
@@ -5131,7 +5145,9 @@
        {
         "component": "Text",
         "id": "t3",
-        "text": "讲怎么在不掉准确率的情况下把模型缩小一半。"
+        "text": {
+         "path": "/long/0"
+        }
        },
        {
         "component": "Text",
@@ -5270,6 +5286,18 @@
        }
       ],
       "surfaceId": "luoke-mail/page/piece"
+     },
+     "version": "v0.9"
+    },
+    {
+     "updateDataModel": {
+      "path": "/",
+      "surfaceId": "luoke-mail/page/piece",
+      "value": {
+       "long": [
+        "讲怎么在不掉准确率的情况下把模型缩小一半。"
+       ]
+      }
      },
      "version": "v0.9"
     }

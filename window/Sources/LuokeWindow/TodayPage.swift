@@ -1162,9 +1162,9 @@ struct TodayHello: View {
         if (time.hasPrefix("昨天") || time.hasPrefix(T("昨天"))) { return T("昨天") }
         guard let h = Int(time.split(separator: ":").first ?? "") else { return "" }
         switch h {
-        case 0..<6: return "夜里"
-        case 6..<12: return "上午"
-        case 12..<18: return "下午"
+        case 0..<6: return T("夜里")
+        case 6..<12: return T("上午")
+        case 12..<18: return T("下午")
         default: return T("晚上")
         }
     }

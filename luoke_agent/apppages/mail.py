@@ -646,6 +646,8 @@ def inbox(args: Dict[str, str], read: Read) -> List[dict]:
 
 # 一封信「改成别的处理方式」可选的（邮件助手 triage.ACTIONS），记成规则时还能选移到垃圾邮件
 CHANGE = [("reply", "回复"), ("schedule", "加入日程"), ("follow_up", "加星标"), ("archive", "归档"), ("ignore", "删除")]
+# 邮件助手加在正文里的一句（它的 mailbox.UNSEEN_NOTE）：正文是原文不译，只有这一句跟着界面语言
+UNSEEN = "[以下文字在邮件里设为不显示，读邮件的人看不到]"
 REMEMBER = [("none", "仅此邮件"), ("sender", "此发件人今后同样处理"), ("domain", "此域名今后同样处理")]
 
 
@@ -672,7 +674,7 @@ def one_mail(args: Dict[str, str], read: Read) -> List[dict]:
     if d.get("ask_text"):
         top.append(kit.text(d["ask_text"], "strong"))
     if d.get("body_text"):
-        top.append(kit.text(d["body_text"] + ("……" if d.get("truncated") else "")))
+        top += kit.long(d["body_text"].replace(UNSEEN, i18n.ui(UNSEEN)) + ("……" if d.get("truncated") else ""))
         if d.get("truncated"):
             top.append(kit.text("正文未显示完，请在邮箱网页中查看全文" if d.get("open_url") else "正文未显示完，请在邮箱中查看全文", "caption"))
     to = [str(a) for a in d.get("to") or []] + [str(a) for a in d.get("cc") or []]
@@ -888,7 +890,7 @@ def piece(args: Dict[str, str], read: Read) -> List[dict]:
     if it.get("source") or it.get("date"):
         top.append(kit.text(" · ".join(x for x in (it.get("source"), _day(it.get("date"))) if x), "caption"))
     if it.get("summary_text"):
-        top.append(kit.text(it["summary_text"]))
+        top += kit.long(it["summary_text"])
     if it.get("why_text"):
         top.append(kit.text("入选理由：" + it["why_text"], "caption"))
     btns = []
